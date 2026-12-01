@@ -27,6 +27,15 @@ personal data or sensitive device logs in a public GitHub issue.**
    and suggested mitigation. Use redacted or synthetic data.
 4. Allow time for investigation and coordinated disclosure.
 
+```text
+Start at the repository's Security tab
+  ├─ Private reporting available → Submit a private report
+  └─ Private reporting unavailable → Ask for a private contact in a public issue
+                                      (omit all vulnerability details)
+                                   → Send the report through the agreed channel
+Both routes → Maintainer triage → Coordinate the fix and disclosure
+```
+
 There is currently **no published dedicated security inbox**, fixed
 response SLA, guaranteed embargo duration or guaranteed bounty payout.
 Do not assume a public issue is confidential.
