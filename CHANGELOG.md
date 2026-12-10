@@ -15,7 +15,7 @@ tag has been published.
 ## v0.01.2 (2026-11-23)
 
 ### Added
-- Guided Nmap integration into the MForce Tool Manager (#75)
+- Guided Nmap integration into the mForce Tool Manager (#75)
   - Arrow-driven scan profiles with fixed authorized-use scope
   - Single-target prompt with arrow-key confirmation
   - Bounded Nmap adapter with fixed scan profiles
@@ -55,7 +55,7 @@ tag has been published.
   - Filesystem and Git-index executable-permission checks (#67)
   - Tests for protective attributes on links opening new tabs (#68)
 - Offline schema validation for Shields statistics JSON (#55)
-- External link safety verification (rel attributes for target=_blank) (#53)
+- External link safety verification (rel attributes for `target="_blank"`) (#53)
 - Executable file permission and git mode verification on shell entry points (#37)
 - Shell syntax checks for public module entry points (#34)
 - Registry category reference verification with orphaned module fixtures (#48)
@@ -83,7 +83,7 @@ tag has been published.
 
 ### Added
 - Publish Linux CLI as GitHub Packages OCI image on main pushes (#28)
-- Build and publish ready-to-install MForce ZIP/tar.gz packages automatically (#27)
+- Build and publish ready-to-install mForce ZIP/tar.gz packages automatically (#27)
 - Automatic repository statistic badges (code lines, files, directories) (#25)
 - jq and platform architecture badges in README (#22)
 
@@ -106,7 +106,7 @@ tag has been published.
 ## 2026-10-10
 
 ### Added
-- MForce AI Security Bot framework scan report (#19)
+- mForce AI Security Bot framework scan report (#19)
 
 ## 2026-10-09
 
