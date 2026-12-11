@@ -71,7 +71,7 @@ discretionary and must not be assumed from this security policy.
 
 ## Security and privacy documentation
 
-- [Guidelines and Terms of Use](GUIDLINES&&TERMSOFUSE.md)
+- [Guidelines and Terms of Use](GUIDELINES&&TERMSOFUSE.md)
 - [DSGVO / GDPR documentation](DSGVO/README.md)
 - [Data-flow inventory](DSGVO/DATENFLUESSE.md)
 - [Incident response template](DSGVO/INCIDENT_RESPONSE.md)
