@@ -81,6 +81,6 @@ kein Audit und kann ohne erneute Prüfung veralten.
 
 Weitere Richtlinien:
 [SECURITY.md](../SECURITY.md) ·
-[Guidelines & Terms](../GUIDLINES&&TERMSOFUSE.md) ·
+[Guidelines & Terms](../GUIDELINES&&TERMSOFUSE.md) ·
 [OSINT](../docs/OSINT.md) ·
 [Offensive Security](../docs/OFFENSIVE_XSS.md).
