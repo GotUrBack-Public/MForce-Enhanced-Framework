@@ -1,6 +1,6 @@
 # Accessibility
 
-mForce Enhanced Framework is a terminal (Termux/Linux) security toolkit with a
+MForce Enhanced Framework is a terminal (Termux/Linux) security toolkit with a
 companion static website. Accessibility matters because security and learning
 tools should be usable by people who rely on keyboards, screen readers,
 high-contrast modes, or reduced-motion settings, regardless of experience or
