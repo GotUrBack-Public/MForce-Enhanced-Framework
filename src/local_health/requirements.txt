@@ -1,0 +1,7 @@
+starlette==1.6.0
+uvicorn==0.52.1
+h11==0.16.0
+click==8.4.2
+anyio==4.14.2
+idna==3.18
+typing-extensions==4.16.0
