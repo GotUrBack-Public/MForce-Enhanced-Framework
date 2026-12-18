@@ -30,6 +30,8 @@ Selected merged contributions:
 | [MidnightCoding1](https://github.com/MidnightCoding1) | [#79](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/79) | Fixed formatting in the credits README. |
 | [VirexModding](https://github.com/VirexModding) | [#80](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/80) | Updated the v0.01.0 changelog. |
 | [jdotc1](https://github.com/jdotc1) | [#377](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/377) | Added a diagram for private security reporting. |
+| [Amartheone](https://github.com/Amartheone) | [#378](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/378) | Proofread the security policy. |
+| [abdullahklctr](https://github.com/abdullahklctr) | [#379](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/379), [#380](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/380), [#381](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/381), [#382](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/382) | Edited conduct, accessibility and support docs and corrected policy links. |
 
 Pull-request authorship and Git history are the source of truth. We do not
 invent contributor names or assign credit to accounts without evidence.
