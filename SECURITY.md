@@ -46,7 +46,7 @@ Do not assume a public issue is confidential.
   authentication or a security boundary. Shell modules can be run directly.
 - Session JSON stores local run metadata, not an access token. Temporary
   session files use restricted permissions and are removed on normal exit
-  or handled signals, forced termination can leave remnants.
+  or handled signals; forced termination can leave remnants.
 - The toolkit does not require root. Run trusted code as a regular user.
 - Local MariaDB audit logging is **disabled by default**. Opt in with
   `MF_DB_ENABLE=1`; only module ID, exit status and timestamp are stored.
@@ -70,7 +70,7 @@ Do not assume a public issue is confidential.
 
 Test only software or environments you own or are explicitly authorized
 to assess. Avoid destructive testing, third-party scans, exfiltration,
-Denial Of Service (DoS), social engineering and public disclosure of
+denial-of-service (DoS), social engineering and public disclosure of
 unpatched findings. Keep traffic low and stop when unexpected
 operational impact is observed.
 
