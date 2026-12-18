@@ -1,0 +1,65 @@
+name: Markdown links
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  markdown-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Markdown parser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/markdown"
+          "$RUNNER_TEMP/markdown/bin/python" -m pip install markdown-it-py==4.4.0
+
+      - name: Check relative links in tracked Markdown files
+        run: |
+          "$RUNNER_TEMP/markdown/bin/python" -I - <<'PY'
+          import os
+          import subprocess
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          from markdown_it import MarkdownIt
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z"])
+          files = {Path(os.fsdecode(p)) for p in tracked.split(b"\0") if p}
+          targets = files | {parent for path in files for parent in path.parents}
+          parser = MarkdownIt().enable("table")
+          attributes = {"link_open": "href", "image": "src"}
+
+          def relative_links(source):
+              for block in parser.parse(source.read_text(encoding="utf-8")):
+                  for token in block.children or []:
+                      if token.type not in attributes:
+                          continue
+                      href = token.attrGet(attributes[token.type])
+                      url = urlsplit(href)
+                      if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
+                          continue
+                      yield block.map[0] + 1, href, unquote(url.path)
+
+          broken = checked = 0
+          for source in sorted(files):
+              if source.suffix.lower() != ".md" or source.is_symlink():
+                  continue
+              for line, href, path in relative_links(source):
+                  checked += 1
+                  target = Path(os.path.normpath(source.parent / path))
+                  if target not in targets:
+                      broken += 1
+                      print(f"Broken link in {str(source)!r} (block at line {line}): {href!r}")
+
+          print(f"Checked {checked} relative links, {broken} broken.")
+          raise SystemExit(bool(broken))
+          PY
