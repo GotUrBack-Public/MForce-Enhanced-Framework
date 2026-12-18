@@ -1,14 +1,14 @@
-# mForce Community Code of Conduct
+# MForce Community Code of Conduct
 
 ## Our standards
 
 We expect respectful, technically constructive participation. Treat other contributors with dignity regardless of experience, identity, or background. Welcome good-faith questions, credit other people's work, and criticize code or ideas rather than individuals.
 
-Unacceptable behavior includes harassment, threats, hate speech, sexual harassment, doxxing, publication of private messages or personal information without consent, deliberate disruption, and misuse of security tools against unauthorized targets.
+Unacceptable behavior includes harassment, threats, hate speech, sexualized harassment, doxxing, publication of private messages or personal information without consent, deliberate disruption, and misuse of security tools against unauthorized targets.
 
 ## Scope
 
-These expectations apply to repository issues, pull requests, discussions, project-linked community spaces, and interactions representing mForce.
+These expectations apply to repository issues, pull requests, discussions, project-linked community spaces, and interactions representing MForce.
 
 ## Reporting
 
