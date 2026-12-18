@@ -12,7 +12,7 @@ DOCS = [
     "CHANGELOG.md",
     "SUPPORT.md",
     "SECURITY.md",
-    "GUIDLINES&&TERMSOFUSE.md",
+    "GUIDELINES&&TERMSOFUSE.md",
     "social/ai_usage.txt",
     "social/contributors.md",
     "social/how_to_contribute.md",
