@@ -22,6 +22,15 @@ documentation or other Git-tracked changes, see:
 
 **[GitHub contributors](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/graphs/contributors)**
 
+Selected merged contributions:
+
+| Contributor | Pull request | Contribution |
+| --- | --- | --- |
+| [Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan) | [#77](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/77) | Added a test for completeness of module help metadata. |
+| [MidnightCoding1](https://github.com/MidnightCoding1) | [#79](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/79) | Fixed formatting in the credits README. |
+| [VirexModding](https://github.com/VirexModding) | [#80](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/80) | Updated the v0.01.0 changelog. |
+| [jdotc1](https://github.com/jdotc1) | [#377](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/377) | Added a diagram for private security reporting. |
+
 Pull-request authorship and Git history are the source of truth. We do not
 invent contributor names or assign credit to accounts without evidence.
 
