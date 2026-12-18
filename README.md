@@ -1,3 +1,5 @@
+> **Looking for your first pull request?** Pick one of the [documentation and Markdown starter tasks](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues/383). No installation or security testing is needed.
+
 <p align="center">
 <img src="https://img.shields.io/badge/Bot-Active-green" alt="Bot status">
 <img src="https://img.shields.io/badge/Version-v0.01.2-blue" alt="Version">
