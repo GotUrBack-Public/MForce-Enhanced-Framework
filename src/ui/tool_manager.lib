@@ -17,7 +17,7 @@ refresh_tools() {
     MENU_ITEMS=()
     local i
     for i in "${!MF_TOOL_IDS[@]}"; do MENU_ITEMS+=("${MF_TOOL_NAMES[$i]}"); done
-    MENU_ITEMS+=('Refresh tool detection' 'Keyboard help' 'Exit MForce')
+    MENU_ITEMS+=('Refresh tool detection' 'Keyboard help' 'Local dashboard' 'Exit MForce')
     ((SELECTED < ${#MENU_ITEMS[@]})) || SELECTED=0
 }
 
@@ -49,7 +49,8 @@ draw_catalog() {
     local offset=${#MF_TOOL_IDS[@]}
     mf_ui_row "$((offset+1))" 'Refresh tool detection' 'Recheck installed programs' "$((SELECTED == offset))"
     mf_ui_row "$((offset+2))" 'Keyboard help' 'Navigation shortcuts' "$((SELECTED == offset+1))"
-    mf_ui_row "$((offset+3))" 'Exit MForce' 'Close the current session' "$((SELECTED == offset+2))"
+    mf_ui_row "$((offset+3))" 'Local dashboard' 'Dashboard self-checks and reports' "$((SELECTED == offset+2))"
+    mf_ui_row "$((offset+4))" 'Exit MForce' 'Close the current session' "$((SELECTED == offset+3))"
     mf_ui_footer 'ARROWS / J K  Navigate  |  ENTER  Select  |  Q  Exit' 'ARROWS  ENTER  Q EXIT'
 }
 
@@ -189,6 +190,13 @@ main() {
                     refresh_tools || exit 1
                 elif ((SELECTED == ${#MF_TOOL_IDS[@]}+1)); then
                     mf_ui_help
+                    mf_tool_ui_raw
+                elif ((SELECTED == ${#MF_TOOL_IDS[@]}+2)); then
+                    mf_restore_terminal
+                    if ! bash "$ROOT_DIR/src/local_health/open.sh"; then
+                        printf '\nDashboard unavailable. Press Enter to return...'
+                        IFS= read -r _
+                    fi
                     mf_tool_ui_raw
                 else
                     break
