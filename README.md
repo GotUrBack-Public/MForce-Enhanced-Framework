@@ -79,6 +79,14 @@
 - [Security & Responsible Disclosure](#-security--responsible-disclosure)
 - [License](#-license)
 
+## 🚦 New here? Start in one minute
+
+**MForce Enhanced Framework** is a modular Termux/Linux toolkit for authorized security assessment and defensive research. New to MForce? The [quick-start and contributor guide](START_HERE.md) gives you a short route to installation, documentation, support, and your first pull request.
+
+- **Try it:** [Installation](#-installation) · [Read-only developer commands](#-usage-examples)
+- **Help improve it:** [Good first issues](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Contributor guide](CONTRIBUTING.md) · [Open PRs](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pulls)
+- **Stay safe:** [Scope and vulnerability reporting](SECURITY.md) · [Support](SUPPORT.md)
+
 ## ✨ Key Features
 
 - **Modular architecture** – 23 registered modules (21 enabled) across 9 categories, plus a 23-entry plugin manifest catalog with a JSON-driven registry.

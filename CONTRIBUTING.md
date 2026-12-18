@@ -6,6 +6,8 @@ reviews.
 
 **Start here:** [Full contribution guide](social/how_to_contribute.md).
 
+**First time here?** Follow [START_HERE.md](START_HERE.md) for a short visitor guide, a [filtered list of beginner-friendly issues](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), and a six-step first-PR checklist.
+
 ## Quick path
 
 1. Review existing issues and the project's security and conduct policies.
