@@ -8,6 +8,29 @@ reviews.
 
 **First time here?** Follow [START_HERE.md](START_HERE.md) for a short visitor guide, a [filtered list of beginner-friendly issues](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), and a six-step first-PR checklist.
 
+## Good first issues
+
+New to the project? Start with an open issue labeled
+[`good first issue`](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+These are small, well-scoped tasks that should not need deep knowledge of the
+codebase. Other labels that help you choose:
+
+- `up-for-grabs` — available for a contributor to pick up.
+- `help wanted` — the maintainers welcome outside help on this issue.
+- `difficulty:easy` and `size:small` — a simpler task or a small change.
+- `type:docs` or `topic:docs` — a documentation change, often a good first
+  contribution if you are still learning the project.
+
+To pick your first issue:
+
+1. Choose an issue that is not already assigned, and check that no open pull
+   request already addresses it.
+2. Read the issue, the files it mentions, and this guide before you start.
+3. Leave a comment on the issue saying you would like to work on it, so two
+   people do not duplicate the same work.
+4. Keep the change focused on that one issue. If anything is unclear, ask on
+   the issue instead of guessing — especially for anything security-related.
+
 ## Quick path
 
 1. Review existing issues and the project's security and conduct policies.
