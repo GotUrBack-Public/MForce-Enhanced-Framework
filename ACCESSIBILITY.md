@@ -1,9 +1,9 @@
 # Accessibility
 
-MForce Enhanced Framework is a terminal (Termux/Linux) security toolkit with a
+mForce Enhanced Framework is a terminal (Termux/Linux) security toolkit with a
 companion static website. Accessibility matters because security and learning
 tools should be usable by people who rely on keyboards, screen readers,
-high-contrast modes or reduced-motion settings, regardless of experience or
+high-contrast modes, or reduced-motion settings, regardless of experience or
 ability.
 
 This document describes our accessibility commitments, what contributors should
@@ -17,13 +17,13 @@ verify, and how to report a barrier.
   when color is disabled; status is never conveyed by color alone.
 - **Reduced motion.** The website respects `prefers-reduced-motion`.
 - **Semantic, labeled content.** The website uses semantic HTML,
-  accessible labels, visible focus and sufficient color contrast.
+  accessible labels, visible focus, and sufficient color contrast.
 - **Plain language.** Documentation aims to describe real user experience
   rather than relying on jargon.
 
 Any accessibility target (for example a WCAG level) is an **aspirational
 goal**, not a verified conformance claim. Conformance is only claimed after a
-formal evaluation with a defined scope, date, method and evaluator.
+formal evaluation with a defined scope, date, method, and evaluator.
 
 ## Contributor expectations
 
@@ -31,7 +31,7 @@ formal evaluation with a defined scope, date, method and evaluator.
   order for user-facing changes.
 - Preserve and test `prefers-reduced-motion` behavior and responsive layouts.
 - Maintain sufficient contrast and never rely on color alone for meaning.
-- Use semantic HTML, accessible names/labels and status announcements
+- Use semantic HTML, accessible names/labels, and status announcements
   (`aria-live`) where the UI already does.
 - The website must stay static and must not silently execute security scans.
 - Include a short note in the pull request describing the accessibility checks
@@ -41,13 +41,13 @@ formal evaluation with a defined scope, date, method and evaluator.
 
 Open a **non-sensitive** GitHub issue describing the barrier. Helpful context:
 
-- The affected task, page or terminal flow.
+- The affected task, page, or terminal flow.
 - What you expected and what happened instead.
-- Browser, operating system and assistive technology used.
+- Browser, operating system, and assistive technology used.
 - Terminal type and width, if the issue is in the CLI.
 
 Screenshots or recordings are optional. Do **not** include credentials,
-personal data or private target information, and do not require disability
+personal data, or private target information, and do not require disability
 disclosure to report a barrier.
 
 ### Severity
@@ -77,7 +77,7 @@ project maintainership.
 ## Supported environments
 
 - **Termux** on Android (ARM) and **Linux** distributions (x86_64), including
-  Debian, Ubuntu and Kali Linux, via the terminal UI.
+  Debian, Ubuntu, and Kali Linux, via the terminal UI.
 - Modern desktop and mobile browsers for the static website.
 
 Specific versions and assistive-technology combinations are not exhaustively
