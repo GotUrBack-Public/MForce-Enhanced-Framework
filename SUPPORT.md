@@ -1,6 +1,6 @@
 # Support and help
 
-MForce Enhanced Framework is an early-stage open-source project.
+mForce Enhanced Framework is an early-stage open-source project.
 Community help is provided on a best-effort basis, with no guaranteed
 response time or paid support agreement.
 
@@ -12,11 +12,11 @@ response time or paid support agreement.
 - [Offensive Security modules](docs/OFFENSIVE_XSS.md)
 - [Update Center](README.md#system-updates--utilities)
 - [Privacy / DSGVO](DSGVO/README.md)
-- [GitHub issues](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues)
+- [GitHub issues](https://github.com/GotUrBack-Public/mForce-Enhanced-Framework/issues)
 
 ## Reporting a normal bug
 
-Include your platform, relevant version, reproducible steps and
+Include your platform, relevant version, reproducible steps, and
 redacted output. Do not include real private targets or credentials.
 Use the bug report issue template.
 
