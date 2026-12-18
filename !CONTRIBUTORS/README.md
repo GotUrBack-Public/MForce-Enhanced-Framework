@@ -38,9 +38,19 @@ Five contributions accepted on **18 October 2026**:
 | [#66](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/66) | Shell syntax checks for public module entry points and contributor documentation. |
 | [#67](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/67) | Filesystem and Git-index executable-permission checks. |
 | [#68](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/68) | Tests for protective attributes on links opening new tabs. |
+| [#70](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/70) | Offline schema validation for repository statistics badges. |
 
 Rahul disclosed AI assistance and local testing in the pull-request descriptions.
 Credit remains attached to his original contributions when later fixes improve them.
+
+### Additional merged contributions
+
+| Contributor | Pull request | Contribution |
+| --- | --- | --- |
+| [Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan) | [#77](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/77) | Added a test for completeness of module help metadata. |
+| [MidnightCoding1](https://github.com/MidnightCoding1) | [#79](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/79) | Fixed formatting in the credits README. |
+| [VirexModding](https://github.com/VirexModding) | [#80](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/80) | Updated the v0.01.0 changelog. |
+| [jdotc1](https://github.com/jdotc1) | [#377](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/377) | Added a diagram for private security reporting. |
 
 ## Project provenance
 
