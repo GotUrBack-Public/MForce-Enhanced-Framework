@@ -1,0 +1,54 @@
+# Website structure
+
+The repository includes a static, multi-page website under `web/`. It is plain HTML/CSS/JS with no build step, bundler, or package install.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Root redirect to the site home (`web/html/main.html`). |
+| `main.html` | Root redirect to the site home (`web/html/main.html`). |
+| `web/html/` | Page documents. |
+| `web/html/main.html` | Home page (landing/overview). |
+| `web/html/wiki.html` | Wiki/reference page. |
+| `web/html/tutorial.html` | Tutorials page. |
+| `web/html/contributors.html` | Contributors page. |
+| `web/html/konto.html` | Account/sign-in page. |
+| `web/css/site.css` | Shared stylesheet for all pages. |
+| `web/js/site.js` | Shared progressive-enhancement behavior (mobile nav, footer year, back-to-top, wiki TOC scroll-spy, code copy buttons, optional CDN library init, auth button wiring). |
+| `web/js/auth.js` | Firebase authentication module (Google/email/phone flows) loaded by pages as an ES module. |
+| `assets/banners/logo.png` | Logo image referenced by the pages (lives outside `web/`). |
+
+## Assets and dependencies
+
+- **Local assets** are referenced with relative paths from `web/html/` (for example `../css/site.css?v=3`, `../js/site.js?v=3`, `../../assets/banners/logo.png`).
+- **External CDN assets** (loaded by pages): Google Fonts, AOS, Lucide icons, highlight.js (including the Bash language), and Google AdSense/Firebase SDK scripts used by the auth flow. These require internet access; `site.js` guards optional UI libraries so the page still works when a CDN is unavailable.
+- **No network scanning:** the site JavaScript does not perform network scans (`site.js` contains no `fetch`/`XMLHttpRequest`/`WebSocket` usage; `auth.js` is limited to the Firebase authentication integration).
+
+## Editing notes
+
+- Keep page-to-asset relative paths correct for files under `web/html/`.
+- When changing shared behavior or styles, update `web/js/site.js` / `web/css/site.css` and keep the `?v=` cache-busting query in the HTML pages in sync if needed.
+- Preserve accessibility features already present (skip link, labeled navigation, visible focus styles, reduced-motion handling).
+
+## Preview locally
+
+Because `web/js/auth.js` is loaded as an ES module (`type="module"`), preview the site over HTTP rather than opening the HTML files directly with `file://`.
+
+From the repository root:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open:
+
+- `http://localhost:8000/` (redirects to the home page), or
+- `http://localhost:8000/web/html/main.html` (home page directly).
+
+To stop the server, press `Ctrl+C` in the terminal.
+
+Notes:
+
+- External fonts/icons/highlighting/auth depend on CDN/network availability; core content and local styles/scripts still load from the local server.
+- No build or dependency installation is required for the static site itself.
