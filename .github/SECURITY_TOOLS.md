@@ -29,6 +29,7 @@ These are enforced by the modules themselves, independent of the CI integrations
 | --- | --- |
 | `tcp401`, `ref403`, `cor404`, `met405`, `coo406`, `pth407` (active) | `--authorized` always; `--allow-public` for public and shared (100.64.0.0/10) targets; link-local, multicast and reserved addresses always refused |
 | `dns211`, `ipa212`, `tls213`, `hdr214`, `web311`, `api312`, `rat313`, `jsn314`, `rob315`, `rdp316` (passive OSINT) | No flag; public addresses only, non-public targets always blocked |
-| `xss402`, `sec601` (local) | No flag; no network requests |
+| `frc386`, `sys193`, `xss402`, Defensive (`sec601`, `sec602`, `sec603`, `log604`), Utilities (`hsh701`, `enc702`, `rpt703`), Files (`fil801`, `fil802`), Settings (`cfg901`) (local) | No flag; no network requests |
+| `upd501` (maintenance) | No flag; contacts only the official GitHub repository (fast-forward of `main`) |
 
 Details: [docs/SECURITY_TOOLS_V2.md](../docs/SECURITY_TOOLS_V2.md), [docs/OSINT.md](../docs/OSINT.md), [docs/OFFENSIVE_XSS.md](../docs/OFFENSIVE_XSS.md).

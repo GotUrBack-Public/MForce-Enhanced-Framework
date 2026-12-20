@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 CODE_SUFFIXES = frozenset({
-    ".sh", ".bash", ".py", ".js", ".jsx", ".ts", ".tsx",
+    ".sh", ".bash", ".lib", ".py", ".js", ".jsx", ".ts", ".tsx",
     ".html", ".css", ".sql",
 })
 BADGES = {

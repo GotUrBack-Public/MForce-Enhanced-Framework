@@ -1,0 +1,10 @@
+{
+  "id": "fil801",
+  "name": "File Permission Auditor",
+  "version": "1.0.0",
+  "type": "file",
+  "category": "file",
+  "entry": "fil801.sh",
+  "enabled": true,
+  "library": "fil801"
+}

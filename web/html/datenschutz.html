@@ -20,13 +20,13 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css">
 
   <title>Datenschutz &amp; Datenflüsse — MForce Enhanced Framework</title>
-  <link rel="stylesheet" href="../css/site.css?v=4">
+  <link rel="stylesheet" href="../css/site.css?v=5">
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/bash.min.js"></script>
-  <script defer src="../js/site.js?v=4"></script>
-  <script type="module" src="../js/auth.js?v=4"></script>
+  <script defer src="../js/site.js?v=5"></script>
+  <script type="module" src="../js/auth.js?v=5"></script>
 
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7992830461968868" crossorigin="anonymous"></script>
@@ -42,6 +42,7 @@
     <nav class="nav" id="navigation" aria-label="Main navigation">
       <a href="../../">Home</a>
       <a href="wiki.html">Wiki</a>
+      <a href="modules.html">Modules</a>
       <a href="tutorial.html">Tutorials</a>
       <a href="contributors.html">Contributors</a>
       <a class="nav-cta" href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework" target="_blank" rel="noopener noreferrer">GitHub <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
@@ -127,7 +128,8 @@
     <section class="privacy-section" id="not" data-aos="fade-up">
       <h2>Was nicht passiert</h2>
       <ul>
-        <li>Der projekteigene Code (<code>site.js</code>, <code>konto.js</code>) sendet keine Daten an MForce-Server; es gibt keinen MForce-Server und kein Formular-Backend.</li>
+        <li>Der projekteigene Code (<code>site.js</code>, <code>konto.js</code>, <code>modules.js</code>) sendet keine Daten an MForce-Server; es gibt keinen MForce-Server und kein Formular-Backend.</li>
+        <li>Die <a href="modules.html">Modul-Übersicht</a> lädt nur die statische Datei <code>web/data/modules.json</code> vom selben Server (GitHub Pages, siehe oben). Suche und Filter laufen vollständig im Browser; Suchbegriffe werden weder übertragen noch gespeichert.</li>
         <li>Die Website führt keine Netzwerk-Scans aus.</li>
         <li>Es ist kein eigenes Analytics-Skript eingebunden. Google AdSense und Firebase sind die einzigen eingebundenen Dienste, die Nutzungs- bzw. Anmeldedaten verarbeiten.</li>
       </ul>
@@ -151,7 +153,7 @@
         <p>A modular, open-source security and OSINT toolkit for Termux and Linux.</p>
       </div>
       <div class="footer-cols">
-        <div class="footer-col"><h4>Docs</h4><a href="wiki.html">Wiki</a><a href="tutorial.html">Tutorials</a></div>
+        <div class="footer-col"><h4>Docs</h4><a href="wiki.html">Wiki</a><a href="modules.html">Modules</a><a href="tutorial.html">Tutorials</a></div>
         <div class="footer-col"><h4>Project</h4><a href="contributors.html">Contributors</a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework" target="_blank" rel="noopener noreferrer">GitHub <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues" target="_blank" rel="noopener noreferrer">Issues <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
         <div class="footer-col"><h4>Legal</h4><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="datenschutz.html">Datenschutz</a></div>
       </div>

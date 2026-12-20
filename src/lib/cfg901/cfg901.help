@@ -1,0 +1,36 @@
+MForce Settings — view and change local user preferences in one private JSON file (no network; the file is read only if it is a regular file of at most 64 KiB, owned by you and not writable by group or others).
+
+Settings file: $MFORCE_SETTINGS_FILE, otherwise
+${XDG_CONFIG_HOME:-$HOME/.config}/mforce/settings.json (directory 0700, file 0600,
+atomic writes). Keys come from src/settings/schema/settings.schema.json:
+  reduced_motion             boolean, default false  (MF_UI_REDUCED_MOTION)
+  no_color                   boolean, default false  (MF_UI_NO_COLOR)
+  ascii_ui                   boolean, default false  (MF_UI_ASCII)
+  auto_install_dependencies  boolean, default false  (MF_AUTO_INSTALL_DEPENDENCIES)
+  database_logging           boolean, default false  (MF_DB_ENABLE)
+  default_output             text or json, default text (not exported)
+Booleans accept true/false, yes/no, 1/0 and on/off. The launcher (xrm742.sh)
+applies the boolean settings at startup; a variable already set in the
+environment always wins.
+
+Usage:
+  bash src/functions/cfg901.sh                      (interactive: toggle by number)
+  bash src/functions/cfg901.sh show
+  bash src/functions/cfg901.sh show --json
+  bash src/functions/cfg901.sh get reduced_motion
+  bash src/functions/cfg901.sh set no_color on
+  bash src/functions/cfg901.sh set default_output json
+  bash src/functions/cfg901.sh set ascii_ui true --force   (replace an invalid file)
+  bash src/functions/cfg901.sh reset no_color
+  bash src/functions/cfg901.sh reset --all
+  bash src/functions/cfg901.sh reset --all --force         (remove an invalid file)
+  bash src/functions/cfg901.sh path
+  bash src/functions/cfg901.sh validate
+  bash src/functions/cfg901.sh export-env
+Every command accepts --json or --format text|json.
+
+Exit codes:
+  0  success
+  1  validate: the settings file is invalid
+  2  usage error, unknown key or value, invalid settings file (other commands)
+     or a file system error

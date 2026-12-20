@@ -20,7 +20,7 @@ class ModularCatalogTests(unittest.TestCase):
         self.assertEqual({m["id"] for m in modules}, {m["id"] for m in legacy})
         self.assertEqual(len(modules), len(legacy))
         self.assertEqual(len(select(modules, enabled_only=True)), sum(bool(m["enabled"]) for m in legacy))
-        self.assertEqual(len(select(modules, category="defensive")), 1)
+        self.assertEqual(len(select(modules, category="defensive")), 4)
 
     def test_manifest_validation_rejects_unsafe_paths_and_wrong_types(self):
         valid = load_modules(ROOT)[0].copy()

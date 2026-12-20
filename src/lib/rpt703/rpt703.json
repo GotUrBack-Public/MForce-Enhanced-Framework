@@ -1,0 +1,10 @@
+{
+  "id": "rpt703",
+  "name": "Report Builder",
+  "version": "1.0.0",
+  "type": "util",
+  "category": "util",
+  "entry": "rpt703.sh",
+  "enabled": true,
+  "library": "rpt703"
+}

@@ -1,0 +1,32 @@
+Integrity Baseline — offline SHA-256 baseline of a local directory tree; records at most 10000 files of up to 512 MiB each by default, never follows symlinks and never stores file contents.
+
+Usage:
+  bash src/functions/fil802.sh create ./site --output ~/site-baseline.json
+  bash src/functions/fil802.sh create ./site --output ~/site-baseline.json --force --include-mtime
+  bash src/functions/fil802.sh create ./site -o base.json --max-files 50000 --max-file-mib 64
+  bash src/functions/fil802.sh compare ./site --baseline ~/site-baseline.json
+  bash src/functions/fil802.sh compare ./site -b ~/site-baseline.json --json
+  bash src/functions/fil802.sh show ~/site-baseline.json --list
+
+create options:
+  --output, -o FILE    baseline file to write (mode 0600, atomic replace)
+  --force              replace an existing baseline file
+  --include-mtime      also record modification times (compared later)
+  --max-files N        files examined, 1..100000 (default 10000)
+  --max-file-mib MIB   largest file hashed, 1..4096 MiB (default 512)
+compare options:
+  --baseline, -b FILE  baseline to compare against; its limits are reused
+show options:
+  --list               list every recorded path with size, mode and SHA-256
+All commands accept --json or --format text|json.
+
+compare reports added, removed, modified (size or hash), mode-changed and,
+when recorded, mtime-changed files, plus files skipped because of limits.
+A baseline file inside ROOT is excluded from the walk. Malformed or
+wrong-version baseline files are rejected.
+
+Exit codes:
+  0  create/show succeeded; compare found no differences
+  1  compare found differences, or could not confirm the tree (unverified
+     files, unreadable files or folders, or a truncated walk)
+  2  usage error, refused overwrite, malformed baseline or failure

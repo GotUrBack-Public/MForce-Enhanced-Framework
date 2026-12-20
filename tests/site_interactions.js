@@ -1,4 +1,4 @@
-/* No external dependencies: simulated DOM smoke tests for MForce site.js. */
+/* No external dependencies: simulated DOM smoke tests for site.js, konto.js, auth.js and modules.js. */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -516,6 +516,200 @@ async function testAuthPasswordResetFlow() {
   assert.deepEqual(calls.at(-1), ['signin', 'ada@example.org'], 'after a reset the form signs in again');
 }
 
+/* ---------- modules.js: Module Explorer ---------- */
+class MNode {
+  constructor(tag = 'div', id = '') {
+    this.tagName = tag.toUpperCase();
+    this.id = id;
+    this.children = [];
+    this.listeners = {};
+    this.attrs = {};
+    this.className = '';
+    this.hidden = false;
+    this.open = false;
+    this.checked = false;
+    this.value = '';
+    this.href = '';
+    this.target = '';
+    this.rel = '';
+    this.type = '';
+    this._text = '';
+  }
+  get firstChild() { return this.children[0] || null; }
+  get textContent() { return this._text + this.children.map(c => c.textContent).join(''); }
+  set textContent(value) { this.children = []; this._text = String(value); }
+  appendChild(child) { this.children.push(child); return child; }
+  removeChild(child) { this.children = this.children.filter(c => c !== child); return child; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return this.attrs[k]; }
+  addEventListener(name, fn) { (this.listeners[name] ??= []).push(fn); }
+  async fire(name) { for (const fn of this.listeners[name] || []) await fn({ target: this, preventDefault() {} }); }
+  all() { return [this, ...this.children.flatMap(c => c.all())]; }
+  querySelector(tag) { return this.all().slice(1).find(n => n.tagName === tag.toUpperCase()) || null; }
+  find(predicate) { return this.all().find(predicate) || null; }
+}
+
+const MODULE_INDEX = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../web/data/modules.json'), 'utf8'));
+
+function modulesEnvironment({ data = MODULE_INDEX, fetchImpl, protocol = 'https:', hash = '' } = {}) {
+  const ids = new Map();
+  const tags = new Set();
+  const page = ['mx-results', 'mx-count', 'mx-error', 'mx-filters', 'mx-search', 'mx-category',
+    'mx-permission', 'mx-enabled'];
+  const tagFor = { 'mx-results': 'ul', 'mx-filters': 'form', 'mx-search': 'input', 'mx-category': 'select',
+    'mx-permission': 'select', 'mx-enabled': 'input', 'mx-count': 'p' };
+  for (const id of page) ids.set(id, new MNode(tagFor[id] || 'div', id));
+  ids.get('mx-error').hidden = true;
+  const requests = [];
+  const document = {
+    getElementById: id => {
+      if (ids.has(id)) return ids.get(id);
+      const results = ids.get('mx-results');
+      return results.find(n => n.id === id);
+    },
+    createElement: tag => { tags.add(tag); return new MNode(tag); },
+  };
+  const context = {
+    console, document, JSON, Promise, Error, String, Map, Array, Object, Boolean,
+    navigator: { clipboard: { writeText: async () => {} } },
+    location: { protocol, hash },
+    setTimeout: fn => { fn(); return 1; },
+    fetch: fetchImpl || (async (url, options) => {
+      requests.push([url, options]);
+      return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(data)) };
+    }),
+  };
+  context.window = context;
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(web, 'modules.js'), 'utf8'), context, { filename: 'modules.js', timeout: 3000 });
+  const node = id => ids.get(id);
+  return { node, tags, requests, context, ready: context.mforceModules.ready };
+}
+
+const cards = env => env.node('mx-results').children;
+
+async function testModulesRenderAndFilter() {
+  const env = modulesEnvironment();
+  const state = await env.ready;
+  assert.ok(state, 'index loaded');
+  assert.deepEqual(env.requests.map(r => r[0]), ['../data/modules.json'], 'only the local index is requested');
+  assert.equal(env.requests[0][1].credentials, 'same-origin');
+  const total = MODULE_INDEX.modules.length;
+  const enabled = MODULE_INDEX.modules.filter(m => m.enabled).length;
+  assert.equal(cards(env).length, total);
+  assert.equal(env.node('mx-count').textContent, `Showing all ${total} modules.`);
+  const categoryOptions = env.node('mx-category').children.map(o => o.value);
+  assert.ok(categoryOptions.includes('net') && categoryOptions.includes('defensive'));
+  assert.deepEqual(env.node('mx-permission').children.map(o => o.value),
+    ['local', 'passive-network', 'authorized-network', 'maintenance']);
+
+  env.node('mx-search').value = 'DNS records';
+  await env.node('mx-search').fire('input');
+  assert.deepEqual(cards(env).map(c => c.id), ['mod-dns211']);
+  assert.equal(env.node('mx-count').textContent, `Showing 1 of ${total} modules.`);
+
+  env.node('mx-search').value = '';
+  env.node('mx-enabled').checked = true;
+  await env.node('mx-enabled').fire('change');
+  assert.equal(cards(env).length, enabled);
+  assert.ok(!cards(env).some(c => c.className.includes('is-disabled')));
+
+  env.node('mx-permission').value = 'maintenance';
+  await env.node('mx-permission').fire('change');
+  assert.deepEqual(cards(env).map(c => c.id), ['mod-upd501']);
+
+  env.node('mx-category').value = 'osint';
+  await env.node('mx-category').fire('change');
+  assert.equal(cards(env).length, 0);
+  assert.match(env.node('mx-count').textContent, /^No module matches/);
+
+  env.node('mx-category').value = '';
+  env.node('mx-permission').value = '';
+  env.node('mx-enabled').checked = false;
+  await env.node('mx-filters').fire('reset');
+  assert.equal(cards(env).length, total, 'reset shows every module again');
+}
+
+async function testModulesDetailsShowCommandAndDocs() {
+  const env = modulesEnvironment();
+  await env.ready;
+  const card = cards(env).find(c => c.id === 'mod-dns211');
+  const details = card.querySelector('details');
+  assert.ok(details, 'details view present');
+  assert.ok(details.find(n => n.tagName === 'CODE' && n.textContent === 'bash src/functions/dns211.sh --help'));
+  const link = details.find(n => n.tagName === 'A');
+  assert.equal(link.href, 'https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/blob/main/src/plugins/net/dns211/README.md');
+  assert.equal(link.rel, 'noopener noreferrer');
+  assert.equal(link.target, '_blank');
+  const badge = card.find(n => n.className === 'perm-badge perm-passive-network');
+  assert.equal(badge.attrs.title, MODULE_INDEX.permissions['passive-network'].explanation);
+
+  const reserved = cards(env).find(c => c.id === 'mod-frc742');
+  assert.ok(reserved.className.includes('is-disabled'));
+  assert.equal(reserved.find(n => n.className === 'code mx-command'), null, 'disabled modules show no command');
+  assert.match(reserved.textContent, /reserved and disabled/);
+  assert.match(reserved.textContent, /No help summary available yet/);
+
+  const copy = card.find(n => n.className === 'btn btn-ghost mx-copy');
+  await copy.fire('click');
+  assert.equal(copy.textContent, 'Copied');
+}
+
+async function testModulesRenderHostileDataAsText() {
+  const hostile = JSON.parse(JSON.stringify(MODULE_INDEX));
+  hostile.project.repository = 'evil.example/"><script>';
+  hostile.modules[0].name = '<img src=x onerror=alert(1)>';
+  hostile.modules[0].description = '<script>alert(1)</script>';
+  hostile.modules[0].docs = 'javascript:alert(1)';
+  hostile.modules[1].entry = 'x.sh; rm -rf /';
+  hostile.modules[2].permission = 'root';
+  const env = modulesEnvironment({ data: hostile });
+  await env.ready;
+  assert.equal(cards(env).length, MODULE_INDEX.modules.length - 2, 'malformed entries are dropped');
+  const first = cards(env)[0];
+  assert.equal(first.find(n => n.tagName === 'H2').textContent, '<img src=x onerror=alert(1)>');
+  assert.equal(first.find(n => n.tagName === 'A'), null, 'invalid docs path gives no link');
+  for (const tag of env.tags) assert.ok(!['img', 'script', 'iframe'].includes(tag), tag);
+  const link = cards(env)[1].find(n => n.tagName === 'A');
+  assert.match(link.href, /^https:\/\/github\.com\/GotUrBack-Public\/MForce-Enhanced-Framework\/blob\/main\//);
+}
+
+async function testModulesFetchFailureIsExplained() {
+  const env = modulesEnvironment({ protocol: 'file:', fetchImpl: () => Promise.reject(new TypeError('Failed to fetch')) });
+  assert.equal(await env.ready, null);
+  assert.equal(env.node('mx-error').hidden, false);
+  assert.match(env.node('mx-error').textContent, /file:\/\//);
+  assert.match(env.node('mx-error').textContent, /python3 -m http\.server/);
+  assert.equal(env.node('mx-count').textContent, 'The module index could not be loaded.');
+  assert.equal(cards(env).length, 0);
+
+  const http = modulesEnvironment({ fetchImpl: async () => ({ ok: false, status: 404 }) });
+  assert.equal(await http.ready, null);
+  assert.match(http.node('mx-error').textContent, /HTTP 404/);
+
+  const broken = modulesEnvironment({ data: { modules: 'nope' } });
+  assert.equal(await broken.ready, null);
+  assert.match(broken.node('mx-error').textContent, /no "modules" list/);
+}
+
+async function testModulesDeepLinkOpensDetails() {
+  const env = modulesEnvironment({ hash: '#mod-sec601' });
+  await env.ready;
+  const card = cards(env).find(c => c.id === 'mod-sec601');
+  assert.equal(card.querySelector('details').open, true);
+  assert.equal(cards(env).find(c => c.id === 'mod-dns211').querySelector('details').open, false);
+}
+
+function testModulesFilterHelpers() {
+  const env = modulesEnvironment({ fetchImpl: () => new Promise(() => {}) });
+  const api = env.context.mforceModules;
+  const index = api.validateIndex(MODULE_INDEX);
+  assert.equal(api.filterModules(index.modules, { query: 'secret scanner' }).map(m => m.id).join(), 'sec601');
+  assert.equal(api.filterModules(index.modules, { query: 'zzzz-nothing' }).length, 0);
+  assert.equal(api.cliCommand({ entry: 'tcp401.sh' }), 'bash src/functions/tcp401.sh --help');
+  assert.equal(api.countText(0, 0), 'The module index is empty.');
+}
+
 (async () => {
   testMobileNavToggle();
   testCopyButton();
@@ -533,6 +727,12 @@ async function testAuthPasswordResetFlow() {
   await testAuthReportsUnavailableFirebase();
   await testAuthFlowsUseRealFirebaseExports();
   await testAuthPasswordResetFlow();
+  await testModulesRenderAndFilter();
+  await testModulesDetailsShowCommandAndDocs();
+  await testModulesRenderHostileDataAsText();
+  await testModulesFetchFailureIsExplained();
+  await testModulesDeepLinkOpensDetails();
+  testModulesFilterHelpers();
   console.log('MForce site interaction smoke tests: PASS');
 })().catch(error => {
   console.error(error);

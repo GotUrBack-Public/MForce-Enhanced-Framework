@@ -1,0 +1,28 @@
+SSH Config Auditor — offline review of OpenSSH sshd_config or ssh_config files (files up to 1 MiB, Include up to depth 8 and 64 files; nothing is executed or sent).
+
+Usage:
+  bash src/functions/sec602.sh
+  bash src/functions/sec602.sh /etc/ssh/sshd_config
+  bash src/functions/sec602.sh ./sshd_config --json
+  bash src/functions/sec602.sh --client
+  bash src/functions/sec602.sh --client ~/.ssh/config --format json
+
+Options:
+  PATH            file to audit; server default: first existing of
+                  $PREFIX/etc/ssh/sshd_config (Termux) and /etc/ssh/sshd_config;
+                  client default: ~/.ssh/config
+  --client        audit an ssh client configuration (Host/Match blocks)
+  --json          JSON output (same as --format json; sorted keys)
+  --format FMT    text (default) or json
+
+Parsing follows OpenSSH: case-insensitive keywords, "Key value" and
+"Key=value", first value wins, Include with globs (relative paths from the
+main file's directory, e.g. /etc/ssh), Match/Host blocks reported separately.
+Symlinked files are not followed. Absent security-relevant keywords are listed
+with their OpenSSH default. The effective configuration is shown by
+"sshd -T" (server) or "ssh -G HOST" (client); this tool never runs them.
+
+Exit codes:
+  0  no medium or high finding
+  1  at least one medium or high finding
+  2  usage error, or the main file is missing, a symlink, unreadable or over 1 MiB

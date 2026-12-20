@@ -49,7 +49,8 @@ as is a hostname that resolves to both private and public addresses. The same
 rules apply to `tcp401`, `ref403` and `cor404`–`pth407`; they live in one
 shared helper, `src/offensive/mfscope/addresses.py`. DNS addresses are
 validated before connections and the chosen destination IP is pinned (the
-hostname is still used for the Host header, SNI and certificate checks). HTTP
+hostname is still used for the Host header, SNI and certificate checks);
+environment proxies (`HTTP_PROXY`, `HTTPS_PROXY`) are therefore not used. HTTP
 redirects are not followed, HTTP 429 stops checks, and requests have a bounded
 timeout (default 4 seconds, 0.5–8 seconds). No credentials or authentication
 headers are sent.

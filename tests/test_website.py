@@ -1,4 +1,5 @@
 """Static website regression checks (no network or browser dependencies)."""
+import json
 import re
 import shutil
 import subprocess
@@ -14,7 +15,10 @@ WEB = ROOT / "web"
 MAIN = WEB / "html/main.html"
 KONTO = WEB / "html/konto.html"
 PRIVACY = WEB / "html/datenschutz.html"
-PAGES = ("main.html", "wiki.html", "tutorial.html", "contributors.html", "konto.html", "datenschutz.html")
+MODULES = WEB / "html/modules.html"
+MODULE_INDEX = WEB / "data/modules.json"
+PAGES = ("main.html", "wiki.html", "modules.html", "tutorial.html", "contributors.html",
+         "konto.html", "datenschutz.html")
 
 # Every function auth.js calls on the Firebase modules must be a real export of
 # the pinned SDK (firebase-app.js / firebase-auth.js, modular API). A typo such
@@ -126,6 +130,8 @@ class WebsiteTests(unittest.TestCase):
         cls.pages = {path: parse(path) for path in public_html_files(ROOT)}
         cls.auth_js = (WEB / "js/auth.js").read_text(encoding="utf-8")
         cls.konto_js = (WEB / "js/konto.js").read_text(encoding="utf-8")
+        cls.modules_js = (WEB / "js/modules.js").read_text(encoding="utf-8")
+        cls.module_index = json.loads(MODULE_INDEX.read_text(encoding="utf-8"))
 
     def test_target_blank_links_use_safe_rel_attributes(self):
         pages = public_html_files(ROOT)
@@ -202,7 +208,7 @@ class WebsiteTests(unittest.TestCase):
 
     def test_multipage_navigation_present(self):
         # The redesign is a multi-page site: Home, Wiki, Tutorials, Contributors, Konto.
-        for page in ("wiki.html", "tutorial.html", "contributors.html", "konto.html"):
+        for page in ("wiki.html", "modules.html", "tutorial.html", "contributors.html", "konto.html"):
             with self.subTest(page=page):
                 self.assertTrue((WEB / "html" / page).is_file())
                 self.assertIn(page, self.markup)
@@ -223,6 +229,82 @@ class WebsiteTests(unittest.TestCase):
                     self.assertEqual(len(found), 1)
                 versions.update(found)
         self.assertEqual(len(versions), 1, versions)
+        # Page-specific scripts (konto.js, modules.js) use the same shared value.
+        for page in PAGES:
+            markup = (WEB / "html" / page).read_text(encoding="utf-8")
+            local = set(re.findall(r'"\.\./(?:css|js)/[a-z]+\.(?:css|js)\?v=(\d+)"', markup))
+            with self.subTest(page=page):
+                self.assertEqual(local, versions)
+                self.assertNotRegex(markup, r'"\.\./(?:css|js)/[a-z]+\.(?:css|js)"', "unversioned local asset")
+
+    def test_every_page_links_the_module_explorer_in_the_navigation(self):
+        for page in PAGES:
+            markup = (WEB / "html" / page).read_text(encoding="utf-8")
+            nav = re.search(r'<nav class="nav" id="navigation".*?</nav>', markup, re.S).group(0)
+            links = re.findall(r'<a href="([^"]+)"', nav)
+            with self.subTest(page=page):
+                self.assertEqual(links[:5], ["../../", "wiki.html", "modules.html", "tutorial.html",
+                                             "contributors.html"])
+                current = re.findall(r'<a href="([^"]+)" aria-current="page"', nav)
+                if page == "modules.html":
+                    self.assertEqual(current, ["modules.html"])
+                else:
+                    self.assertNotIn("modules.html", current)
+                self.assertIn('<a href="modules.html">Modules</a>', markup.split("<footer", 1)[1])
+
+    def test_module_explorer_page_structure(self):
+        markup = MODULES.read_text(encoding="utf-8")
+        parser = self.pages[MODULES]
+        self.assertEqual([code for kind, code in parser.inline_scripts if code.strip()], [])
+        self.assertRegex(markup, r'<script defer src="\.\./js/modules\.js\?v=\d+"></script>')
+        self.assertNotRegex(markup, r"\son[a-z]+=|javascript:")
+        ids = set(parser.ids)
+        used = set(re.findall(r"getElementById\('([a-z-]+)'\)", self.modules_js))
+        self.assertIn("mx-results", used)
+        self.assertEqual(used - ids, set())
+        self.assertRegex(markup, r'id="mx-count" role="status" aria-live="polite"')
+        for control in ("mx-search", "mx-category", "mx-permission", "mx-enabled"):
+            with self.subTest(control=control):
+                self.assertIn(f'<label for="{control}">', markup)
+        # The static legend repeats the generated explanations word for word.
+        legend = re.search(r'<dl class="mx-legend-list".*?</dl>', markup, re.S).group(0)
+        for key, info in self.module_index["permissions"].items():
+            with self.subTest(permission=key):
+                row = re.search(rf'perm-{key}">([^<]+)</span></dt><dd>(.*?)</dd>', legend)
+                self.assertIsNotNone(row)
+                self.assertEqual(row.group(1), info["label"])
+                self.assertEqual(re.sub(r"<[^>]+>", "", row.group(2)), info["explanation"])
+                self.assertIn(f".perm-{key}", (WEB / "css/site.css").read_text(encoding="utf-8"))
+
+    def test_module_explorer_script_never_parses_data_as_html(self):
+        for pattern in (r"innerHTML", r"outerHTML", r"insertAdjacentHTML", r"document\.write",
+                        r"\beval\s*\(", r"new Function", r"DOMParser", r"createContextualFragment"):
+            with self.subTest(pattern=pattern):
+                self.assertNotRegex(self.modules_js, pattern)
+
+    def test_module_explorer_only_loads_the_local_index(self):
+        self.assertEqual(len(re.findall(r"\bfetch\s*\(", self.modules_js)), 1)
+        self.assertIn("win.fetch(DATA_URL,", self.modules_js)
+        self.assertIn("const DATA_URL = '../data/modules.json';", self.modules_js)
+        self.assertTrue((MODULES.parent / "../data/modules.json").resolve().is_file())
+        self.assertNotRegex(self.modules_js, r"XMLHttpRequest|WebSocket\s*\(|sendBeacon|localStorage")
+        hosts = set(re.findall(r"https://([a-z0-9.-]+)/", self.modules_js))
+        self.assertEqual(hosts, {"github.com"}, "only GitHub links are built, never requested")
+
+    def test_displayed_version_and_counts_match_the_project(self):
+        version = json.loads((ROOT / "cfg/zrk391.json").read_text(encoding="utf-8"))["version"]
+        self.assertEqual(self.module_index["project"]["version"], version)
+        eyebrow = re.search(r'<span class="eyebrow".*?</span></span>', self.markup, re.S).group(0)
+        self.assertIn(f" {version} ", eyebrow)
+        for path in (WEB / "html").glob("*.html"):
+            for found in re.findall(r"\bv\d+\.\d+\.\d+\b", path.read_text(encoding="utf-8")):
+                with self.subTest(page=path.name, version=found):
+                    if path.name != "contributors.html":  # historical changelog credits
+                        self.assertEqual(found, version)
+        enabled = sum(module["enabled"] for module in self.module_index["modules"])
+        self.assertIn(f"<strong>{enabled}</strong><span>ENABLED MODULES</span>", self.markup)
+        self.assertIn(f"<strong>{len(self.module_index['categories'])}</strong><span>CATEGORIES</span>",
+                      self.markup)
 
     def test_auth_module_present(self):
         # Firebase authentication is wired into every page via a shared module.

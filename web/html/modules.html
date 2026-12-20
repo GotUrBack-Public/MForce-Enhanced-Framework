@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="MForce Module Explorer — search and filter every registered MForce module by category, status and permission, with its CLI command and documentation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Module Explorer — MForce Enhanced Framework">
+  <meta property="og:description" content="Browse the modules of the MForce security and OSINT toolkit.">
+  <meta name="google-adsense-account" content="ca-pub-7992830461968868">
+  <link rel="canonical" href="https://goturback-public.github.io/MForce-Enhanced-Framework/web/html/modules.html">
+  <link rel="icon" type="image/png" href="../../assets/banners/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css">
+
+  <title>Module Explorer — MForce Enhanced Framework</title>
+  <link rel="stylesheet" href="../css/site.css?v=5">
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/bash.min.js"></script>
+  <script defer src="../js/site.js?v=5"></script>
+  <script defer src="../js/modules.js?v=5"></script>
+  <script type="module" src="../js/auth.js?v=5"></script>
+
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7992830461968868" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../../" aria-label="MForce home">
+      <span class="brand-mark" aria-hidden="true">MF</span>
+      <span class="brand-text"><strong>MFORCE</strong><small>ENHANCED FRAMEWORK</small></span>
+    </a>
+    <nav class="nav" id="navigation" aria-label="Main navigation">
+      <a href="../../">Home</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="modules.html" aria-current="page">Modules</a>
+      <a href="tutorial.html">Tutorials</a>
+      <a href="contributors.html">Contributors</a>
+      <a class="nav-cta" href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework" target="_blank" rel="noopener noreferrer">GitHub <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    </nav>
+    <button class="account-btn" type="button" data-auth-toggle aria-label="Sign in">Sign in</button>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container mx-shell">
+    <div class="section-head" data-aos="fade-up">
+      <span class="section-kicker">Module Explorer</span>
+      <h1>Find the right module.</h1>
+      <p>Every module registered in the framework, generated from the plugin manifests and the module registry. Search by name, ID or description, filter by category and status, and open a module for its command line and documentation.</p>
+    </div>
+
+    <form class="mx-toolbar" id="mx-filters" role="search" aria-label="Filter modules">
+      <div class="mx-field mx-field-search">
+        <label for="mx-search">Search</label>
+        <input id="mx-search" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="dns, tls, secret, sec601 …" aria-describedby="mx-search-hint">
+        <small id="mx-search-hint">Matches name, ID, description, help text and category.</small>
+      </div>
+      <div class="mx-field">
+        <label for="mx-category">Category</label>
+        <select id="mx-category" name="category">
+          <option value="">All categories</option>
+        </select>
+      </div>
+      <div class="mx-field">
+        <label for="mx-permission">Permission</label>
+        <select id="mx-permission" name="permission">
+          <option value="">All permissions</option>
+        </select>
+      </div>
+      <div class="mx-field mx-field-toggle">
+        <input id="mx-enabled" name="enabled" type="checkbox">
+        <label for="mx-enabled">Enabled only</label>
+      </div>
+      <button class="btn btn-ghost mx-reset" id="mx-reset" type="reset">Reset filters</button>
+    </form>
+
+    <p class="mx-count" id="mx-count" role="status" aria-live="polite" aria-atomic="true">Loading the module index …</p>
+    <noscript><p class="mx-notice">The Module Explorer needs JavaScript. The same data is available as <a href="../data/modules.json">modules.json</a>.</p></noscript>
+    <div class="mx-notice" id="mx-error" role="alert" hidden></div>
+
+    <ul class="mx-grid" id="mx-results" aria-label="Modules"></ul>
+
+    <section class="mx-legend" id="permissions" aria-labelledby="permissions-title">
+      <h2 id="permissions-title">What the permission badges mean</h2>
+      <dl class="mx-legend-list" id="mx-legend">
+        <div><dt><span class="perm-badge perm-local">Local</span></dt><dd>Works on this device only and sends no network traffic.</dd></div>
+        <div><dt><span class="perm-badge perm-passive-network">Passive network</span></dt><dd>Reads public information (for example DNS, TLS or HTTP metadata) with a few ordinary requests; no intrusive probing.</dd></div>
+        <div><dt><span class="perm-badge perm-authorized-network">Authorized network</span></dt><dd>Sends bounded test requests to a target and requires <code>--authorized</code>; use only on systems you own or have written permission to test.</dd></div>
+        <div><dt><span class="perm-badge perm-maintenance">Maintenance</span></dt><dd>Updates or maintains the MForce installation itself.</dd></div>
+      </dl>
+      <p class="mx-meta" id="mx-meta">The labels describe what a module is designed to do; they are not a substitute for authorization. See <a href="wiki.html#responsible">Responsible use</a>.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="../../" aria-label="MForce home">
+          <span class="brand-mark" aria-hidden="true">MF</span>
+          <span class="brand-text"><strong>MFORCE</strong><small>ENHANCED FRAMEWORK</small></span>
+        </a>
+        <p>A modular, open-source security and OSINT toolkit for Termux and Linux.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col"><h4>Docs</h4><a href="wiki.html">Wiki</a><a href="modules.html">Modules</a><a href="tutorial.html">Tutorials</a></div>
+        <div class="footer-col"><h4>Project</h4><a href="contributors.html">Contributors</a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework" target="_blank" rel="noopener noreferrer">GitHub <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues" target="_blank" rel="noopener noreferrer">Issues <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="datenschutz.html">Datenschutz</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© <span id="year">2026</span> MForce Enhanced Framework</span><span>TERMUX + LINUX · MIT</span></div>
+  </div>
+</footer>
+<button class="back-to-top" type="button" aria-label="Back to top" title="Back to top"><i data-lucide="arrow-up" aria-hidden="true"></i></button>
+</body>
+</html>

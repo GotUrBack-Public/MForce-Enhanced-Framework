@@ -134,6 +134,27 @@
       "enabled": true
     },
     {
+      "id": "sec602",
+      "entry": "sec602.sh",
+      "name": "SSH Config Auditor",
+      "category": "defensive",
+      "enabled": true
+    },
+    {
+      "id": "sec603",
+      "entry": "sec603.sh",
+      "name": "Dependency Pin Auditor",
+      "category": "defensive",
+      "enabled": true
+    },
+    {
+      "id": "log604",
+      "entry": "log604.sh",
+      "name": "Auth Log Analyzer",
+      "category": "defensive",
+      "enabled": true
+    },
+    {
       "id": "cor404",
       "entry": "cor404.sh",
       "name": "CORS Policy Auditor",
@@ -159,6 +180,48 @@
       "entry": "pth407.sh",
       "name": "Exposure Path Auditor",
       "category": "offensive",
+      "enabled": true
+    },
+    {
+      "id": "hsh701",
+      "entry": "hsh701.sh",
+      "name": "Hash Toolkit",
+      "category": "util",
+      "enabled": true
+    },
+    {
+      "id": "enc702",
+      "entry": "enc702.sh",
+      "name": "Encoding Workbench",
+      "category": "util",
+      "enabled": true
+    },
+    {
+      "id": "rpt703",
+      "entry": "rpt703.sh",
+      "name": "Report Builder",
+      "category": "util",
+      "enabled": true
+    },
+    {
+      "id": "fil801",
+      "entry": "fil801.sh",
+      "name": "File Permission Auditor",
+      "category": "file",
+      "enabled": true
+    },
+    {
+      "id": "fil802",
+      "entry": "fil802.sh",
+      "name": "Integrity Baseline",
+      "category": "file",
+      "enabled": true
+    },
+    {
+      "id": "cfg901",
+      "entry": "cfg901.sh",
+      "name": "MForce Settings",
+      "category": "cfg",
       "enabled": true
     }
   ]

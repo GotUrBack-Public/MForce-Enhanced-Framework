@@ -1,0 +1,31 @@
+Dependency Pin Auditor — offline review of dependency pinning in a project folder (at most 2000 files by default, 1 MiB per file, symlinks never followed); never contacts a package or container registry.
+
+Usage:
+  bash src/functions/sec603.sh ./project
+  bash src/functions/sec603.sh ./project --json
+  bash src/functions/sec603.sh ./project --max-files 10000 --format text
+  bash src/functions/sec603.sh ./project/requirements.txt
+
+Options:
+  --format text|json   output format (default text)
+  --json               alias for --format json
+  --max-files N        stop the walk after N files, 1..50000 (default 2000)
+
+Checks: requirements*.txt, constraints*.txt and requirements/*.txt (unpinned,
+lower bound only, ==x.*, direct git/http URLs, plain-http index URLs,
+--trusted-host, --extra-index-url, -e VCS); package.json (^ ~ * x latest,
+empty, git/http/file URLs, missing package-lock.json / npm-shrinkwrap.json /
+yarn.lock / pnpm-lock.yaml); Dockerfile* and Containerfile* (no tag or
+:latest, tag without @sha256 digest, ADD with a remote URL, curl or wget piped
+into a shell); .github/workflows/*.yml|yaml (uses: @branch, @tag, short SHA,
+docker:// without digest, pull_request_target with a PR-head checkout);
+pyproject.toml (Python 3.11+ only; on Python 3.10 it is listed as skipped).
+Skipped folders: .git .hg .svn node_modules venv .venv .tox __pycache__.
+Every finding lists rule, severity (high/medium/low/info), file, line and a
+fix hint; URL credentials and query strings are masked. At most 1000
+findings are listed (all are counted).
+
+Exit codes:
+  0  no high or medium finding (low/info findings may exist)
+  1  at least one finding of severity medium or high
+  2  usage error, or the path is missing, a symlink or not readable

@@ -18,6 +18,10 @@ The tool manager (`src/ui/tool_manager.lib`) is the main menu of an MForce sessi
 
 Navigation supports Up/Down, J/K, Home/End, the number keys 1-9, Enter, Q and `?` for keyboard help.
 
+## Local dashboard
+
+**Local dashboard** starts the self-check dashboard in `src/local_health/` as a child process. It binds to a free loopback port, opens a private link in the browser when possible, and stops when you press Enter in the terminal. On first use it may create a virtual environment in `~/.mforce-local/venv`; reports are kept in `~/.mforce-local/reports.sqlite3`. It needs Python 3.11+ and refuses to run as root. Details and tests: [src/local_health/README.md](../src/local_health/README.md).
+
 ## Dependencies
 
 ### Startup: detection only
@@ -45,6 +49,17 @@ MF_AUTO_INSTALL_DEPENDENCIES=1 bash xrm742.sh
 ```
 
 Tests and containers must leave this variable unset or `0`.
+
+### Settings module
+
+The settings module `cfg901` (MForce Settings, in the **Settings** workspace or `bash src/functions/cfg901.sh`) can set the same switch persistently: `auto_install_dependencies` becomes `MF_AUTO_INSTALL_DEPENDENCIES` and `database_logging` becomes `MF_DB_ENABLE`. `xrm742.sh` applies the settings file through `src/core/settings.lib` before the optional database and the tool manager start.
+
+An explicit environment variable always wins: a variable that is already set (even to an empty value) is never changed by the settings file, so `MF_AUTO_INSTALL_DEPENDENCIES=0 bash xrm742.sh` keeps startup detection-only even when the setting is on. `MF_DB_DISABLE=1` still overrides `MF_DB_ENABLE`. An invalid settings file is ignored with one warning on stderr.
+
+```bash
+bash src/functions/cfg901.sh set auto_install_dependencies on
+bash src/functions/cfg901.sh show
+```
 
 ### Package mappings
 

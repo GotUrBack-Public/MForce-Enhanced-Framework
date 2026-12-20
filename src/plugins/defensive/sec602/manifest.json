@@ -1,0 +1,11 @@
+{
+  "id": "sec602",
+  "name": "SSH Config Auditor",
+  "category": "defensive",
+  "entry": "sec602.sh",
+  "enabled": true,
+  "version": "1.0.0",
+  "interface": "legacy-shell-v1",
+  "permission": "local",
+  "description": "Audit local OpenSSH server or client configuration files offline for risky settings and weak algorithms."
+}

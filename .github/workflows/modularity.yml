@@ -13,6 +13,8 @@ jobs:
         run: python3 -m src.mforce doctor --json
       - name: Verify module discovery
         run: python3 -m src.mforce catalog --enabled-only --json
+      - name: Verify the website module index is current
+        run: python3 scripts/build_module_index.py --check
       - name: Report milestone progress
         run: python3 -m src.mforce stats --json
       - name: Run modular unit tests

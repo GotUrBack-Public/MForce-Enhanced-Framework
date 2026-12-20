@@ -7,7 +7,10 @@ LIB_DIR="$ROOT_DIR/src/lib/frc386"
 
 jq -e '.id == "frc386" and .resources.config == "frc386.conf" and
     .resources.help == "frc386.help" and .resources.metadata == "frc386.json" and
-    .runtime.shell == "bash" and .runtime.platform == "termux"' "$LIB_DIR/data.json" >/dev/null || exit 1
+    .runtime.shell == "bash" and .runtime.platform == "termux"' "$LIB_DIR/data.json" >/dev/null || {
+    mf_module_error frc386 "invalid or missing resource descriptor $LIB_DIR/data.json"
+    exit 1
+}
 
 clear
 

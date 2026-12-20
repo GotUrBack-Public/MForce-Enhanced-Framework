@@ -109,8 +109,10 @@ def print_text(result):
         print(f"WARNING: {result['unreadable']} file(s) could not be read and were NOT scanned:")
         for name in result["unreadable_files"]:
             print(f"  unreadable: {name}")
-    if not result["complete"]:
+    if result["skipped_large"] or result["unreadable"]:
         print("Coverage is incomplete; a clean result for the skipped files cannot be assumed.")
+    elif result["truncated"]:
+        print("Coverage is incomplete; further unreported matches may exist.")
     print("Potential matches need manual review. Secret values are never printed.")
 
 

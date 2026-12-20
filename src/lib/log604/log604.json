@@ -1,0 +1,10 @@
+{
+  "id": "log604",
+  "name": "Auth Log Analyzer",
+  "version": "1.0.0",
+  "type": "defensive",
+  "category": "defensive",
+  "entry": "log604.sh",
+  "enabled": true,
+  "library": "log604"
+}

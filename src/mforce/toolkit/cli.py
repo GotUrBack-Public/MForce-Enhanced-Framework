@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable, Sequence
+import os
 import re
+import sys
 
 EXIT_OK = 0
 EXIT_ISSUES = 1
@@ -83,3 +85,27 @@ def bounded_int(minimum: int = 1, maximum: int | None = None) -> Callable[[str],
 
     parse.__name__ = "integer"
     return parse
+
+
+def run_main(main: Callable[[], int]) -> None:
+    """Run a tool's ``main()`` as a script and exit with its status.
+
+    Ctrl+C exits with 130. When the reader of standard output goes away early
+    (``tool | head -1``), the remaining output is discarded and the tool exits
+    with ``EXIT_ERROR`` instead of printing a ``BrokenPipeError`` traceback.
+    """
+    try:
+        status = main()
+        sys.stdout.flush()
+    except KeyboardInterrupt:
+        raise SystemExit(130) from None
+    except BrokenPipeError:
+        # Point stdout at /dev/null so the interpreter's final flush stays quiet.
+        try:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, sys.stdout.fileno())
+            os.close(devnull)
+        except (OSError, ValueError):
+            pass
+        raise SystemExit(EXIT_ERROR) from None
+    raise SystemExit(status)

@@ -33,8 +33,9 @@ def sanitize(value: object, max_length: int | None = None,
     """Return ``value`` as printable text that cannot drive the terminal.
 
     Escape sequences (CSI, OSC, DCS and similar) are removed entirely. Any other
-    C0/C1 control character, DEL, bidirectional override or line separator is
-    replaced by a visible ``\\xNN``/``\\uNNNN`` escape. Tabs are kept; newlines are
+    C0/C1 control character, DEL, bidirectional override, line separator or
+    lone UTF-16 surrogate (which strict UTF-8 output cannot encode) is replaced
+    by a visible ``\\xNN``/``\\uNNNN`` escape. Tabs are kept; newlines are
     kept only with ``allow_newlines``. ``max_length`` truncates with ``...``.
     """
     text = _ESCAPE_SEQUENCE.sub("", str(value))
@@ -43,7 +44,8 @@ def sanitize(value: object, max_length: int | None = None,
         code = ord(char)
         if char == "\t" or (char == "\n" and allow_newlines):
             out.append(char)
-        elif code < 0x20 or 0x7F <= code <= 0x9F or char in _BIDI_AND_SEPARATORS:
+        elif (code < 0x20 or 0x7F <= code <= 0x9F or 0xD800 <= code <= 0xDFFF
+              or char in _BIDI_AND_SEPARATORS):
             out.append(_escape_char(char))
         else:
             out.append(char)

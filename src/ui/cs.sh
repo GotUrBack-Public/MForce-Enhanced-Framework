@@ -11,11 +11,11 @@ category_description() {
         net) printf 'Interfaces, local addresses and connectivity context' ;;
         sys) printf 'Kernel, architecture, platform and runtime details' ;;
         osint) printf 'Public web, API, DNS and JavaScript review' ;;
-        util) printf 'General-purpose utilities (planned)' ;;
-        file) printf 'File operations (planned)' ;;
-        cfg) printf 'Application options (planned)' ;;
+        util) printf 'Offline hashing, encoding and report building' ;;
+        file) printf 'Local permission audits and integrity baselines' ;;
+        cfg) printf 'Local MForce preferences applied at startup' ;;
         upd) printf 'Check and install official updates with a progress display' ;;
-        defensive) printf 'Offline checks of local files and configuration' ;;
+        defensive) printf 'Offline checks of local files, configuration and logs' ;;
         offensive) printf 'Bounded audits of systems you are authorized to test' ;;
         *) printf 'Explore the available modules' ;;
     esac

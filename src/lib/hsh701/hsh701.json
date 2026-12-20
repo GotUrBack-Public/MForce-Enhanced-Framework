@@ -1,0 +1,10 @@
+{
+  "id": "hsh701",
+  "name": "Hash Toolkit",
+  "version": "1.0.0",
+  "type": "util",
+  "category": "util",
+  "entry": "hsh701.sh",
+  "enabled": true,
+  "library": "hsh701"
+}

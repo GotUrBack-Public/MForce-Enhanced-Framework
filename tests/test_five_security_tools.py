@@ -283,6 +283,9 @@ class SecretScannerTests(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("stopped after 100 matches", p.stdout)
             self.assertEqual(p.stdout.count("private_key_marker"), 100)
+            # Nothing was skipped, so the wording must name the real cause.
+            self.assertIn("further unreported matches may exist", p.stdout)
+            self.assertNotIn("skipped files", p.stdout)
 
     def test_more_than_250_files_refuses_the_whole_scan(self):
         with tempfile.TemporaryDirectory() as tmp:

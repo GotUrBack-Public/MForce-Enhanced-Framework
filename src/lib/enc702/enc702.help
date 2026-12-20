@@ -1,0 +1,36 @@
+Encoding Workbench — offline encode/decode (base64, base64url, base32, hex, url, html), encoding identification and unverified JWT inspection for input of at most 1 MiB.
+
+Usage:
+  bash src/functions/enc702.sh encode --codec base64 'hello world'
+  bash src/functions/enc702.sh encode --codec base64url --no-padding 'hi?>'
+  bash src/functions/enc702.sh decode --codec hex 68656c6c6f
+  printf '%s' 'a%20b' | bash src/functions/enc702.sh decode --codec url -
+  bash src/functions/enc702.sh decode --codec base64 --file blob.b64 --output blob.bin
+  bash src/functions/enc702.sh identify 'aGVsbG8gd29ybGQ='
+  bash src/functions/enc702.sh jwt --file token.txt --json
+  bash src/functions/enc702.sh jwt --now 1700000000 -
+
+Commands and options:
+  encode|decode --codec CODEC   base64, base64url, base32, hex, url, html
+  TEXT | - | --file PATH        input text, stdin, or a regular file (1 MiB max)
+  --no-padding                  encode: drop trailing '=' (base64/base64url/base32)
+  --output PATH [--force]       write the raw result to a new file (mode 0600);
+                                an existing file is replaced only with --force
+  identify                      guess hex, base64, base64url, base32, url, html
+                                and JWT with reasons and confidence
+  jwt [--now EPOCH]             print header and claims WITHOUT verifying the
+                                signature (never printed); flags alg none, empty
+                                signature, missing/expired exp, nbf or iat in the
+                                future, lifetime over 30 days, duplicate claims
+                                or header keys, missing kid (info)
+  --json, --format text|json    JSON output with sorted keys
+
+Decoded bytes that are not valid UTF-8 are printed as hex with a note; control
+characters in text output are escaped or removed. A JWT is sensitive: prefer --file or
+stdin over a command-line argument.
+Without arguments the module shows a menu (encode, decode, identify, jwt).
+
+Exit codes:
+  0  success (jwt: no high or medium flag)
+  1  jwt: at least one high or medium flag
+  2  invalid input or usage error (bad codec input, file too large, bad token)
