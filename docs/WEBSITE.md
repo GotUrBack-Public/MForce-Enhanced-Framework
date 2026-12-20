@@ -44,6 +44,21 @@ decorative. An explicit `role="img"` with empty alt text needs an accessible
 label. Review the wording, label references, decorative choices and any
 JavaScript-generated images manually.
 
+## JavaScript checks
+
+From the repository root, run the offline checks with Python 3 and Node.js
+on your PATH.
+
+```bash
+python3 -m unittest discover -s tests -p test_website.py -k javascript
+```
+
+The syntax test calls `node --check` on every `web/js/*.js` file without
+executing it. The formatting test reports trailing spaces or tabs and tabs
+in indentation by file and line. It runs even when Node.js is unavailable.
+The separate interaction test runs `site.js` with a simulated DOM. No npm
+install is needed.
+
 ## Preview locally
 
 Because `web/js/auth.js` is loaded as an ES module (`type="module"`), preview the site over HTTP rather than opening the HTML files directly with `file://`.

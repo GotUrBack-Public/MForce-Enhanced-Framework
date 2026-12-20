@@ -223,10 +223,28 @@ class WebsiteTests(unittest.TestCase):
         subprocess.run(["node", str(ROOT / "tests/site_interactions.js")],
                        check=True, capture_output=True, text=True)
 
+    def test_javascript_whitespace(self):
+        scripts = sorted((WEB / "js").glob("*.js"))
+        self.assertTrue(scripts, "No web/js/*.js files found")
+        errors = []
+        for script in scripts:
+            lines = script.read_text(encoding="utf-8").splitlines()
+            for number, line in enumerate(lines, 1):
+                location = f"{script.relative_to(ROOT)}:{number}"
+                if line.endswith((" ", "\t")):
+                    errors.append(f"{location}: trailing whitespace")
+                if re.match(r"^ *\t", line):
+                    errors.append(f"{location}: use spaces for indentation")
+        if errors:
+            self.fail("\n".join(errors))
+
     @unittest.skipUnless(shutil.which("node"), "Node.js unavailable")
     def test_javascript_syntax(self):
-        subprocess.run(["node", "--check", str(WEB / "js/site.js")],
-                       check=True, capture_output=True, text=True)
+        for script in sorted((WEB / "js").glob("*.js")):
+            with self.subTest(file=str(script.relative_to(ROOT))):
+                result = subprocess.run(["node", "--check", str(script)],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":
