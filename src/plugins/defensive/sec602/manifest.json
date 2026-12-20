@@ -7,5 +7,16 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "local",
-  "description": "Audit local OpenSSH server or client configuration files offline for risky settings and weak algorithms."
+  "description": "Audit local OpenSSH server or client configuration files offline for risky settings and weak algorithms.",
+  "author": "MForce Framework",
+  "risk": "info",
+  "requires_authorization": false,
+  "tags": [
+    "defensive",
+    "ssh",
+    "hardening"
+  ],
+  "references": [
+    "https://www.ssh.com/academy/ssh/config"
+  ]
 }

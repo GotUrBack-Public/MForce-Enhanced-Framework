@@ -7,5 +7,13 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "passive-network",
-  "description": "Inspect publicly accessible website metadata."
+  "description": "Inspect publicly accessible website metadata.",
+  "author": "MForce Framework",
+  "risk": "low",
+  "requires_authorization": false,
+  "tags": [
+    "osint",
+    "website",
+    "passive"
+  ]
 }

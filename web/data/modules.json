@@ -70,6 +70,7 @@
   },
   "modules": [
     {
+      "author": "MForce Framework",
       "category": {
         "id": "osint",
         "name": "OSINT"
@@ -83,9 +84,16 @@
       "manifest": "src/plugins/osint/api312/manifest.json",
       "name": "API Metadata",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "osint",
+        "api",
+        "passive"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "cfg",
         "name": "Settings"
@@ -99,9 +107,15 @@
       "manifest": "src/plugins/cfg/cfg901/manifest.json",
       "name": "MForce Settings",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "configuration",
+        "preferences"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "offensive",
         "name": "Offensive Security"
@@ -115,9 +129,16 @@
       "manifest": "src/plugins/offensive/coo406/manifest.json",
       "name": "Cookie Flag Auditor",
       "permission": "authorized-network",
+      "risk": "medium",
+      "tags": [
+        "web",
+        "cookies",
+        "authorized"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "offensive",
         "name": "Offensive Security"
@@ -131,9 +152,16 @@
       "manifest": "src/plugins/offensive/cor404/manifest.json",
       "name": "CORS Policy Auditor",
       "permission": "authorized-network",
+      "risk": "medium",
+      "tags": [
+        "web",
+        "cors",
+        "authorized"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "net",
         "name": "Network"
@@ -147,9 +175,16 @@
       "manifest": "src/plugins/net/dns211/manifest.json",
       "name": "DNS Records",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "recon",
+        "dns",
+        "passive"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "util",
         "name": "Utilities"
@@ -163,9 +198,16 @@
       "manifest": "src/plugins/util/enc702/manifest.json",
       "name": "Encoding Workbench",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "utility",
+        "encoding",
+        "offline"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "file",
         "name": "Files"
@@ -179,9 +221,16 @@
       "manifest": "src/plugins/file/fil801/manifest.json",
       "name": "File Permission Auditor",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "files",
+        "permissions",
+        "audit"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "file",
         "name": "Files"
@@ -195,9 +244,16 @@
       "manifest": "src/plugins/file/fil802/manifest.json",
       "name": "Integrity Baseline",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "files",
+        "integrity",
+        "baseline"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "net",
         "name": "Network"
@@ -211,9 +267,16 @@
       "manifest": "src/plugins/net/frc386/manifest.json",
       "name": "Network Information",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "network",
+        "local",
+        "interfaces"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "net",
         "name": "Network"
@@ -227,9 +290,16 @@
       "manifest": "src/plugins/net/frc742/manifest.json",
       "name": "Connection Test",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "network",
+        "connectivity",
+        "passive"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "net",
         "name": "Network"
@@ -243,9 +313,16 @@
       "manifest": "src/plugins/net/hdr214/manifest.json",
       "name": "HTTP Headers",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "recon",
+        "http",
+        "headers"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "util",
         "name": "Utilities"
@@ -259,9 +336,16 @@
       "manifest": "src/plugins/util/hsh701/manifest.json",
       "name": "Hash Toolkit",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "utility",
+        "hashing",
+        "offline"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "net",
         "name": "Network"
@@ -275,9 +359,16 @@
       "manifest": "src/plugins/net/ipa212/manifest.json",
       "name": "IP Intelligence",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "recon",
+        "ip",
+        "passive"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "osint",
         "name": "OSINT"
@@ -291,9 +382,16 @@
       "manifest": "src/plugins/osint/jsn314/manifest.json",
       "name": "JavaScript DOM Review",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "osint",
+        "javascript",
+        "passive"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "defensive",
         "name": "Defensive Security"
@@ -307,9 +405,16 @@
       "manifest": "src/plugins/defensive/log604/manifest.json",
       "name": "Auth Log Analyzer",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "defensive",
+        "logs",
+        "authentication"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "offensive",
         "name": "Offensive Security"
@@ -323,9 +428,16 @@
       "manifest": "src/plugins/offensive/met405/manifest.json",
       "name": "HTTP Method Auditor",
       "permission": "authorized-network",
+      "risk": "medium",
+      "tags": [
+        "web",
+        "http-methods",
+        "authorized"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "osint",
         "name": "OSINT"
@@ -339,9 +451,16 @@
       "manifest": "src/plugins/osint/osn521/manifest.json",
       "name": "OSINT Search",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "osint",
+        "search",
+        "passive"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "offensive",
         "name": "Offensive Security"
@@ -355,9 +474,16 @@
       "manifest": "src/plugins/offensive/pth407/manifest.json",
       "name": "Exposure Path Auditor",
       "permission": "authorized-network",
+      "risk": "medium",
+      "tags": [
+        "web",
+        "exposure",
+        "authorized"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "osint",
         "name": "OSINT"
@@ -371,9 +497,16 @@
       "manifest": "src/plugins/osint/rat313/manifest.json",
       "name": "Rate Limit Signals",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "osint",
+        "rate-limit",
+        "passive"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "osint",
         "name": "OSINT"
@@ -387,9 +520,16 @@
       "manifest": "src/plugins/osint/rdp316/manifest.json",
       "name": "RDAP Registration",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "osint",
+        "rdap",
+        "registration"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "offensive",
         "name": "Offensive Security"
@@ -403,9 +543,16 @@
       "manifest": "src/plugins/offensive/ref403/manifest.json",
       "name": "HTTP Reflection Inspector",
       "permission": "authorized-network",
+      "risk": "medium",
+      "tags": [
+        "web",
+        "reflection",
+        "authorized"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "osint",
         "name": "OSINT"
@@ -419,9 +566,16 @@
       "manifest": "src/plugins/osint/rob315/manifest.json",
       "name": "Robots & Sitemap",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "osint",
+        "robots",
+        "sitemap"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "util",
         "name": "Utilities"
@@ -435,9 +589,16 @@
       "manifest": "src/plugins/util/rpt703/manifest.json",
       "name": "Report Builder",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "utility",
+        "reporting",
+        "offline"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "defensive",
         "name": "Defensive Security"
@@ -451,9 +612,16 @@
       "manifest": "src/plugins/defensive/sec601/manifest.json",
       "name": "Local Secret Scanner",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "defensive",
+        "secrets",
+        "scanner"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "defensive",
         "name": "Defensive Security"
@@ -467,9 +635,16 @@
       "manifest": "src/plugins/defensive/sec602/manifest.json",
       "name": "SSH Config Auditor",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "defensive",
+        "ssh",
+        "hardening"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "defensive",
         "name": "Defensive Security"
@@ -483,9 +658,16 @@
       "manifest": "src/plugins/defensive/sec603/manifest.json",
       "name": "Dependency Pin Auditor",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "defensive",
+        "dependencies",
+        "supply-chain"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "sys",
         "name": "System"
@@ -499,9 +681,16 @@
       "manifest": "src/plugins/sys/sys193/manifest.json",
       "name": "System Information",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "system",
+        "local",
+        "inventory"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "offensive",
         "name": "Offensive Security"
@@ -515,9 +704,16 @@
       "manifest": "src/plugins/offensive/tcp401/manifest.json",
       "name": "TCP Port Scanner",
       "permission": "authorized-network",
+      "risk": "medium",
+      "tags": [
+        "network",
+        "port-scan",
+        "authorized"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "net",
         "name": "Network"
@@ -531,9 +727,16 @@
       "manifest": "src/plugins/net/tls213/manifest.json",
       "name": "TLS Certificate",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "recon",
+        "tls",
+        "certificate"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "upd",
         "name": "Updates"
@@ -547,9 +750,15 @@
       "manifest": "src/plugins/upd/upd501/manifest.json",
       "name": "Update MForce",
       "permission": "maintenance",
+      "risk": "info",
+      "tags": [
+        "maintenance",
+        "update"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "osint",
         "name": "OSINT"
@@ -563,9 +772,16 @@
       "manifest": "src/plugins/osint/web311/manifest.json",
       "name": "Website Inspector",
       "permission": "passive-network",
+      "risk": "low",
+      "tags": [
+        "osint",
+        "website",
+        "passive"
+      ],
       "version": "1.0.0"
     },
     {
+      "author": "MForce Framework",
       "category": {
         "id": "offensive",
         "name": "Offensive Security"
@@ -579,6 +795,12 @@
       "manifest": "src/plugins/offensive/xss402/manifest.json",
       "name": "XSS Payload Lab",
       "permission": "local",
+      "risk": "info",
+      "tags": [
+        "web",
+        "xss",
+        "lab"
+      ],
       "version": "1.0.0"
     }
   ],
@@ -603,7 +825,7 @@
   "project": {
     "name": "MForce Enhanced Framework",
     "repository": "GotUrBack-Public/MForce-Enhanced-Framework",
-    "version": "v0.14.1"
+    "version": "v0.14.2"
   },
   "schema": 1
 }

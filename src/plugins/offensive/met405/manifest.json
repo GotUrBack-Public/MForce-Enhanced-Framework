@@ -7,5 +7,29 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "authorized-network",
-  "description": "Inspect advertised HTTP methods with an OPTIONS request."
+  "description": "Inspect advertised HTTP methods with an OPTIONS request.",
+  "author": "MForce Framework",
+  "risk": "medium",
+  "requires_authorization": true,
+  "tags": [
+    "web",
+    "http-methods",
+    "authorized"
+  ],
+  "references": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods"
+  ],
+  "options": [
+    {
+      "name": "TARGET",
+      "description": "Host or address to assess; must be inside the active workspace scope.",
+      "required": true
+    },
+    {
+      "name": "ALLOW_PUBLIC",
+      "description": "Permit a globally routable target (loopback and private ranges are allowed without it).",
+      "required": false,
+      "default": "false"
+    }
+  ]
 }

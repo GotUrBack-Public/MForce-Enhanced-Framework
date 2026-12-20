@@ -27,6 +27,10 @@ SCHEMA_VERSION = 1
 OUTPUT = Path("web/data/modules.json")
 MANIFEST_FIELDS = ("id", "name", "category", "entry", "enabled", "version",
                    "interface", "permission", "description")
+# Optional v2 metadata a manifest may also carry; see the manifest schema.
+MANIFEST_OPTIONAL_FIELDS = ("author", "risk", "requires_authorization",
+                            "tags", "references", "options")
+MANIFEST_ALLOWED_FIELDS = frozenset(MANIFEST_FIELDS) | frozenset(MANIFEST_OPTIONAL_FIELDS)
 # Shown on the website next to each permission badge. The labels themselves
 # come from the manifests; these texts only explain what each label means.
 PERMISSIONS = {
@@ -116,8 +120,13 @@ def build(root):
         if path.is_symlink() or path.parent.is_symlink():
             raise ModuleIndexError(f"symlinked manifest: {path}")
         data = read_json(path)
-        if not isinstance(data, dict) or set(data) != set(MANIFEST_FIELDS):
-            raise ModuleIndexError(f"{path}: manifest fields must be exactly {list(MANIFEST_FIELDS)}")
+        if not isinstance(data, dict):
+            raise ModuleIndexError(f"{path}: manifest must be a JSON object")
+        missing_fields = set(MANIFEST_FIELDS) - set(data)
+        extra_fields = set(data) - MANIFEST_ALLOWED_FIELDS
+        if missing_fields or extra_fields:
+            raise ModuleIndexError(f"{path}: manifest fields differ: "
+                                   f"missing={sorted(missing_fields)}; extra={sorted(extra_fields)}")
         if (path.parent.name, path.parent.parent.name) != (data["id"], data["category"]):
             raise ModuleIndexError(f"{path}: location does not match id/category")
         if data["id"] in manifests:
@@ -154,6 +163,9 @@ def build(root):
             "entry": data["entry"],
             "version": data["version"],
             "description": data["description"],
+            "author": data.get("author"),
+            "risk": data.get("risk"),
+            "tags": data.get("tags", []),
             "help_summary": help_summary(root, module_id),
             "docs": readme.relative_to(root).as_posix() if readme.is_file() else None,
             "manifest": path.relative_to(root).as_posix(),

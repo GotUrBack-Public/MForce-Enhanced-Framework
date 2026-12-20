@@ -1,7 +1,7 @@
 # Big Update — modularity and capability roadmap
 
 **Planning date:** 15 October 2026. **Status updated:** 20 December 2026
-(release v0.14.1 Major Update).
+(release v0.14.2 Major Update).
 
 Starting point on `main` in October 2026: 23 registered modules, 21 enabled.
 Current state: **32 registered modules**, **30 enabled** (two reserved IDs,

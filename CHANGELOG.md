@@ -1,7 +1,7 @@
 # Changelog
 
 This project is in early development. The canonical application version is
-defined in [cfg/zrk391.json](cfg/zrk391.json), currently **v0.14.1** (Major Update, 2026-12-20).
+defined in [cfg/zrk391.json](cfg/zrk391.json), currently **v0.14.2** (Major Update, 2026-12-20).
 Git history and merged pull requests provide the authoritative sequence of
 changes; this file is a high-level summary, not a claim that a new release
 tag has been published.
@@ -10,9 +10,18 @@ tag has been published.
 
 - No unreleased changes yet.
 
-## v0.14.1 (2026-12-20) — Major Update
+## v0.14.2 (2026-12-20) — Major Update
 
 ### Added
+- Operator console (`python3 -m src.mforce console`, scriptable with `-x "cmd; cmd"`): a front end over the catalog with `search`, `use`, `info`, `show options`, `set`/`unset`, `run`, `workspace`, `findings`, `report` and `audit`.
+- Arrow-key navigation (`python3 -m src.mforce tui`): a curses menu over the same engine, with module and tool browsing, option entry and engagement management; it falls back to the console when no terminal is attached.
+- Engagement workspaces (`src/mforce/workspace`): each engagement records its authorized scope (addresses, CIDRs, hostnames and `*.wildcard` entries), a signed authorization (approver, reference, timestamp), a host inventory, findings and an append-only run log, stored as JSON under the per-operator state directory (`MFORCE_HOME`/XDG).
+- Authorization gate (`src/mforce/authorization`): modules that reach a target run only when an active engagement has that target in scope; actively probing modules additionally require a signed authorization; local actions that still need sign-off and operator handoffs are gated accordingly. The gate never relaxes a module's own safety checks.
+- Append-only audit trail (`src/mforce/audit`): workspace changes and every decision to run or refuse a module are appended as JSON lines with a UTC timestamp.
+- Structured findings and engagement reports (`src/mforce/findings`, `src/mforce/reports/engagement.py`): severity-ranked findings rendered as Markdown, self-contained HTML (escaped) or JSON.
+- External-tool adapters (`src/mforce/tools`): gated wrappers that drive an installed Nmap (bounded TCP connect/service scan, no stealth, decoy, timing or fragmentation options), tcpdump (bounded, non-promiscuous local capture), John the Ripper (offline hash audit) and an operator-driven Metasploit console; each adapter is offered only when its binary is present and runs through the same authorization gate and audit trail.
+- Uniform module metadata: manifests may carry `author`, `risk`, `tags`, `references`, `options` and `requires_authorization`, validated by the loader and surfaced by `describe`, the console and the website Module Explorer.
+- One-command bootstrap `./mforce`: fast-forward update on a clean checkout, dependency check with an opt-in install via the system package manager, safe self-repair, then the navigation. New developer commands `version`, `deps`, `repair`, `console` and `tui`.
 - Hash Toolkit (`hsh701`): offline file and folder hashing (sha256, sha512, sha3_256, blake2b; sha1/md5 labelled legacy; at most 500 files of up to 256 MiB each by default, no symlinks), GNU/BSD checksum lists (`--checksums`, `--tag`), verification with OK/MISMATCH/MISSING/UNREADABLE (`--verify`; entries outside the list's folder are checked only with `--allow-outside`, symlinked folders in entries are never followed) and constant-time `--expect`.
 - Encoding Workbench (`enc702`): offline encode/decode for base64, base64url, base32, hex, URL and HTML (strict decoding, non-UTF-8 results as hex, `--output` with mode 0600; `--force` replaces an existing file with a new 0600 file), `identify` with reasons and confidence, and an unverified `jwt` inspector that never prints the signature and flags alg none, missing or expired exp, future nbf/iat, lifetimes over 30 days, duplicate claims or header keys and a missing kid.
 - Report Builder (`rpt703`): renders saved `--json` output of MForce modules as Markdown, self-contained HTML (strict CSP, no scripts), text or a normalized JSON bundle; `--redact` masks e-mail, IPv4/IPv6 and token-like values; `--output` writes mode 0600 and refuses to overwrite without `--force`.

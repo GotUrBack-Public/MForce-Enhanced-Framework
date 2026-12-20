@@ -7,5 +7,16 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "passive-network",
-  "description": "Inspect DNS records for a specified domain."
+  "description": "Inspect DNS records for a specified domain.",
+  "author": "MForce Framework",
+  "risk": "low",
+  "requires_authorization": false,
+  "tags": [
+    "recon",
+    "dns",
+    "passive"
+  ],
+  "references": [
+    "https://datatracker.ietf.org/doc/html/rfc1035"
+  ]
 }

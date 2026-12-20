@@ -8,7 +8,26 @@ REQUIRED = ("bash", "jq", "python3")
 # a missing command degrades features but does not stop the runtime.
 RECOMMENDED = ("stty", "tput", "ip")
 OPTIONAL = ("git", "shellcheck")
+# External security tools the adapters can drive when present; always optional,
+# never required to start, and never installed implicitly by the runtime.
+EXTERNAL = ("nmap", "tcpdump", "john", "msfconsole")
 MIN_BASH_MAJOR = 4
+
+# Package names per manager for the installable required/recommended commands,
+# used only by the opt-in bootstrap installer. External security tools are not
+# listed here on purpose: they are installed by the operator, not automatically.
+PACKAGES = {
+    "jq": {"apt": "jq", "pkg": "jq", "dnf": "jq", "pacman": "jq", "brew": "jq"},
+    "python3": {"apt": "python3", "pkg": "python", "dnf": "python3",
+                "pacman": "python", "brew": "python"},
+    "bash": {"apt": "bash", "pkg": "bash", "dnf": "bash", "pacman": "bash", "brew": "bash"},
+    "tput": {"apt": "ncurses-bin", "pkg": "ncurses-utils", "dnf": "ncurses",
+             "pacman": "ncurses", "brew": "ncurses"},
+    "stty": {"apt": "coreutils", "pkg": "coreutils", "dnf": "coreutils",
+             "pacman": "coreutils", "brew": "coreutils"},
+    "ip": {"apt": "iproute2", "pkg": "iproute2", "dnf": "iproute", "pacman": "iproute2"},
+    "git": {"apt": "git", "pkg": "git", "dnf": "git", "pacman": "git", "brew": "git"},
+}
 
 
 def bash_major(path=None):
@@ -31,4 +50,40 @@ def inspect(path=None):
     def found(names):
         return {name: bool(shutil.which(name, path=path)) for name in names}
     return {"required": found(REQUIRED), "recommended": found(RECOMMENDED),
-            "optional": found(OPTIONAL)}
+            "optional": found(OPTIONAL), "external": found(EXTERNAL)}
+
+
+def missing_required(path=None):
+    """Return the required commands that are not on PATH."""
+    return [name for name in REQUIRED if not shutil.which(name, path=path)]
+
+
+def detect_manager(path=None):
+    """Return the first supported package manager found on PATH, or None."""
+    for manager in ("apt-get", "pkg", "dnf", "pacman", "brew"):
+        if shutil.which(manager, path=path):
+            return "apt" if manager == "apt-get" else manager
+    return None
+
+
+def install_plan(names, manager):
+    """Return (packages, command) to install *names* with *manager*.
+
+    Unknown or unmapped commands are skipped. The command is returned as an
+    argv list for the caller to run; this function installs nothing itself.
+    """
+    packages = []
+    for name in names:
+        mapping = PACKAGES.get(name, {})
+        if manager in mapping:
+            packages.append(mapping[manager])
+    if not packages:
+        return [], []
+    base = {
+        "apt": ["apt-get", "install", "-y"],
+        "pkg": ["pkg", "install", "-y"],
+        "dnf": ["dnf", "install", "-y"],
+        "pacman": ["pacman", "-S", "--noconfirm"],
+        "brew": ["brew", "install"],
+    }[manager]
+    return packages, base + packages

@@ -61,7 +61,8 @@ class ManifestSchemaSyncTests(unittest.TestCase):
     def test_loader_constants_match_schema(self):
         props = self.schema["properties"]
         self.assertEqual(set(loader.REQUIRED), set(self.schema["required"]))
-        self.assertEqual(set(loader.REQUIRED), set(props))
+        self.assertTrue(set(loader.REQUIRED).issubset(props))
+        self.assertEqual(set(loader.ALLOWED), set(props))
         self.assertIs(self.schema["additionalProperties"], False)
         self.assertEqual(set(loader.PERMISSIONS), set(props["permission"]["enum"]))
         self.assertEqual(loader.INTERFACE, props["interface"]["const"])
@@ -72,8 +73,11 @@ class ManifestSchemaSyncTests(unittest.TestCase):
         for path in sorted((ROOT / "src/plugins").glob("*/*/manifest.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
             with self.subTest(manifest=path.parent.name):
-                self.assertEqual(set(data), set(self.schema["required"]))
+                self.assertTrue(set(self.schema["required"]).issubset(data))
+                self.assertTrue(set(data).issubset(self.schema["properties"]))
                 for key, rule in self.schema["properties"].items():
+                    if key not in data:
+                        continue
                     value = data[key]
                     if "pattern" in rule:
                         self.assertRegex(value, rule["pattern"])

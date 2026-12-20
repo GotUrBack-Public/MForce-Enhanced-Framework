@@ -7,5 +7,13 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "passive-network",
-  "description": "Reserved module ID for a connection test; not implemented yet."
+  "description": "Reserved module ID for a connection test; not implemented yet.",
+  "author": "MForce Framework",
+  "risk": "low",
+  "requires_authorization": false,
+  "tags": [
+    "network",
+    "connectivity",
+    "passive"
+  ]
 }

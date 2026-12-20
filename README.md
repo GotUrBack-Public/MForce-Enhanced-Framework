@@ -2,7 +2,7 @@
 
 <p align="center">
 <a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/actions/workflows/audit.yml"><img src="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/actions/workflows/audit.yml/badge.svg" alt="Audit regression checks"></a>
-<img src="https://img.shields.io/badge/Version-v0.14.1-blue" alt="Version">
+<img src="https://img.shields.io/badge/Version-v0.14.2-blue" alt="Version">
 <img src="https://img.shields.io/badge/Bug%20Bounties-1-purple" alt="Bug bounties">
 </p>
 <p align="center">
@@ -260,11 +260,33 @@ MForce-Enhanced-Framework/
 
 ## 🚀 Installation
 
-### Quick install (Termux / Linux)
+### One command
 
 ```bash
 git clone https://github.com/GotUrBack-Public/MForce-Enhanced-Framework.git
 cd MForce-Enhanced-Framework
+./mforce
+```
+
+`./mforce` is a bootstrap: it fast-forwards to the latest version on a clean checkout, checks dependencies (and offers to install the missing required ones), applies safe repairs, then opens the [arrow-key navigation](docs/NAVIGATION.md). See [docs/QUICKSTART.md](docs/QUICKSTART.md).
+
+To run plain `mforce` from anywhere afterwards (no `cd`, no `./`), put a launcher on your PATH once — either:
+
+```bash
+./mforce --install     # links ~/.local/bin/mforce and offers to add it to PATH
+```
+
+or the network one-liner, which needs no `cd` or `./` at all:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/GotUrBack-Public/MForce-Enhanced-Framework/main/install.sh | bash
+```
+
+`git clone` by itself cannot make `mforce` a bare command — a command must be on your shell's PATH — so exactly one of the steps above is needed once; after it, `mforce` works from any directory.
+
+### Classic installer
+
+```bash
 ./install.sh
 ```
 
@@ -396,11 +418,22 @@ python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s src/local_health/tests -v
 ```
 
-The main suite covers the modular catalog, doctor/metrics, registry integrity, the `--help` of every enabled module wrapper (`tests/test_module_wrappers.py`), TCP scanning, the shared scope policy, XSS/reflection, the updater, MariaDB privacy, the Nmap adapter, the Tool Manager, the website and, in `tests/module_suite/`, the shared toolkit and the offline utility, file, settings and defensive tools. The second command runs the Local dashboard tests (some are skipped when run as root). `python3 src/local_health/tools/update_manifest.py` checks the dashboard manifest; `--write` regenerates it after a change to the dashboard files.
+The main suite covers the modular catalog, doctor/metrics, registry integrity, the `--help` of every enabled module wrapper (`tests/test_module_wrappers.py`), TCP scanning, the shared scope policy, XSS/reflection, the updater, MariaDB privacy, the Nmap adapter, the Tool Manager, the website and, in `tests/module_suite/`, the shared toolkit and the offline utility, file, settings and defensive tools. It also covers the framework layer: engagement workspaces, the authorization gate, the audit trail, findings and reports, the external-tool adapters, the operator console and the arrow-key navigation model. The second command runs the Local dashboard tests (some are skipped when run as root). `python3 src/local_health/tools/update_manifest.py` checks the dashboard manifest; `--write` regenerates it after a change to the dashboard files.
+
+## 🧭 Framework, console & navigation
+
+On top of the modules sits a framework layer for running MForce under a rules-of-engagement contract: an operator console and an arrow-key navigation, engagement workspaces with an explicit authorized scope, a mandatory authorization gate, an append-only audit trail, severity-ranked findings and reports, and gated adapters for established external tools (Nmap, tcpdump, John the Ripper, an operator-driven Metasploit console). The gate only adds requirements; it never relaxes a module's own safety checks, and tooling for deceiving users or harvesting credentials is intentionally excluded.
+
+```bash
+python3 -m src.mforce tui         # arrow-key navigation
+python3 -m src.mforce console     # typed console (scriptable with -x)
+```
+
+See [docs/FRAMEWORK.md](docs/FRAMEWORK.md) for the map and [docs/CONSOLE.md](docs/CONSOLE.md), [docs/NAVIGATION.md](docs/NAVIGATION.md), [docs/WORKSPACES.md](docs/WORKSPACES.md), [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md) and [docs/EXTERNAL_TOOLS.md](docs/EXTERNAL_TOOLS.md) for each area.
 
 ## 🗺️ Roadmap
 
-See [docs/BIG_UPDATE_ROADMAP.md](docs/BIG_UPDATE_ROADMAP.md) for the plan and what v0.14.1 delivered. Next steps:
+See [docs/BIG_UPDATE_ROADMAP.md](docs/BIG_UPDATE_ROADMAP.md) for the plan and what v0.14.2 delivered. Next steps:
 
 - Implement the reserved `frc742` and `osn521` modules and add further third-party tool adapters.
 - Add shared test fixtures, module templates and migration tests.

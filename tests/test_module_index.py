@@ -16,7 +16,7 @@ builder = module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
 
 ENTRY_KEYS = {"id", "name", "category", "enabled", "permission", "entry", "version",
-              "description", "help_summary", "docs", "manifest"}
+              "description", "author", "risk", "tags", "help_summary", "docs", "manifest"}
 TOP_KEYS = {"schema", "generator", "project", "permissions", "categories", "modules"}
 
 
