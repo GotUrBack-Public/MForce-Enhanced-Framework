@@ -109,6 +109,16 @@ class WebsiteTests(unittest.TestCase):
                 with self.subTest(href=href):
                     self.assertIn(href[1:], ids)
 
+    def test_keyboard_focus_styles(self):
+        css = (WEB / "css/site.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r":focus-visible\s*\{[^}]*\boutline:\s*[^;}]*\bsolid\b")
+        self.assertNotRegex(css, r"\.auth-field input:focus\s*\{[^}]*outline:\s*none")
+        # Opacity and pointer-events alone leave invisible controls in the tab order.
+        for control, active in (("back-to-top", "show"), ("auth-overlay", "open")):
+            with self.subTest(control=control):
+                self.assertRegex(css, rf"\.{control}\s*\{{[^}}]*visibility:\s*hidden")
+                self.assertRegex(css, rf"\.{control}\.{active}\s*\{{[^}}]*visibility:\s*visible")
+
     def test_local_css_js_references_exist(self):
         for asset in self.parser.assets:
             parts = urlsplit(asset)
