@@ -88,7 +88,7 @@ class WebsiteTests(unittest.TestCase):
             '<a href="https://example.com">Same tab</a>',
         ):
             with self.subTest(snippet=snippet):
-                self.assertEqual(unsafe_blank_links(html_snippet), [])
+                self.assertEqual(unsafe_blank_links(snippet), [])
 
     def test_public_html_discovery_includes_root_and_pages(self):
         import tempfile
