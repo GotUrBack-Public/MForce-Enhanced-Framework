@@ -48,6 +48,7 @@ tag has been published.
 - `Bug_Bounty` folder renamed for Windows compatibility and `Ads.txt` renamed to `ads.txt`; `security-reports/` is marked as a historical archive.
 
 ### Fixed
+- OSINT modules work on Python 3.14: the shared inspector `src/osint/inspect.py` shadowed the standard library module `inspect` and is now `src/osint/osint_inspect.py`; a test keeps tool files from using standard library module names.
 - The `xss402` and `ref403` `.conf` files: both wrappers exited 1 without a message before.
 - `mf_module_resources` reports every configuration or metadata failure as `ERROR: Module <id>: ...`.
 - `ref403`: correct script/style context classification, charset fallback, pinned requests, partial reports (exit 3) and an enforced limit of 8 requests.
@@ -74,7 +75,7 @@ tag has been published.
 - Reserved IDs `frc742` and `osn521` are documented as not implemented.
 - `docs/BIG_UPDATE_ROADMAP.md` marks delivered and planned items.
 - `docs/OSINT.md`, `docs/OFFENSIVE_XSS.md` and `docs/SECURITY_TOOLS_V2.md` state that environment proxies are not used, because connections are pinned to the validated IP.
-- `docs/WEBSITE.md` records the missing Subresource Integrity and AdSense in the sign-in origin as an accepted residual risk with the planned hardening; `.github/SECURITY_TOOLS.md` lists the scope gate of every local and maintenance module.
+- Website CDN scripts and stylesheets (AOS, Lucide, highlight.js) carry verified Subresource Integrity hashes; `docs/WEBSITE.md` records AdSense and the dynamically imported Firebase modules as the remaining residual risk; `.github/SECURITY_TOOLS.md` lists the scope gate of every local and maintenance module.
 - `web/html/wiki.html` and `main.html` describe the current source tree, the Defensive modules and the confirmed dependency installation.
 
 ## v0.01.2 (2026-11-23)

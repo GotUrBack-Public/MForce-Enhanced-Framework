@@ -13,7 +13,7 @@ import unittest
 from unittest import mock
 
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('mf_osint',ROOT/'src/osint/inspect.py')
+spec=importlib.util.spec_from_file_location('mf_osint',ROOT/'src/osint/osint_inspect.py')
 mf=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mf)
 
@@ -102,7 +102,7 @@ class OsintTests(unittest.TestCase):
             with self.assertRaises(mf.Error): mf.public('example.org',443)
         for mode,target in (('headers','https://'+name+'/'),('dns',name),('tls',name),('ip',name)):
             with self.subTest(mode=mode):
-                p=subprocess.run([sys.executable,str(ROOT/'src/osint/inspect.py'),mode,target],capture_output=True,text=True,timeout=10)
+                p=subprocess.run([sys.executable,str(ROOT/'src/osint/osint_inspect.py'),mode,target],capture_output=True,text=True,timeout=10)
                 self.assertEqual(p.returncode,2,p.stderr)
                 self.assertIn('[NOTICE]',p.stderr)
                 self.assertNotIn('Traceback',p.stderr)
@@ -162,7 +162,7 @@ class OsintTests(unittest.TestCase):
         self.assertEqual(seen,[('/p?q=1',f'pinned.invalid:{port}')])
 
     def test_no_scope_flags_for_passive_modules(self):
-        p=subprocess.run([sys.executable,str(ROOT/'src/osint/inspect.py'),'--help'],capture_output=True,text=True,timeout=10)
+        p=subprocess.run([sys.executable,str(ROOT/'src/osint/osint_inspect.py'),'--help'],capture_output=True,text=True,timeout=10)
         self.assertEqual(p.returncode,0)
         self.assertNotIn('--authorized',p.stdout)
         doc=(ROOT/'docs/OSINT.md').read_text(encoding='utf-8')

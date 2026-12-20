@@ -242,7 +242,7 @@ MForce-Enhanced-Framework/
 │   ├── offensive/            # http_audit, reflection, tcp_scan, xss_lab (Python)
 │   │   ├── mfscope/          # Shared target-scope policy and pinned connections
 │   │   └── lab/              # Loopback-only practice target (lab_server.py)
-│   ├── osint/                # inspect.py
+│   ├── osint/                # osint_inspect.py
 │   ├── plugins/              # 32 plugin manifests grouped by category
 │   ├── settings/             # preferences.py + schema/settings.schema.json (cfg901)
 │   ├── tools/                # catalog.json + nmap.lib adapter

@@ -107,7 +107,7 @@ Module scripts (`src/lib/<id>/<id>.sh`) therefore follow this convention:
 - In interactive mode, after the work is done, show `Press Enter to return...` **only** when stdin and stdout are terminals, then `exit` with the module's status:
 
   ```bash
-  python3 "$ROOT_DIR/src/osint/inspect.py" web
+  python3 "$ROOT_DIR/src/osint/osint_inspect.py" web
   status=$?
   if [[ -t 0 && -t 1 ]]; then read -r -p 'Press Enter to return...' _ || :; fi
   exit "$status"

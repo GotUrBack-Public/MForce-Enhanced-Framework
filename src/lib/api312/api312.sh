@@ -7,10 +7,10 @@ if ! command -v python3 >/dev/null 2>&1; then
   printf "%s\n" "Python 3 is required (Termux: pkg install python; Linux: apt install python3)." >&2
   exit 1
 fi
-if (($#)); then exec python3 "$ROOT_DIR/src/osint/inspect.py" api "$@"; fi
+if (($#)); then exec python3 "$ROOT_DIR/src/osint/osint_inspect.py" api "$@"; fi
 stty echo icanon 2>/dev/null || :
 show_cursor
-python3 "$ROOT_DIR/src/osint/inspect.py" api
+python3 "$ROOT_DIR/src/osint/osint_inspect.py" api
 status=$?
 if [[ -t 0 && -t 1 ]]; then read -r -p 'Press Enter to return...' _ || :; fi
 exit "$status"

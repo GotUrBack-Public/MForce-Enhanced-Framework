@@ -588,5 +588,19 @@ class WebsiteTests(unittest.TestCase):
         self.assertGreaterEqual(checked, 2, "root redirect pages contain inline scripts")
 
 
+    def test_cdn_assets_are_pinned_with_subresource_integrity(self):
+        tag = re.compile(r"<(?:script|link)\b[^>]*>", re.I)
+        checked = 0
+        for path in public_html_files(ROOT):
+            for markup in tag.findall(path.read_text(encoding="utf-8")):
+                if "unpkg.com" not in markup and "cdnjs.cloudflare.com" not in markup:
+                    continue
+                checked += 1
+                with self.subTest(page=path.name, tag=markup[:90]):
+                    self.assertRegex(markup, r'integrity="sha(384|512)-[A-Za-z0-9+/=]{40,}"')
+                    self.assertIn('crossorigin="anonymous"', markup)
+                    self.assertNotIn("@latest", markup)
+        self.assertGreater(checked, 0)
+
 if __name__ == "__main__":
     unittest.main()
