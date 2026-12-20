@@ -505,4 +505,9 @@ table.data code { background: var(--panel-2); padding: 1px 6px; border-radius: 4
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   [data-aos] { opacity: 1 !important; transform: none !important; }
+  /* Keep hover colors and borders without moving the controls. */
+  .btn-primary:hover,
+  .card:hover,
+  .card-link:hover svg,
+  .contrib-card:hover { transform: none; }
 }
