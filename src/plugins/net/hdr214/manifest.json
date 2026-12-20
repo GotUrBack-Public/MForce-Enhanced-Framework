@@ -7,5 +7,13 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "passive-network",
-  "description": "Review HTTP response headers and their security-relevant properties."
+  "description": "Review HTTP response headers and their security-relevant properties.",
+  "author": "MForce Framework",
+  "risk": "low",
+  "requires_authorization": false,
+  "tags": [
+    "recon",
+    "http",
+    "headers"
+  ]
 }

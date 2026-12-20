@@ -1,0 +1,32 @@
+Auth Log Analyzer — offline summary of SSH, sudo and su authentication logs as aggregated counts (at most 20 files, 64 MiB decompressed data and 2,000,000 lines; nothing is resolved or sent).
+
+Usage:
+  bash src/functions/log604.sh
+  bash src/functions/log604.sh /var/log/auth.log /var/log/auth.log.2.gz
+  bash src/functions/log604.sh ./secure --threshold 5 --top 20
+  bash src/functions/log604.sh ./auth.log --since 2026-01-01 --until 2026-01-31 --json
+  bash src/functions/log604.sh ./auth.log --redact
+
+Options:
+  FILE ...          log files (plain or gzip); default: first readable of
+                    /var/log/auth.log and /var/log/secure
+  --top N           rows in the top source / user / sudo tables (1-1000, default 10)
+  --threshold N     failures per source IP that mark a brute-force candidate
+                    (1-1000000, default 10)
+  --since DATE      only events at or after DATE (YYYY-MM-DD[THH:MM[:SS]], local time)
+  --until DATE      only events at or before DATE (a date alone includes the whole day)
+  --redact          replace IP addresses and user names with ip-N / user-N labels
+  --json            JSON output (same as --format json; sorted keys)
+  --format FMT      text (default) or json
+
+Formats: classic syslog, ISO-timestamp syslog, journalctl -o json and
+journalctl -o export. Classic syslog lines have no year: the year of the
+file's modification time is assumed. With --since/--until, events without a
+usable timestamp are excluded and counted. Unparsed lines are counted, never
+printed; sudo commands are never stored or printed.
+Privacy: logs contain personal data (IP addresses, user names).
+
+Exit codes:
+  0  no brute-force candidate and no successful login after failures
+  1  brute-force candidate (medium) or successful login after failures (high)
+  2  usage error, or a file is missing, a symlink or not a regular file

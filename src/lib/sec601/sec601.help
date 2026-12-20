@@ -1,3 +1,21 @@
-Offline local secret-pattern scanner. Scans up to 250 files (1 MiB each); reports only path, line number and rule name. No values or network traffic.
-Usage: bash src/functions/sec601.sh ./project --json
-Exit code 1 means possible matches; verify manually.
+Local Secret Scanner — offline secret-pattern review (no network traffic).
+
+Scans up to 250 files of at most 1 MiB each and reports only path, line
+number and rule name — secret values are never printed.
+Rules: private_key_marker (RSA, EC, DSA, OpenSSH, ENCRYPTED, PGP, PKCS#8),
+github_token (ghp_/gho_/ghu_/ghs_/ghr_), github_fine_grained_token
+(github_pat_), aws_access_key_id, generic_credential_assignment.
+
+Usage:
+  bash src/functions/sec601.sh ./project
+  bash src/functions/sec601.sh ./project --json
+
+More than 250 files: the whole scan is refused; scan a smaller folder.
+Files over 1 MiB are skipped and listed in a WARNING (JSON: skipped_large).
+After 100 matches the scan stops (WARNING; JSON: "truncated": true).
+
+Exit codes:
+  0  no matches, every file scanned
+  1  possible matches; verify manually
+  2  scan refused or failed (missing path, symlink, more than 250 files)
+  3  no matches, but files were skipped or unreadable (incomplete coverage)

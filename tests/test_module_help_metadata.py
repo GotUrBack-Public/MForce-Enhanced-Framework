@@ -47,7 +47,42 @@ def find_help_metadata_issues(root):
     return issues
 
 
+def find_reserved_module_issues(root):
+    """Disabled IDs without a library must be documented as not implemented."""
+    root = Path(root)
+    registry = json.loads((root / "src/data/funcs.json").read_text(encoding="utf-8"))["functions"]
+    issues = []
+    for module in registry:
+        if module.get("enabled") or (root / "src/lib" / module["id"]).exists():
+            continue
+        readme = root / "src/plugins" / module["category"] / module["id"] / "README.md"
+        text = readme.read_text(encoding="utf-8").lower() if readme.is_file() else ""
+        if "not implemented" not in text:
+            issues.append(f"Reserved module not documented as not implemented: {readme}")
+        if "remains the implementation" in text:
+            issues.append(f"Reserved module claims an implementation: {readme}")
+    return issues
+
+
 class ModuleHelpMetadataTests(unittest.TestCase):
+    def test_reserved_modules_are_documented_honestly(self):
+        self.assertEqual(find_reserved_module_issues(ROOT), [])
+
+    def test_reserved_module_claiming_implementation_is_reported(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src/data").mkdir(parents=True)
+            readme = root / "src/plugins/net/abc123/README.md"
+            readme.parent.mkdir(parents=True)
+            readme.write_text("Disabled. The original Bash module remains the implementation.",
+                              encoding="utf-8")
+            (root / "src/data/funcs.json").write_text(json.dumps({"functions": [
+                {"id": "abc123", "category": "net", "enabled": False}]}), encoding="utf-8")
+            self.assertEqual(find_reserved_module_issues(root), [
+                f"Reserved module not documented as not implemented: {readme}",
+                f"Reserved module claims an implementation: {readme}",
+            ])
+
     def test_registered_module_help_metadata_is_complete(self):
         self.assertEqual(find_help_metadata_issues(ROOT), [])
 

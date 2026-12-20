@@ -13,6 +13,8 @@ N must be an integer between 1 and 36500.
 The MForce MariaDB server must be running locally. The socket defaults to
 ${MF_DB_SOCKET:-${XDG_STATE_HOME:-$HOME/.local/state}/mforce/mariadb/run/mysql.sock}.
 This command never connects over TCP and does not change the bot runtime.
+Ages are computed in UTC (session time_zone '+00:00' compared with
+UTC_TIMESTAMP()), the same rule as the automatic retention at startup.
 USAGE
 }
 
@@ -40,16 +42,19 @@ days="$((10#$days))"
 [[ -S "$socket" ]] || { printf 'Local MariaDB socket unavailable: %s\n' "$socket" >&2; exit 1; }
 command -v mariadb >/dev/null || { printf 'mariadb CLI is required\n' >&2; exit 127; }
 
-sql_count="SELECT COUNT(*) FROM mforce_logs.module_runs WHERE started_at < NOW() - INTERVAL $days DAY;"
-count="$(mariadb --no-defaults --protocol=socket --socket="$socket" -uroot --batch --skip-column-names -e "$sql_count")" || {
+# Same time basis as src/core/mariadb.sh: UTC for the session and the cut-off.
+utc_init="SET time_zone = '+00:00'"
+cutoff="UTC_TIMESTAMP() - INTERVAL $days DAY"
+sql_count="SELECT COUNT(*) FROM mforce_logs.module_runs WHERE started_at < $cutoff;"
+count="$(mariadb --no-defaults --protocol=socket --socket="$socket" -uroot --init-command="$utc_init" --batch --skip-column-names -e "$sql_count")" || {
   printf 'Could not query local MForce MariaDB. Check socket permissions.\n' >&2
   exit 1
 }
 [[ "$count" =~ ^[0-9]+$ ]] || { printf 'Unexpected MariaDB response\n' >&2; exit 1; }
 
 if ((execute)); then
-  mariadb --no-defaults --protocol=socket --socket="$socket" -uroot -e \
-    "DELETE FROM mforce_logs.module_runs WHERE started_at < NOW() - INTERVAL $days DAY;" || {
+  mariadb --no-defaults --protocol=socket --socket="$socket" -uroot --init-command="$utc_init" -e \
+    "DELETE FROM mforce_logs.module_runs WHERE started_at < $cutoff;" || {
     printf 'Could not delete local MForce logs\n' >&2
     exit 1
   }

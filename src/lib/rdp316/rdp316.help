@@ -7,6 +7,11 @@ Usage:
 Example:
   bash src/functions/rdp316.sh example.org
 
+Scope: passive module with no --authorized or --allow-public flag.
+The query goes to rdap.org (and the registry it redirects to), never to the
+target itself; non-public IP addresses are refused.
+Exit codes: 0 completed, 2 refused or failed ([NOTICE]), 130 cancelled.
+
 EDUCATIONAL PURPOSE / PROFESSIONAL USAGE
 Only inspect owned or authorized targets. GDPR-conscious use requires
 appropriate legal basis, data minimization, and safeguards.

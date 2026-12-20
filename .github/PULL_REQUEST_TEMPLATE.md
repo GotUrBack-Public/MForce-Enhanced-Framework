@@ -9,6 +9,7 @@ Closes # (if applicable)
 ## Testing and evidence
 
 - [ ] `python3 -m unittest discover -s tests -v`
+- [ ] `python3 -m unittest discover -s src/local_health/tests -v` (dashboard changes)
 - [ ] `git diff --check`
 - [ ] Termux tested (device/version): __________
 - [ ] Linux tested (distribution/version): __________
@@ -23,6 +24,10 @@ Closes # (if applicable)
 - [ ] No credentials, personal data or private scan logs are committed.
 - [ ] New network calls have bounded timeouts, scope and output.
 - [ ] New data flows or external services are documented in `DSGVO/`.
+- [ ] Website: new external hosts or LocalStorage keys are listed in
+      `web/html/datenschutz.html` and `DSGVO/DATENFLUESSE.md`.
+- [ ] Local dashboard: after changing a hashed file, I ran
+      `python3 src/local_health/tools/update_manifest.py --write`.
 - [ ] I reviewed relevant licensing and attribution.
 - [ ] Module registration, permissions and README commands are updated.
 

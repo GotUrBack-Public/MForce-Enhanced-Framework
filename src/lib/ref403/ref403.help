@@ -1,6 +1,15 @@
 HTTP Reflection Inspector — bounded real HTTP GET checks.
 Sends a unique harmless alphanumeric marker in each query parameter.
-Maximum 8 requests, no redirects, no POST, no XSS payloads.
+Maximum 8 requests (one GET per parameter), no redirects, no POST, no XSS payloads.
+Scope: loopback/private targets need --authorized; public and shared
+(100.64.0.0/10) targets also need --allow-public. Link-local (169.254.x.x,
+cloud metadata), multicast and reserved addresses are always refused.
+Contexts: html_text, attribute:<name>, script_block, style_block,
+html_comment, html_other, text_or_json.
+Stops on redirect, HTTP 429, oversize body or connection error. On HTTP
+4xx/5xx the body is still classified, then the run stops.
+Exit codes: 0 complete; 2 stopped before any result; 3 stopped early with a
+partial report ("complete": false, "stop_reason").
 Usage:
   bash src/functions/ref403.sh 'http://127.0.0.1:8000/?q=test' --authorized
   bash src/functions/ref403.sh 'https://your-authorized-site.example/?q=test' --authorized --allow-public --json

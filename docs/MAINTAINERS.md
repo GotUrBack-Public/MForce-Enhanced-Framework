@@ -25,11 +25,20 @@ committee, SLA or compliance certification.
    configuration metadata and help text.
 3. Run `python3 -m unittest discover -s tests -v` and review CI.
 4. For web changes, verify keyboard navigation, reduced-motion behavior,
-   mobile layout and third-party requests.
+   mobile layout and third-party requests. Every external host and
+   LocalStorage key must be listed in `web/html/datenschutz.html` and
+   [DSGVO/DATENFLUESSE.md](../DSGVO/DATENFLUESSE.md); the website tests
+   enforce this. Bump the shared `?v=` asset version on all pages together.
 5. For security modules, check target authorization, request limits,
    redirects, DNS resolution, timeout handling and honest findings.
 6. Confirm README/manual commands, docs and CHANGELOG are accurate.
 7. Check license and attribution; verify any AI-generated content.
+8. For Local dashboard changes (including Renovate updates of
+   `src/local_health/requirements.txt`), regenerate the manifest with
+   `python3 src/local_health/tools/update_manifest.py --write` and check the
+   `Local dashboard checks` workflow.
+9. Keep file and folder names portable (no `:`, `*`, `?`, `"`, `<`, `>`,
+   `|` or reserved Windows names); `tests/test_documentation.py` checks this.
 
 ## Suggested release procedure
 
@@ -39,6 +48,10 @@ committee, SLA or compliance certification.
   **together**; avoid version drift.
 - Run CI on the final commit and, where possible, a physical Termux test.
 - Verify the published GitHub Pages website after deployment.
+- AdSense reads `ads.txt` only from the root of the domain. On the project
+  site (`goturback-public.github.io/MForce-Enhanced-Framework/`) the file in
+  this repository is not at that root; publish the same line from the
+  `goturback-public.github.io` repository or a custom domain root.
 - Publish a release tag only after intentionally choosing the version.
 - Keep security disclosures private until coordinated publication.
 

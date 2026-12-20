@@ -12,8 +12,13 @@ etwaiger gesetzlicher Pflichten festlegen.
 | Terminal-Ausgabe | Wird angezeigt, nicht als zentraler MForce-Bericht gespeichert | Anwender; Terminal-Scrollback und Aufzeichnung prüfen |
 | Temporäre Sitzungsdatei | Bei regulärem Beenden entfernt; Absturz/SIGKILL kann Reste hinterlassen | Lokale Installation |
 | `--output`-Dateien | Bleiben am gewählten Speicherort | Anwender |
-| Lokale MariaDB (`mforce_logs.module_runs`) | Standardmäßig aus; bei `MF_DB_ENABLE=1` nur Modul-ID, Exit-Code, Zeitstempel; frühere Rohdaten werden beim nächsten aktivierten Start geleert und Metadaten nach 7 Tagen (1–365 konfigurierbar) bereinigt | Anwender; `MF_DB_DISABLE=1` erzwingt Opt-out, manuelle Retention und Backups prüfen |
+| Lokale MariaDB (`mforce_logs.module_runs`) | Standardmäßig aus; bei `MF_DB_ENABLE=1` nur Modul- bzw. Tool-ID (z. B. `sys193`, `nmap`), Exit-Code, Zeitstempel (UTC); frühere Rohdaten werden beim nächsten aktivierten Start geleert und Metadaten nach 7 Tagen (1–365 konfigurierbar) bereinigt | Anwender; `MF_DB_DISABLE=1` erzwingt Opt-out, manuelle Retention und Backups prüfen |
 | Umgeleitete Ausgaben (`>`, `tee`) | Bleiben bis zur manuellen Löschung | Anwender |
+| Einstellungsdatei (`cfg901`) | `${XDG_CONFIG_HOME:-$HOME/.config}/mforce/settings.json` (oder `$MFORCE_SETTINGS_FILE`), Modus 0600; enthält nur Anzeige- und Startoptionen, keine personenbezogenen Daten | Anwender; `cfg901 reset --all` oder Datei löschen |
+| Integritäts-Baselines (`fil802`) | Bleiben an dem mit `--output` gewählten Ort (Modus 0600); enthalten Pfade, Größen, Modi, SHA-256-Werte und optional Änderungszeiten | Anwender |
+| Local dashboard (`~/.mforce-local/`) | `reports.sqlite3` mit den letzten 100 Selbsttest-Berichten (lokal, unverschlüsselt) und `venv/` mit Python-Paketen | Anwender; Ordner nach dem Beenden löschen |
+| Website: LocalStorage im Browser | Schlüssel `mforce_tutorial_progress:<uid>`, `mforce_scan_profiles:<uid>`, `mforce_settings:<uid>`; bleiben bis zur Löschung, Abmelden löscht nichts | Nutzer; „Lokale Daten löschen“ auf der Konto-Seite oder Website-Daten im Browser löschen |
+| Website: Firebase-Konto (Google) | E-Mail-Adresse, Konto-ID, Anmelde- und Erstellungszeitpunkt bei Google Firebase | Website-Betreiber; Löschung über die Maintainer bzw. die Firebase-Konsole |
 | Shell-History | Abhängig von der verwendeten Shell und deren Einstellungen | Anwender |
 | Git-Commits / Pull Requests / Issues | Können langfristig erhalten bleiben, auch nach späterem Entfernen | Repository-Betreiber und Plattform |
 | DNS-/HTTP-/RDAP-Serverlogs | Außerhalb der Kontrolle des lokalen Programms | Betreiber des jeweiligen Dienstes |
@@ -30,6 +35,24 @@ Exit-Code und Zeitstempel. Frühere Rohdaten werden beim nächsten
 aktivierten Start geleert, Metadaten nach standardmäßig sieben Tagen
 bereinigt (`MF_DB_RETENTION_DAYS=1..365`). Ohne erneuten aktivierten
 Start werden Daten nicht automatisch gelöscht.
+
+**Wann wird geschrieben?** Ein Eintrag entsteht, wenn ein Modul über die
+Modul-Arbeitsbereiche (Tool Manager → *Module workspaces*) ausgeführt wird
+(Modul-ID, z. B. `sys193`) und wenn ein Scan über den Tool Manager läuft
+(Tool-ID `nmap`). Ziel-Hosts, URLs, Pfade und Ausgaben werden nicht
+gespeichert. Module, die direkt über `bash src/functions/<modul>.sh`
+gestartet werden, erzeugen keinen Eintrag.
+
+**Zeitbasis: UTC.** `started_at` ist eine MariaDB-`TIMESTAMP`-Spalte und
+wird intern in UTC gespeichert. Der Server startet mit
+`--default-time-zone=+00:00`; jede Bereinigung setzt zusätzlich für ihre
+eigene Sitzung `time_zone = '+00:00'` und vergleicht mit
+`UTC_TIMESTAMP() - INTERVAL n DAY`. Die automatische Bereinigung beim Start
+(`src/core/mariadb.sh`) und der manuelle Helfer
+(`scripts/mariadb-retention.sh`) verwenden dieselbe Regel. Die
+Aufbewahrungsdauer ist damit unabhängig von der Zeitzone des Geräts und von
+Sommer-/Winterzeitwechseln: „älter als n Tage“ bedeutet n × 24 Stunden vor
+dem aktuellen UTC-Zeitpunkt.
 
 **Protokollierung bei Bedarf ausdrücklich aktivieren:**
 
@@ -59,12 +82,47 @@ bash scripts/mariadb-retention.sh --days 30 --execute
 ```
 
 Der erste Aufruf ist ein Dry-Run. Der zweite entfernt ausschließlich
-Datenbankzeilen, deren `started_at` älter als die gewählte Zahl
+Datenbankzeilen, deren `started_at` (UTC) älter als die gewählte Zahl
 von Tagen ist. Der manuelle Helfer ist **nicht automatisch geplant**. Bei
 `MF_DB_ENABLE=1` findet zusätzlich die oben beschriebene Bereinigung
 beim Datenbankstart statt. Keine dieser Maßnahmen löscht Backups,
 Shell-History oder Exporte. SQL-Löschung garantiert keine physische
 Überschreibung des Datenträgers.
+
+## Lokale MForce-Daten löschen
+
+Die folgenden Befehle betreffen nur Dateien auf dem eigenen Gerät. Vorher
+MForce und das Local dashboard beenden und die Pfade prüfen.
+
+**Einstellungsdatei (`cfg901`):** `bash src/functions/cfg901.sh reset --all`
+entfernt die Datei; `bash src/functions/cfg901.sh path` zeigt ihren Ort.
+Eine ungültige Datei wird nur mit `reset --all --force` entfernt. Alternativ
+die Datei `~/.config/mforce/settings.json` (bzw. den mit
+`XDG_CONFIG_HOME` oder `MFORCE_SETTINGS_FILE` gewählten Pfad) löschen.
+
+**Integritäts-Baselines (`fil802`):** MForce legt Baseline-Dateien nur an dem
+mit `--output` angegebenen Ort an und führt kein Verzeichnis darüber. Nicht
+mehr benötigte Baselines dort manuell löschen.
+
+**Local dashboard:** Berichte und virtuelle Umgebung liegen in
+`~/.mforce-local/` (`reports.sqlite3`, `venv/`). Für einen vollständigen
+Reset den Ordner nach dem Beenden bei Bedarf sichern und anschließend
+entfernen, zum Beispiel mit `rm -r ~/.mforce-local`. Exportierte Berichte
+(PDF, JSON) werden separat verwaltet.
+
+**Website-Daten im Browser:** Auf der Konto-Seite „Lokale Daten löschen“
+verwenden. Das entfernt `mforce_tutorial_progress:<uid>`,
+`mforce_scan_profiles:<uid>` und `mforce_settings:<uid>` für das angemeldete
+Konto. Einträge anderer Konten im selben Browser entfernt das Löschen der
+Website-Daten in den Browser-Einstellungen. Abmelden löscht diese Einträge
+nicht.
+
+**Firebase-Konto:** Das Konto bei Google Firebase (E-Mail-Adresse,
+Konto-ID, Zeitpunkte) wird nicht durch das Löschen lokaler Daten entfernt.
+Die Löschung über die Maintainer anfragen (siehe [SECURITY.md](../SECURITY.md)
+bzw. [SUPPORT.md](../SUPPORT.md)); der Website-Betreiber löscht das Konto in
+der Firebase-Konsole. Daten, die Google als eigener Verantwortlicher
+verarbeitet (z. B. AdSense), richten sich nach den Google-Bedingungen.
 
 ## Praktischer Löschablauf
 

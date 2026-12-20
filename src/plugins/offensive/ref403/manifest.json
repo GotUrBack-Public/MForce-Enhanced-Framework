@@ -7,5 +7,29 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "authorized-network",
-  "description": "Inspect HTTP reflection behavior on explicitly authorized targets."
+  "description": "Inspect HTTP reflection behavior on explicitly authorized targets.",
+  "author": "MForce Framework",
+  "risk": "medium",
+  "requires_authorization": true,
+  "tags": [
+    "web",
+    "reflection",
+    "authorized"
+  ],
+  "references": [
+    "https://owasp.org/www-community/attacks/xss/"
+  ],
+  "options": [
+    {
+      "name": "TARGET",
+      "description": "Host or address to assess; must be inside the active workspace scope.",
+      "required": true
+    },
+    {
+      "name": "ALLOW_PUBLIC",
+      "description": "Permit a globally routable target (loopback and private ranges are allowed without it).",
+      "required": false,
+      "default": "false"
+    }
+  ]
 }

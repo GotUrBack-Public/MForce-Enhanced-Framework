@@ -23,6 +23,24 @@ In ~/.mforce-local/reports.sqlite3 bleiben die letzten 100 abgeschlossenen Beric
 
 ## Verifikation und Grenzen
 
-In src/local_health mit dem eingerichteten Python zuerst test_menu.py und dann test_local.py ausführen. Der Menütest erfasst den Browseraufruf mit einem Testprogramm. test_local.py startet zwei lokale Prozesse nacheinander mit einem temporären HOME, führt 101 Audits aus und prüft Zugriff, Ergebnisse und Aufbewahrung. Es benötigt die exakt angegebenen Paketversionen. Die bestehenden Nutzerdaten bleiben unberührt.
+Die Tests liegen in `src/local_health/tests/` und verwenden nur die Standardbibliothek plus die Pakete aus requirements.txt. Vom Repository-Wurzelverzeichnis aus als normaler Benutzer mit dem eingerichteten Python ausführen:
 
-Getestet wurde der Server mit Python 3.12 unter Linux und bereits installierten Abhängigkeiten. Frische Installation aus dem Paketindex, Browserdarstellung, PDF-Ausgabe und Termux sind noch nicht verifiziert. Vor produktiver Nutzung auf dem Zielgerät Installation, Berechtigungen, Berichtsexport, Wiederanlauf und Datensicherung prüfen. Keine Freigabe für Mehrbenutzerbetrieb.
+```bash
+python3 -m unittest discover -s src/local_health/tests -v
+```
+
+- `test_manifest.py` prüft ohne Server, ob manifest.json zu den fünf Programmdateien passt, ob open.sh ausführbar ist und ob die Tests ausschließlich 127.0.0.1 ansprechen.
+- `test_api.py` startet den Server mit einem temporären HOME und prüft Schlüssel, Host- und Origin-Prüfung, Sicherheits-Header, ungültige Prüfauswahl, gespeicherte Berichte, private Dateirechte und die Aufbewahrung der letzten 100 Berichte über einen Neustart hinweg.
+- `test_launcher.py` startet den echten Menüstart open.sh, fängt den Browseraufruf mit einem Testprogramm ab und prüft, dass Enter den Dienst beendet.
+
+Ohne starlette/uvicorn oder bei Ausführung als root werden die Server-Tests übersprungen; die statischen Prüfungen laufen trotzdem. Die bestehenden Nutzerdaten bleiben unberührt. In GitHub Actions führt der Workflow „Local dashboard checks“ alle Tests mit den exakt angegebenen Paketversionen aus.
+
+Nach einer beabsichtigten Änderung an einer der gehashten Dateien (zum Beispiel einer neuen Paketversion in requirements.txt) das Manifest neu erzeugen und gemeinsam mit der Änderung einreichen:
+
+```bash
+python3 src/local_health/tools/update_manifest.py --write
+```
+
+Ohne `--write` meldet das Werkzeug nur Abweichungen. Das Manifest belegt weiterhin keine Herkunft, sondern nur den Abgleich mit dem eingereichten Stand.
+
+Getestet wurde der Server mit Python 3.11 und 3.13 unter Linux. Browserdarstellung, PDF-Ausgabe und Termux sind noch nicht automatisiert verifiziert. Vor produktiver Nutzung auf dem Zielgerät Installation, Berechtigungen, Berichtsexport, Wiederanlauf und Datensicherung prüfen. Keine Freigabe für Mehrbenutzerbetrieb.

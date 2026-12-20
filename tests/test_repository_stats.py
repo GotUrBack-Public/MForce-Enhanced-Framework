@@ -41,6 +41,18 @@ class RepositoryStatsTests(unittest.TestCase):
                 "code_lines": 2, "files": 2, "directories": 2
             })
 
+    def test_bash_libraries_count_as_code(self):
+        self.assertIn(".lib", stats.CODE_SUFFIXES)
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "src").mkdir()
+            (repo / "src" / "helpers.lib").write_text("f() {\n  :\n}\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "src"], check=True)
+            self.assertEqual(stats.calculate(repo), {
+                "code_lines": 3, "files": 1, "directories": 1
+            })
+
     def test_worktree_counts_with_spaces_and_missing_paths(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

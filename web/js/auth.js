@@ -3,9 +3,26 @@
    Firebase web config is public by design; access is enforced by Firebase
    Authentication and the project's security rules, not by hiding this file.
 
+   Privacy: signing in sends the e-mail address and password, the phone number
+   (with a reCAPTCHA check) or the Google identity to Firebase Authentication
+   (Google). The Firebase Analytics SDK is not loaded; see
+   web/html/datenschutz.html and DSGVO/DATENFLUESSE.md.
+
    Firebase is loaded lazily via dynamic import so the auth module (modal UI
    + openAuthModal) always works, even if the Firebase CDN is unreachable.
+
+   Public API for the other scripts (window.auth):
+     currentUser  Firebase user or null
+     ready        true once the first auth state is known (or Firebase failed)
+     available    true when Firebase loaded, false when it could not be loaded
+     signOut()    signs out of Firebase; resolves when done
+   Every state change is also dispatched as a "mforce:auth" event on document
+   with event.detail = { user, available }.
    */
+
+const FIREBASE_VERSION = "13.4.0";
+const FIREBASE_APP_URL = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-app.js`;
+const FIREBASE_AUTH_URL = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-auth.js`;
 
 const firebaseConfig = {
   apiKey: "AIzaSyBXduyoX9jmwl7Whkyh2R2El-sU9SYh8Og",
@@ -17,42 +34,76 @@ const firebaseConfig = {
   measurementId: "G-7J0X46Z40T",
 };
 
-/* ---- friendly error messages ---- */
+/* ---- friendly error messages (keys are Firebase Auth error codes) ---- */
 const MESSAGES = {
   "auth/invalid-credential": "Email or password is incorrect.",
   "auth/wrong-password": "Email or password is incorrect.",
   "auth/user-not-found": "Email or password is incorrect.",
+  "auth/user-disabled": "This account has been disabled.",
   "auth/email-already-in-use": "An account with this email already exists.",
   "auth/weak-password": "Password must be at least 6 characters.",
   "auth/invalid-email": "Enter a valid email address.",
+  "auth/missing-email": "Enter your email address.",
+  "auth/missing-password": "Enter your password.",
   "auth/popup-closed-by-user": "Sign-in window was closed.",
-  "auth/cancelled-popup-clicked": "Sign-in was cancelled.",
+  "auth/cancelled-popup-request": "Sign-in was cancelled.",
+  "auth/popup-blocked": "The sign-in window was blocked by the browser. Allow pop-ups and try again.",
+  "auth/operation-not-allowed": "This sign-in method is not enabled.",
+  "auth/unauthorized-domain": "Sign-in is not available on this domain.",
   "auth/too-many-requests": "Too many attempts. Please try again later.",
   "auth/invalid-verification-code": "That verification code is not valid.",
   "auth/missing-verification-code": "Enter the verification code.",
   "auth/invalid-phone-number": "Enter a valid phone number with country code.",
+  "auth/captcha-check-failed": "The reCAPTCHA check failed. Please try again.",
   "auth/quota-exceeded": "SMS limit reached. Try again later.",
   "auth/network-request-failed": "Network error. Check your connection.",
 };
+const UNAVAILABLE = "The sign-in service could not be loaded. Check your connection or content blocker and try again.";
 const messageFor = (error) => MESSAGES[error?.code] || error?.message || "Something went wrong. Please try again.";
 
 /* ---- lazy firebase module (set when successfully imported) ---- */
 let firebase = null;
 let firebaseAuth = null;
 let authModule = null;
+let loading = null;
 
-async function loadFirebase() {
-  if (firebase) return firebase;
-  const [appMod, authMod] = await Promise.all([
-    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
-  ]);
-  authModule = authMod;
-  const app = appMod.initializeApp(firebaseConfig);
-  const auth = authMod.getAuth(app);
-  firebase = { app, auth };
-  firebaseAuth = auth;
-  return firebase;
+function loadFirebase() {
+  if (firebase) return Promise.resolve(firebase);
+  if (!loading) {
+    loading = Promise.all([import(FIREBASE_APP_URL), import(FIREBASE_AUTH_URL)])
+      .then(([appModule, authMod]) => {
+        authModule = authMod;
+        const app = appModule.initializeApp(firebaseConfig);
+        firebaseAuth = authMod.getAuth(app);
+        firebase = { app, auth: firebaseAuth };
+        watchAuthState();
+        return firebase;
+      })
+      .catch((error) => {
+        loading = null; // allow a later retry, e.g. after the connection is back
+        throw Object.assign(new Error(UNAVAILABLE), { cause: error });
+      });
+  }
+  return loading;
+}
+
+/* ---- shared auth state ---- */
+window.auth = {
+  currentUser: null,
+  ready: false,
+  available: null,
+  async signOut() {
+    await loadFirebase();
+    await authModule.signOut(firebaseAuth);
+  },
+};
+
+function publish(user) {
+  window.auth.currentUser = user || null;
+  window.auth.ready = true;
+  document.dispatchEvent(new CustomEvent("mforce:auth", {
+    detail: { user: window.auth.currentUser, available: window.auth.available },
+  }));
 }
 
 /* ---- build the modal + account menu once (always runs) ---- */
@@ -110,6 +161,7 @@ overlay.innerHTML = `
       </div>
       <div id="recaptcha-container"></div>
     </div>
+    <p class="auth-notice">Sign-in is processed by Firebase Authentication (Google). <a href="datenschutz.html#firebase">Privacy details</a></p>
     <p class="auth-error" data-auth-error role="alert"></p>
   </div>`;
 document.body.appendChild(overlay);
@@ -118,11 +170,13 @@ const menu = document.createElement("div");
 menu.className = "acct-menu";
 menu.innerHTML = `
   <div class="acct-menu-head"><strong data-menu-name></strong><span data-menu-email></span></div>
+  <a href="konto.html" data-menu-account>My account</a>
   <button type="button" data-signout class="danger">Sign out</button>`;
 document.body.appendChild(menu);
 
 /* ---- element refs ---- */
 const $ = (sel) => overlay.querySelector(sel);
+const $menu = (sel) => menu.querySelector(sel);
 const titleEl = $("[data-auth-title]");
 const subEl = $("[data-auth-sub]");
 const tabsEl = $("[data-auth-tabs]");
@@ -139,6 +193,9 @@ const phonePanel = $("[data-phone-panel]");
 const phoneCode = $("[data-phone-code]");
 const phoneInput = $("#auth-phone");
 const codeInput = $("#auth-code");
+const menuName = $menu("[data-menu-name]");
+const menuEmail = $menu("[data-menu-email]");
+const signOutBtn = $menu("[data-signout]");
 
 let mode = "signin"; // signin | signup | reset
 let recaptchaVerifier = null;
@@ -180,16 +237,28 @@ function openModal() {
   render();
   overlay.classList.add("open");
   document.body.style.overflow = "hidden";
+  if (window.auth.available === false) showError({ message: UNAVAILABLE });
   setTimeout(() => emailInput.focus(), 60);
 }
-// Expose for site.js (which owns the button click handler)
-window.openAuthModal = openModal;
-window.toggleMenu = toggleMenu;
 function closeModal() {
   overlay.classList.remove("open");
   document.body.style.overflow = "";
   clearError();
 }
+
+/* ---- account menu ---- */
+function toggleMenu(anchor) {
+  const open = menu.classList.toggle("open");
+  if (open && anchor) {
+    const rect = anchor.getBoundingClientRect();
+    menu.style.top = `${rect.bottom + 8}px`;
+    menu.style.right = `${Math.max(16, window.innerWidth - rect.right)}px`;
+  }
+}
+
+// Exposed for site.js (which owns the account button click handler).
+window.openAuthModal = openModal;
+window.toggleMenu = toggleMenu;
 
 overlay.addEventListener("click", (e) => {
   if (e.target === overlay) closeModal();
@@ -250,23 +319,26 @@ form.addEventListener("submit", async (e) => {
   submitBtn.disabled = true;
   try {
     await loadFirebase();
-    const authMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
     if (mode === "reset") {
-      await authMod.sendPasswordReset(firebaseAuth, email);
-      showAuthSuccess("Passwort-Reset-E-Mail wurde gesendet.");
+      await authModule.sendPasswordResetEmail(firebaseAuth, email);
+      showAuthSuccess("If an account exists for this address, a password reset e-mail is on its way.");
+      mode = "signin";
       closeModal();
       return;
     }
     if (mode === "signup") {
       const name = nameInput.value.trim();
-      const cred = await authMod.createUserWithEmailAndPassword(firebaseAuth, email, password);
-      if (name) await authMod.updateProfile(cred.user, { displayName: name });
-      await authMod.sendEmailVerification(cred.user).catch(() => {});
-      showAuthSuccess("Konto erstellt. Eine Bestätigungs-E-Mail wurde an Ihre Adresse gesendet. Sie können sich jetzt anmelden.");
+      const cred = await authModule.createUserWithEmailAndPassword(firebaseAuth, email, password);
+      if (name) {
+        await authModule.updateProfile(cred.user, { displayName: name });
+        applyUser(firebaseAuth.currentUser || cred.user);
+      }
+      await authModule.sendEmailVerification(cred.user).catch(() => {});
+      showAuthSuccess("Account created and signed in. A verification e-mail has been sent to your address.");
       closeModal();
       return;
     }
-    await authMod.signInWithEmailAndPassword(firebaseAuth, email, password);
+    await authModule.signInWithEmailAndPassword(firebaseAuth, email, password);
     closeModal();
   } catch (error) {
     showError(error);
@@ -284,11 +356,10 @@ $("[data-phone-send]").addEventListener("click", async () => {
   sendBtn.disabled = true;
   try {
     await loadFirebase();
-    const authMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
     if (!recaptchaVerifier) {
-      recaptchaVerifier = new authMod.RecaptchaVerifier(firebaseAuth, "recaptcha-container", { size: "normal" });
+      recaptchaVerifier = new authModule.RecaptchaVerifier(firebaseAuth, "recaptcha-container", { size: "normal" });
     }
-    confirmationResult = await authMod.signInWithPhoneNumber(firebaseAuth, phone, recaptchaVerifier);
+    confirmationResult = await authModule.signInWithPhoneNumber(firebaseAuth, phone, recaptchaVerifier);
     phoneCode.hidden = false;
     codeInput.focus();
   } catch (error) {
@@ -311,27 +382,21 @@ $("[data-phone-confirm]").addEventListener("click", async () => {
   }
 });
 
-/* ---- account menu ---- */
-function toggleMenu(anchor) {
-  const open = menu.classList.toggle("open");
-  if (open) {
-    const rect = anchor.getBoundingClientRect();
-    menu.style.top = `${rect.bottom + 8}px`;
-    menu.style.right = `${Math.max(16, window.innerWidth - rect.right)}px`;
-  }
-}
 document.addEventListener("click", (e) => {
   if (!menu.contains(e.target) && !e.target.closest("[data-auth-toggle]")) {
     menu.classList.remove("open");
   }
 });
-$("[data-signout]").addEventListener("click", async () => {
+signOutBtn.addEventListener("click", async () => {
+  signOutBtn.disabled = true;
   try {
-    await loadFirebase();
-    const authMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
-    await authMod.signOut(firebaseAuth).catch(() => {});
-  } catch (_) { /* ignore */ }
-  menu.classList.remove("open");
+    await window.auth.signOut();
+  } catch (error) {
+    showAuthSuccess(messageFor(error));
+  } finally {
+    signOutBtn.disabled = false;
+    menu.classList.remove("open");
+  }
 });
 
 /* ---- auth state → account button ---- */
@@ -341,36 +406,40 @@ function initials(name) {
   return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
 }
 
-// Expose a lightweight auth shim so site.js can read currentUser without Firebase
-window.auth = {
-  currentUser: null,
-};
-// If Firebase loads successfully, wire up the real observer.
-loadFirebase().then((f) => {
-  const authMod = import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
-  authMod.then((m) => {
-    m.onAuthStateChanged(f.auth, (user) => {
-      window.auth.currentUser = user;
-      document.querySelectorAll("[data-auth-toggle]").forEach((btn) => {
-        if (user) {
-          const name = user.displayName || user.email || user.phoneNumber || "Account";
-          btn.innerHTML = `<span class="acct-avatar" aria-hidden="true"></span><span class="acct-name"></span><span class="acct-caret" aria-hidden="true">&#9662;</span>`;
-          btn.querySelector(".acct-avatar").textContent = initials(user.displayName || user.email);
-          btn.querySelector(".acct-name").textContent = String(name).split(" ")[0];
-          btn.setAttribute("aria-label", "Account menu");
-        } else {
-          btn.textContent = "Sign in";
-          btn.setAttribute("aria-label", "Sign in");
-        }
-      });
-      if (user) {
-        const nameEl = $("[data-menu-name]");
-        const emailEl = $("[data-menu-email]");
-        if (nameEl) nameEl.textContent = user.displayName || "Your account";
-        if (emailEl) emailEl.textContent = user.email || user.phoneNumber || "";
-      }
-    });
+function renderAccountButtons(user) {
+  document.querySelectorAll(".account-btn[data-auth-toggle]").forEach((btn) => {
+    if (user) {
+      const name = user.displayName || user.email || user.phoneNumber || "Account";
+      btn.innerHTML = `<span class="acct-avatar" aria-hidden="true"></span><span class="acct-name"></span><span class="acct-caret" aria-hidden="true">&#9662;</span>`;
+      btn.querySelector(".acct-avatar").textContent = initials(user.displayName || user.email);
+      btn.querySelector(".acct-name").textContent = String(name).split(" ")[0];
+      btn.setAttribute("aria-label", "Account menu");
+      btn.setAttribute("aria-haspopup", "menu");
+    } else {
+      btn.textContent = "Sign in";
+      btn.setAttribute("aria-label", "Sign in");
+      btn.removeAttribute("aria-haspopup");
+    }
   });
-}).catch(() => {
-  /* Firebase unavailable; UI still works via window.openAuthModal fallback */
+  menuName.textContent = user ? user.displayName || "Your account" : "";
+  menuEmail.textContent = user ? user.email || user.phoneNumber || "" : "";
+  if (!user) menu.classList.remove("open");
+}
+
+function applyUser(user) {
+  renderAccountButtons(user);
+  publish(user);
+}
+
+/* Called once, when the Firebase modules have loaded (also after a retry). */
+function watchAuthState() {
+  window.auth.available = true;
+  authModule.onAuthStateChanged(firebaseAuth, applyUser);
+}
+
+loadFirebase().catch(() => {
+  /* Firebase unavailable: tell the pages right away instead of leaving them waiting. */
+  if (firebase) return;
+  window.auth.available = false;
+  applyUser(null);
 });

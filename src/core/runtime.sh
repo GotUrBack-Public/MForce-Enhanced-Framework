@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 
 # Shared runtime; sourced by entry points, never a separate application.
 # shellcheck disable=SC2034 # Public variables consumed by sourced UI entrypoints.
@@ -86,32 +86,97 @@ mf_require_category() {
     }
 }
 
+mf_module_error() {
+    printf 'ERROR: Module %s: %s\n' "$1" "$2" >&2
+    return 1
+}
+
+# Parse src/lib/<id>/<id>.conf. Exactly one enabled=, version= and mode= line
+# is required; blank lines and lines starting with '#' are ignored. On success
+# the values are stored in MF_MODULE_ENABLED, MF_MODULE_VERSION and
+# MF_MODULE_MODE. Every failure prints one "ERROR: ..." line to stderr.
+mf_module_config() {
+    local id="$1" file="$2" line key value number=0
+    local enabled='' version='' mode=''
+    MF_MODULE_ENABLED='' MF_MODULE_VERSION='' MF_MODULE_MODE=''
+    [[ -r "$file" ]] || { mf_module_error "$id" "configuration not readable: $file"; return 1; }
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        number=$((number + 1))
+        if [[ "$line" == *$'\r'* ]]; then
+            mf_module_error "$id" "line $number contains a carriage return (use Unix line endings) in $file"
+            return 1
+        fi
+        [[ -z "$line" || "$line" == \#* ]] && continue
+        if [[ "$line" != *=* ]]; then
+            mf_module_error "$id" "line $number is not key=value in $file"
+            return 1
+        fi
+        key="${line%%=*}"; value="${line#*=}"
+        case "$key" in
+            enabled|version|mode)
+                if [[ -n "${!key}" ]]; then
+                    mf_module_error "$id" "duplicate setting '$key' on line $number in $file"
+                    return 1
+                fi ;;
+        esac
+        case "$key" in
+            enabled)
+                [[ "$value" =~ ^(true|false)$ ]] || {
+                    mf_module_error "$id" "invalid value for 'enabled' (expected true or false) on line $number in $file"
+                    return 1
+                }
+                enabled="$value" ;;
+            version)
+                [[ "$value" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+                    mf_module_error "$id" "invalid value for 'version' (expected MAJOR.MINOR.PATCH) on line $number in $file"
+                    return 1
+                }
+                version="$value" ;;
+            mode)
+                [[ "$value" == terminal ]] || {
+                    mf_module_error "$id" "invalid value for 'mode' (expected terminal) on line $number in $file"
+                    return 1
+                }
+                mode="$value" ;;
+            *)
+                printf 'ERROR: Invalid module setting: %s (module %s, line %s in %s)\n' \
+                    "$key" "$id" "$number" "$file" >&2
+                return 1 ;;
+        esac
+    done < "$file"
+    for key in enabled version mode; do
+        [[ -n "${!key}" ]] || {
+            mf_module_error "$id" "missing required setting '$key' in $file"
+            return 1
+        }
+    done
+    MF_MODULE_ENABLED="$enabled" MF_MODULE_VERSION="$version" MF_MODULE_MODE="$mode"
+}
+
 mf_module_resources() {
-    local id="$1" option="${2:-}" line key value
+    local id="$1" option="${2:-}" field expected actual source
     local dir="$MF_ROOT/src/lib/$id"
     mf_require_json "$dir/$id.json" metadata || return 1
     [[ -r "$dir/$id.conf" && -r "$dir/$id.help" ]] || {
         printf 'ERROR: Missing module resources: %s\n' "$id" >&2; return 1;
     }
-    local enabled='' version='' mode=''
-    while IFS= read -r line || [[ -n "$line" ]]; do
-        [[ -z "$line" || "$line" == \#* ]] && continue
-        key="${line%%=*}"; value="${line#*=}"
-        case "$key" in
-            enabled) [[ -z "$enabled" && "$value" =~ ^(true|false)$ ]] || return 1; enabled="$value" ;;
-            version) [[ -z "$version" && "$value" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1; version="$value" ;;
-            mode) [[ -z "$mode" && "$value" == terminal ]] || return 1; mode="$value" ;;
-            *) printf 'ERROR: Invalid module setting: %s\n' "$key" >&2; return 1 ;;
-        esac
-    done < "$dir/$id.conf"
-    [[ -n "$enabled" && -n "$version" && -n "$mode" ]] || return 1
-    jq -e --arg id "$id" --arg version "$version" \
-        '.id == $id and .library == $id and .version == $version' "$dir/$id.json" >/dev/null || return 1
+    mf_module_config "$id" "$dir/$id.conf" || return 1
+    for field in id library version; do
+        expected="$id" source='module id'
+        if [[ "$field" == version ]]; then
+            expected="$MF_MODULE_VERSION" source="version in $id.conf"
+        fi
+        actual="$(jq -r --arg field "$field" '.[$field] | tostring' "$dir/$id.json")"
+        [[ "$actual" == "$expected" ]] || {
+            mf_module_error "$id" "metadata $field '$actual' in $dir/$id.json does not match $source '$expected'"
+            return 1
+        }
+    done
     if [[ "$option" == --help || "$option" == -h ]]; then
         cat "$dir/$id.help"
         exit 0
     fi
-    if [[ "$enabled" != true ]] || ! jq -e '.enabled' "$dir/$id.json" >/dev/null; then
+    if [[ "$MF_MODULE_ENABLED" != true ]] || ! jq -e '.enabled' "$dir/$id.json" >/dev/null; then
         printf 'ERROR: Module disabled: %s\n' "$id" >&2
         return 1
     fi

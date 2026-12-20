@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# MForce one-command bootstrap.
+#
+# After `git clone`, run `./mforce` from the checkout. It brings the framework
+# up to date, makes sure its dependencies are present, repairs the common
+# problems a fresh clone can have and then opens the arrow-key navigation.
+#
+# Every step is optional and safe:
+#   * update is a fast-forward only, and only on a clean git checkout;
+#   * dependencies are installed with your system package manager, and only
+#     after you agree (or with --yes / MFORCE_ASSUME_YES=1);
+#   * repair only sets execute bits on shell scripts and creates the state dir.
+#
+# Flags: --no-update --no-deps --no-repair --console --yes --help
+# Env:   MFORCE_NO_UPDATE=1 MFORCE_NO_DEPS=1 MFORCE_NO_REPAIR=1 MFORCE_ASSUME_YES=1
+set -uo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" && pwd -P)"
+cd -- "$ROOT"
+
+do_update=1; do_deps=1; do_repair=1; force_console=0; do_install=0
+assume_yes="${MFORCE_ASSUME_YES:-0}"
+[[ "${MFORCE_NO_UPDATE:-0}" == 1 ]] && do_update=0
+[[ "${MFORCE_NO_DEPS:-0}" == 1 ]] && do_deps=0
+[[ "${MFORCE_NO_REPAIR:-0}" == 1 ]] && do_repair=0
+launch_args=()
+
+for arg in "$@"; do
+  case "$arg" in
+    --no-update) do_update=0 ;;
+    --no-deps) do_deps=0 ;;
+    --no-repair) do_repair=0 ;;
+    --console) force_console=1 ;;
+    --install) do_install=1 ;;
+    --yes|-y) assume_yes=1 ;;
+    --help|-h)
+      sed -n '2,20p' "$ROOT/mforce" | sed 's/^# \{0,1\}//'
+      exit 0 ;;
+    *) launch_args+=("$arg") ;;
+  esac
+done
+
+if [[ -t 1 && -z "${NO_COLOR:-}" ]] && command -v tput >/dev/null 2>&1 && [[ "$(tput colors 2>/dev/null || echo 0)" -ge 8 ]]; then
+  C_B="$(tput bold)"; C_C="$(tput setaf 6)"; C_G="$(tput setaf 2)"; C_Y="$(tput setaf 3)"; C_R="$(tput setaf 1)"; C_0="$(tput sgr0)"
+else
+  C_B=""; C_C=""; C_G=""; C_Y=""; C_R=""; C_0=""
+fi
+
+say() { printf '%s\n' "$*"; }
+step() { printf '%s==>%s %s\n' "$C_C$C_B" "$C_0" "$*"; }
+ok() { printf '  %s*%s %s\n' "$C_G" "$C_0" "$*"; }
+warn() { printf '  %s!%s %s\n' "$C_Y" "$C_0" "$*"; }
+err() { printf '  %sx%s %s\n' "$C_R" "$C_0" "$*"; }
+
+python_bin=""
+for candidate in python3 python; do
+  if command -v "$candidate" >/dev/null 2>&1; then python_bin="$candidate"; break; fi
+done
+
+# Put a `mforce` launcher on PATH so it can be run from anywhere without ./ or cd.
+install_self() {
+  local bin="${MFORCE_BIN_DIR:-$HOME/.local/bin}"
+  mkdir -p -- "$bin" || { err "cannot create $bin"; return 1; }
+  ln -sf -- "$ROOT/mforce" "$bin/mforce" || { err "cannot link into $bin"; return 1; }
+  ok "linked $bin/mforce -> $ROOT/mforce"
+  case ":$PATH:" in
+    *":$bin:"*) ok "$bin is on your PATH; run 'mforce' from anywhere"; return 0 ;;
+  esac
+  warn "$bin is not on your PATH"
+  local rc=""
+  case "${SHELL##*/}" in
+    zsh) rc="$HOME/.zshrc" ;;
+    bash) rc="$HOME/.bashrc" ;;
+  esac
+  if [[ -z "$rc" ]]; then
+    say "  add this to your shell profile: export PATH=\"$bin:\$PATH\""
+    return 0
+  fi
+  local do_rc=0
+  if [[ "$assume_yes" == 1 ]]; then do_rc=1
+  elif [[ -t 0 ]]; then
+    printf '  Add %s to your PATH in %s? [y/N] ' "$bin" "$rc"
+    read -r reply || reply=""
+    [[ "$reply" == [yY]* ]] && do_rc=1
+  fi
+  if [[ "$do_rc" == 1 ]]; then
+    printf '\nexport PATH="%s:$PATH"\n' "$bin" >> "$rc"
+    ok "added to $rc; open a new terminal, then run 'mforce'"
+  else
+    say "  add this to your shell profile: export PATH=\"$bin:\$PATH\""
+  fi
+}
+
+if [[ "$do_install" == 1 ]]; then
+  install_self
+  exit $?
+fi
+
+printf '%s' "$C_C$C_B"
+cat <<'BANNER'
+   __  __ ___
+  |  \/  | __|__ _ _ __ ___   MForce Enhanced Framework
+  | |\/| | _/ _ \ '_/ _/ -_)  authorized security operations
+  |_|  |_|_|\___/_| \__\___|
+BANNER
+printf '%s\n' "$C_0"
+
+# 1. Update -----------------------------------------------------------------
+if [[ "$do_update" == 1 ]]; then
+  step "Checking for updates"
+  if [[ -d .git ]] && command -v git >/dev/null 2>&1; then
+    if git fetch --quiet 2>/dev/null; then
+      upstream="$(git rev-parse --abbrev-ref '@{u}' 2>/dev/null || true)"
+      if [[ -z "$upstream" ]]; then
+        warn "no upstream branch is set; skipping update"
+      elif [[ -n "$(git status --porcelain 2>/dev/null)" ]]; then
+        warn "working tree has local changes; skipping automatic update"
+      else
+        local_rev="$(git rev-parse @ 2>/dev/null)"
+        remote_rev="$(git rev-parse '@{u}' 2>/dev/null)"
+        if [[ "$local_rev" == "$remote_rev" ]]; then
+          ok "already on the latest version"
+        elif git merge-base --is-ancestor "$local_rev" "$remote_rev" 2>/dev/null; then
+          if git pull --ff-only --quiet 2>/dev/null; then
+            ok "updated to the latest version"
+          else
+            warn "fast-forward update failed; continuing on the current version"
+          fi
+        else
+          warn "local branch has diverged from upstream; skipping update"
+        fi
+      fi
+    else
+      warn "could not reach the remote; continuing offline"
+    fi
+  else
+    warn "not a git checkout; skipping update"
+  fi
+fi
+
+# 2. Dependencies -----------------------------------------------------------
+if [[ "$do_deps" == 1 && -n "$python_bin" ]]; then
+  step "Checking dependencies"
+  if "$python_bin" -m src.mforce deps >/tmp/mforce-deps.$$ 2>&1; then
+    ok "all required dependencies are present"
+    grep -E 'MISSING' /tmp/mforce-deps.$$ | sed 's/^/  /' || true
+  else
+    cat /tmp/mforce-deps.$$ | sed 's/^/  /'
+    install_line="$(grep -E 'install missing required with: ' /tmp/mforce-deps.$$ || true)"
+    if [[ -n "$install_line" ]]; then
+      cmd="${install_line#*install missing required with: }"
+      run_it=0
+      if [[ "$assume_yes" == 1 ]]; then run_it=1
+      elif [[ -t 0 ]]; then
+        printf '  Install missing dependencies now? [y/N] '
+        read -r reply || reply=""
+        [[ "$reply" == [yY]* ]] && run_it=1
+      fi
+      if [[ "$run_it" == 1 ]]; then
+        if [[ "$(id -u)" != 0 ]] && command -v sudo >/dev/null 2>&1; then cmd="sudo $cmd"; fi
+        warn "running: $cmd"
+        if eval "$cmd"; then ok "dependencies installed"; else err "dependency install failed; continuing"; fi
+      else
+        warn "skipping dependency install"
+      fi
+    fi
+  fi
+  rm -f /tmp/mforce-deps.$$
+fi
+
+# 3. Repair -----------------------------------------------------------------
+if [[ "$do_repair" == 1 && -n "$python_bin" ]]; then
+  step "Checking for problems"
+  "$python_bin" -m src.mforce repair | sed 's/^/  /' || warn "repair reported an issue; continuing"
+  if "$python_bin" -m src.mforce doctor >/tmp/mforce-doctor.$$ 2>&1; then
+    ok "self-check passed"
+  else
+    warn "self-check reported issues:"
+    sed 's/^/    /' /tmp/mforce-doctor.$$ || true
+  fi
+  rm -f /tmp/mforce-doctor.$$
+fi
+
+# 4. Navigation -------------------------------------------------------------
+step "Starting MForce"
+if [[ -z "$python_bin" ]]; then
+  warn "python3 was not found; opening the classic menu"
+  exec bash "$ROOT/xrm742.sh" "${launch_args[@]}"
+fi
+if [[ "$force_console" == 1 || ! -t 1 ]]; then
+  exec "$python_bin" -m src.mforce console "${launch_args[@]}"
+fi
+exec "$python_bin" -m src.mforce tui "${launch_args[@]}"

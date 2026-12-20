@@ -10,9 +10,11 @@ MForce is an open-source, modular Termux/Linux toolkit for authorized security a
 | --- | --- |
 | Understand what MForce does | [Features and module catalog](README.md#-key-features) |
 | Install it on Termux or Linux | [Installation and requirements](README.md#-installation) |
-| Check whether my environment is ready | Run `python3 -m src.mforce doctor` from a cloned checkout |
+| Check whether my environment is ready | Run `python3 -m src.mforce doctor --runtime` from a cloned checkout. It checks that every enabled module's files and settings are consistent and that `bash` 4+, `jq` and `python3` are installed (missing `stty`, `tput` or `ip` is only a warning). Without `--runtime` it checks the module files only. See [what doctor verifies](docs/MODULE_AUTHORING.md#what-doctor-verifies). |
 | Explore the CLI safely | Run `python3 -m src.mforce catalog` or `python3 -m src.mforce describe dns211` |
 | Find documentation for modules | [Architecture](docs/MODULAR_ARCHITECTURE.md) and [OSINT guide](docs/OSINT.md) |
+| Change display or startup settings | Run `bash src/functions/cfg901.sh show`, or see [Settings and display options](README.md#settings-and-display-options) |
+| Check the local installation in a browser | Tool Manager → **Local dashboard**; see [src/local_health/README.md](src/local_health/README.md) |
 | Contribute a small change | [Beginner-friendly issues](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) |
 | Submit a pull request | [Contribution guide](CONTRIBUTING.md) and [detailed setup](social/how_to_contribute.md) |
 | Report a regular bug | [Bug report template](.github/ISSUE_TEMPLATE/bug_report.md) |

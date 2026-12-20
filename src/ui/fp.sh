@@ -3,6 +3,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/src/core/runtime.sh" || exit 1
 source "$ROOT_DIR/src/ui/theme.lib" || exit 1
 source "$ROOT_DIR/src/core/mariadb.sh" || exit 1
+source "$ROOT_DIR/src/ui/process.lib" || exit 1
 CATEGORY_ID="${1:-}" CATEGORY_NAME="${2:-Category}"
 FUNCTION_ID="${3:-}" FUNCTION_ENTRY="${4:-}" FUNCTION_NAME="${5:-Function}"
 ENTRY_FILE="$ROOT_DIR/src/functions/$FUNCTION_ENTRY"
@@ -44,7 +45,8 @@ draw_page() {
     fi
     mf_ui_gap
     mf_ui_text 'Inspect module source before using unfamiliar commands.'
-    mf_ui_footer 'ENTER  Run module  |  Q  Back to module list'
+    mf_ui_footer 'ENTER  Run module  |  Q  Back to module list  |  CTRL+C  Stop a running module' \
+        'ENTER  RUN  |  Q  BACK'
 }
 
 run_module() {
@@ -58,14 +60,23 @@ run_module() {
         hide_cursor; stty -echo -icanon min 1 time 0 2>/dev/null || :
         return
     fi
-    if [[ "${MF_DB_READY:-0}" == 1 ]]; then
-        # Optional metadata-only audit; never persist or tee module output.
-        local status=0
-        bash "$ENTRY_FILE" || status=$?
-        mf_db_record "$FUNCTION_ID" "$status"
-        exit "$status"
+    # The module is a child process: a failure or Ctrl+C ends only the module
+    # and the workspace returns to the module list.
+    local status=0
+    mf_ui_run_child bash "$ENTRY_FILE" || status=$?
+    # Optional metadata-only audit; never persist or tee module output.
+    [[ "${MF_DB_READY:-0}" != 1 ]] || mf_db_record "$FUNCTION_ID" "$status"
+    if ((status != 0)); then
+        printf '\n'
+        mf_ui_child_report "$FUNCTION_NAME" "$status"
+        mf_ui_wait_enter 'Press Enter to return to the module list...'
     fi
-    exec bash "$ENTRY_FILE"
+    return_to_list "$status"
+}
+
+return_to_list() {
+    stty echo icanon 2>/dev/null || :; show_cursor
+    exec bash "$ROOT_DIR/src/ui/fs.sh" "$CATEGORY_ID" "$CATEGORY_NAME" "$FUNCTION_ID" "${1:-}"
 }
 
 main() {
@@ -77,10 +88,7 @@ main() {
         case "$MF_KEY" in
             EOF) exit 0 ;;
             ENTER) run_module ;;
-            BACK)
-                stty echo icanon 2>/dev/null || :; show_cursor
-                exec bash "$ROOT_DIR/src/ui/fs.sh" "$CATEGORY_ID" "$CATEGORY_NAME"
-                ;;
+            BACK) return_to_list ;;
             HELP) mf_ui_help ;;
         esac
     done

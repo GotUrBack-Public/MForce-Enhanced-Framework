@@ -50,5 +50,39 @@ class TerminalUiRegression(unittest.TestCase):
         self.assertIn(result.stdout, ('LINUX', 'UNIX'))
 
 
+    def test_child_runner_restores_interrupt_trap_and_reports_status(self):
+        result = bash('source src/core/runtime.sh; source src/ui/theme.lib; source src/ui/process.lib; '
+                      'trap "exit 130" INT; mf_ui_run_child bash -c "exit 7"; '
+                      'printf "status=%s child=%s\\n" "$?" "$MF_CHILD_STATUS"; trap -p INT')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('status=7 child=7', result.stdout)
+        self.assertIn("trap -- 'exit 130' SIGINT", result.stdout)
+
+    def test_child_runner_survives_interrupted_child(self):
+        # The child is killed by SIGINT; the caller continues and sees status 130.
+        result = bash('source src/core/runtime.sh; source src/ui/theme.lib; source src/ui/process.lib; '
+                      'mf_ui_run_child bash -c "kill -INT \\$\\$"; s=$?; '
+                      'printf "%s %s\\n" "$s" "$(mf_ui_child_outcome "$s")"; '
+                      'mf_ui_child_report Scan "$s"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('130 interrupted', result.stdout)
+        self.assertIn('Scan was interrupted (Ctrl+C).', result.stdout)
+
+    def test_child_outcomes(self):
+        result = bash('source src/core/runtime.sh; source src/ui/theme.lib; source src/ui/process.lib; '
+                      'for s in 0 1 130 255; do mf_ui_child_outcome "$s"; echo; done')
+        self.assertEqual(result.stdout.split(), ['completed', 'failed', 'interrupted', 'failed'])
+
+    def test_wait_enter_never_blocks_without_terminal(self):
+        result = bash('source src/core/runtime.sh; source src/ui/theme.lib; source src/ui/process.lib; '
+                      'mf_ui_wait_enter "Press Enter"; echo done', data='')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), 'done')
+
+    def test_keyboard_guide_mentions_ctrl_c(self):
+        result = bash('source src/core/runtime.sh; source src/ui/theme.lib; mf_ui_help', data='q')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('CTRL+C', result.stdout)
+
 if __name__ == '__main__':
     unittest.main()

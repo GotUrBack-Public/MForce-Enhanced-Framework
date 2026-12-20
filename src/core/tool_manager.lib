@@ -101,31 +101,133 @@ mf_package_is_installed() {
         *) return 1 ;;
     esac
 }
-mf_tools_sync_dependencies() {
-    local manager privilege='' i package package_json
-    local -a packages=() missing=()
-    manager="$(mf_tool_package_manager)" || { printf 'No supported package manager detected.\n' >&2; return 1; }
+# Dependency management is explicit. Startup only detects whether registered
+# programs are on PATH; package commands run after a confirmation in the UI,
+# or at startup only when MF_AUTO_INSTALL_DEPENDENCIES=1 is exported.
+MF_DEP_MANAGER=''
+MF_DEP_PACKAGES=()
+MF_DEP_MISSING=()
+MF_DEP_PLAN=()
+# Separates plan steps. Never a valid package name or package-manager word.
+MF_DEP_STEP_END='::'
+
+mf_tools_auto_install_enabled() {
+    [[ "${MF_AUTO_INSTALL_DEPENDENCIES:-0}" == 1 ]]
+}
+
+# Number of enabled registered tools whose executable is missing from PATH.
+mf_tools_missing_count() {
+    local i count=0
     for i in "${!MF_TOOL_IDS[@]}"; do
         [[ "${MF_TOOL_ENABLED[$i]}" == true ]] || continue
-        package_json="${MF_TOOL_PACKAGES[$i]:-{}}"
+        type -P -- "${MF_TOOL_COMMANDS[$i]}" >/dev/null 2>&1 || count=$((count+1))
+    done
+    printf '%s' "$count"
+}
+
+mf_dep_contains() {
+    local needle="$1" item
+    shift
+    for item in "$@"; do [[ "$item" == "$needle" ]] && return 0; done
+    return 1
+}
+
+# Collect the configured packages of all enabled tools for one manager into
+# MF_DEP_PACKAGES (deduplicated) and the not yet installed ones into MF_DEP_MISSING.
+mf_tools_dependency_packages() {
+    local manager="$1" i package package_json
+    MF_DEP_PACKAGES=() MF_DEP_MISSING=()
+    for i in "${!MF_TOOL_IDS[@]}"; do
+        [[ "${MF_TOOL_ENABLED[$i]}" == true ]] || continue
+        package_json="${MF_TOOL_PACKAGES[$i]:-}"
+        [[ -n "$package_json" ]] || package_json='{}'
         while IFS= read -r package; do
             [[ -n "$package" ]] || continue
-            packages+=("$package")
-            mf_package_is_installed "$manager" "$package" || missing+=("$package")
+            mf_dep_contains "$package" "${MF_DEP_PACKAGES[@]}" && continue
+            MF_DEP_PACKAGES+=("$package")
+            mf_package_is_installed "$manager" "$package" || MF_DEP_MISSING+=("$package")
         done < <(jq -r --arg manager "$manager" '.[$manager] // [] | .[]' <<< "$package_json")
     done
-    ((${#packages[@]})) || { printf 'No package mappings configured for %s.\n' "$manager"; return 0; }
+}
+
+mf_dep_step() { MF_DEP_PLAN+=("$@" "$MF_DEP_STEP_END"); }
+
+# Build MF_DEP_PLAN, a list of argv steps, without running anything.
+# An empty plan with status 0 means no package mappings exist for this system.
+mf_tools_dependency_plan() {
+    local manager
+    local -a privilege=() packages=()
+    MF_DEP_PLAN=() MF_DEP_MANAGER=''
+    manager="$(mf_tool_package_manager)" || { printf 'No supported package manager detected.\n' >&2; return 1; }
+    MF_DEP_MANAGER="$manager"
+    mf_tools_dependency_packages "$manager"
+    ((${#MF_DEP_PACKAGES[@]})) || return 0
+    packages=("${MF_DEP_PACKAGES[@]}")
     if [[ "$manager" != termux && "$EUID" -ne 0 ]]; then
         command -v sudo >/dev/null 2>&1 || { printf 'ERROR: sudo is required for package management.\n' >&2; return 1; }
-        privilege='sudo'
+        privilege=(sudo)
     fi
-    printf 'Checking/updating dependencies for all enabled tools using %s...\n' "$manager"
     case "$manager" in
-        termux) pkg update -y && pkg upgrade -y && pkg install -y "${packages[@]}" ;;
-        apt) $privilege apt-get update || return 1; if ((${#missing[@]})); then $privilege apt-get install -y "${packages[@]}"; else $privilege apt-get install -y --only-upgrade "${packages[@]}"; fi ;;
-        dnf) if ((${#missing[@]})); then $privilege dnf install -y "${packages[@]}"; else $privilege dnf upgrade -y "${packages[@]}"; fi ;;
-        zypper) $privilege zypper --non-interactive refresh || return 1; if ((${#missing[@]})); then $privilege zypper --non-interactive install "${packages[@]}"; else $privilege zypper --non-interactive update "${packages[@]}"; fi ;;
-        pacman) $privilege pacman -Syu --noconfirm --needed "${packages[@]}" ;;
-        apk) $privilege apk update || return 1; if ((${#missing[@]})); then $privilege apk add "${packages[@]}"; else $privilege apk upgrade "${packages[@]}"; fi ;;
+        termux)
+            mf_dep_step pkg update -y
+            mf_dep_step pkg upgrade -y
+            mf_dep_step pkg install -y "${packages[@]}" ;;
+        apt)
+            mf_dep_step "${privilege[@]}" apt-get update
+            if ((${#MF_DEP_MISSING[@]})); then mf_dep_step "${privilege[@]}" apt-get install -y "${packages[@]}"
+            else mf_dep_step "${privilege[@]}" apt-get install -y --only-upgrade "${packages[@]}"; fi ;;
+        dnf)
+            if ((${#MF_DEP_MISSING[@]})); then mf_dep_step "${privilege[@]}" dnf install -y "${packages[@]}"
+            else mf_dep_step "${privilege[@]}" dnf upgrade -y "${packages[@]}"; fi ;;
+        zypper)
+            mf_dep_step "${privilege[@]}" zypper --non-interactive refresh
+            if ((${#MF_DEP_MISSING[@]})); then mf_dep_step "${privilege[@]}" zypper --non-interactive install "${packages[@]}"
+            else mf_dep_step "${privilege[@]}" zypper --non-interactive update "${packages[@]}"; fi ;;
+        pacman)
+            # Arch does not support partial upgrades.
+            mf_dep_step "${privilege[@]}" pacman -Syu --noconfirm --needed "${packages[@]}" ;;
+        apk)
+            mf_dep_step "${privilege[@]}" apk update
+            if ((${#MF_DEP_MISSING[@]})); then mf_dep_step "${privilege[@]}" apk add "${packages[@]}"
+            else mf_dep_step "${privilege[@]}" apk upgrade "${packages[@]}"; fi ;;
+        *) return 1 ;;
     esac
+}
+
+# Print one shell-quoted line per planned step (display only, never evaluated).
+mf_tools_dependency_plan_lines() {
+    local word line=''
+    for word in "${MF_DEP_PLAN[@]}"; do
+        if [[ "$word" == "$MF_DEP_STEP_END" ]]; then
+            printf '%s\n' "${line% }"
+            line=''
+        else
+            printf -v word '%q' "$word"
+            line+="$word "
+        fi
+    done
+}
+
+# Run MF_DEP_PLAN step by step as argv arrays; stop at the first failure.
+mf_tools_run_plan() {
+    local word
+    local -a step=()
+    for word in "${MF_DEP_PLAN[@]}"; do
+        if [[ "$word" == "$MF_DEP_STEP_END" ]]; then
+            "${step[@]}" || return $?
+            step=()
+        else
+            step+=("$word")
+        fi
+    done
+}
+
+mf_tools_sync_dependencies() {
+    mf_tools_dependency_plan || return 1
+    if ((${#MF_DEP_PLAN[@]} == 0)); then
+        printf 'No package mappings configured for %s.\n' "$MF_DEP_MANAGER"
+        return 0
+    fi
+    printf 'Checking/updating dependencies for all enabled tools using %s...\n' "$MF_DEP_MANAGER"
+    mf_tools_run_plan
 }

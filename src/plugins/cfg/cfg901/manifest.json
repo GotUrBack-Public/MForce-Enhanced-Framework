@@ -1,0 +1,18 @@
+{
+  "id": "cfg901",
+  "name": "MForce Settings",
+  "category": "cfg",
+  "entry": "cfg901.sh",
+  "enabled": true,
+  "version": "1.0.0",
+  "interface": "legacy-shell-v1",
+  "permission": "local",
+  "description": "View and change local MForce user preferences (motion, color, ASCII menus, automatic dependency install, database logging, preferred output) stored in one private JSON file.",
+  "author": "MForce Framework",
+  "risk": "info",
+  "requires_authorization": false,
+  "tags": [
+    "configuration",
+    "preferences"
+  ]
+}

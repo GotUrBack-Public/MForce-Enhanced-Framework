@@ -65,6 +65,15 @@ Do not assume a public issue is confidential.
 - Network-scope checks, DNS resolution and authorization flags do not
   replace written permission. DNS changes between validation and
   connection remain a possible risk.
+- The website account feature uses Firebase Authentication. The Firebase
+  web configuration in `web/js/auth.js` is public by design; access is
+  enforced by Firebase and its authorized domains. Every page also loads
+  Google AdSense and CDN libraries in the same origin as the sign-in
+  dialog, so a compromised third-party script could read what is typed
+  there. See [web/html/datenschutz.html](web/html/datenschutz.html).
+- The Local dashboard (`src/local_health/`) listens on 127.0.0.1 only,
+  requires a random per-start key and checks Host and Origin headers.
+  Anyone holding the printed start link can read its reports while it runs.
 
 ## Research rules
 

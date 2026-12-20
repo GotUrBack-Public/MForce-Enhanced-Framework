@@ -1,0 +1,19 @@
+{
+  "id": "sec603",
+  "name": "Dependency Pin Auditor",
+  "category": "defensive",
+  "entry": "sec603.sh",
+  "enabled": true,
+  "version": "1.0.0",
+  "interface": "legacy-shell-v1",
+  "permission": "local",
+  "description": "Review dependency pinning in requirements, package.json, Dockerfiles, GitHub workflows and pyproject.toml offline, without contacting any registry.",
+  "author": "MForce Framework",
+  "risk": "info",
+  "requires_authorization": false,
+  "tags": [
+    "defensive",
+    "dependencies",
+    "supply-chain"
+  ]
+}

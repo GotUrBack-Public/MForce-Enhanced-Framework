@@ -2,22 +2,40 @@
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/src/core/runtime.sh" || exit 1
 source "$ROOT_DIR/src/ui/theme.lib" || exit 1
+source "$ROOT_DIR/src/ui/process.lib" || exit 1
 source "$ROOT_DIR/src/core/tool_manager.lib" || exit 1
+source "$ROOT_DIR/src/core/mariadb.sh" || exit 1
 source "$ROOT_DIR/src/tools/nmap.lib" || exit 1
 
 SELECTED=0
 MENU_ITEMS=()
-NMAP_PROFILE_INDEX=0
+MENU_ACTIONS=()
+WORKSPACE_NOTE=''
 NMAP_PROFILES=(discovery quick services)
 NMAP_PROFILE_NAMES=('Host discovery' 'Quick TCP scan' 'Service detection')
 NMAP_PROFILE_NOTES=('Check if the host responds' 'Scan common TCP ports' 'Identify services on top 100 TCP ports')
 
+# Summarize the module registry for the workspace entry; never fatal here.
+load_workspace_note() {
+    local registry="$ROOT_DIR/src/data/funcs.json" summary
+    WORKSPACE_NOTE='Module registry unavailable'
+    summary="$(jq -r '[.functions[] | select(.enabled == true)] |
+        "\(length) module(s) in \(map(.category) | unique | length) workspace(s)"' "$registry" 2>/dev/null)" || return 0
+    [[ -n "$summary" ]] && WORKSPACE_NOTE="$summary"
+}
+
 refresh_tools() {
     mf_tools_load || return 1
-    MENU_ITEMS=()
+    load_workspace_note
+    MENU_ITEMS=() MENU_ACTIONS=()
     local i
-    for i in "${!MF_TOOL_IDS[@]}"; do MENU_ITEMS+=("${MF_TOOL_NAMES[$i]}"); done
-    MENU_ITEMS+=('Refresh tool detection' 'Keyboard help' 'Local dashboard' 'Exit MForce')
+    for i in "${!MF_TOOL_IDS[@]}"; do
+        MENU_ITEMS+=("${MF_TOOL_NAMES[$i]}")
+        MENU_ACTIONS+=("tool:$i")
+    done
+    MENU_ITEMS+=('Module workspaces' 'Refresh tool detection' 'Install or upgrade dependencies'
+        'Keyboard help' 'Local dashboard' 'Exit MForce')
+    MENU_ACTIONS+=(workspaces refresh dependencies help dashboard exit)
     ((SELECTED < ${#MENU_ITEMS[@]})) || SELECTED=0
 }
 
@@ -26,31 +44,60 @@ mf_tool_ui_raw() {
     stty -echo -icanon min 1 time 0 2>/dev/null || :
 }
 
-draw_catalog() {
-    local i status note
-    mf_ui_header 'TOOL MANAGER' "$(mf_ui_platform) / EXTERNAL TOOLS"
-    mf_ui_text 'Choose a tool. MForce handles the interface; tools run separately.' bright
-    mf_ui_gap
-    mf_ui_section 'AVAILABLE TOOLS'
-    if (("${#MF_TOOL_IDS[@]}" == 0)); then
-        mf_ui_status 'No external tools are registered.' warning
-    else
-        for i in "${!MF_TOOL_IDS[@]}"; do
-            status='NOT INSTALLED'
-            note="${MF_TOOL_COMMANDS[$i]} / ${MF_TOOL_CATEGORIES[$i]}"
-            if [[ "${MF_TOOL_ENABLED[$i]}" != true ]]; then status='DISABLED'
-            elif mf_tool_available "${MF_TOOL_IDS[$i]}"; then status='READY'
-            fi
-            mf_ui_row "$((i+1))" "${MF_TOOL_NAMES[$i]}" "$status  |  $note" "$((SELECTED == i))"
-        done
+action_note() {
+    case "$1" in
+        workspaces) printf '%s' "$WORKSPACE_NOTE" ;;
+        refresh) printf 'Recheck installed programs' ;;
+        dependencies) printf 'Asks before any package command runs' ;;
+        help) printf 'Navigation shortcuts' ;;
+        dashboard) printf 'Dashboard self-checks and reports' ;;
+        exit) printf 'Close the current session' ;;
+    esac
+}
+
+action_section() {
+    case "$1" in
+        tool:*) printf 'AVAILABLE TOOLS' ;;
+        workspaces) printf 'MODULES' ;;
+        *) printf 'MANAGER' ;;
+    esac
+}
+
+tool_row_note() {
+    local i="$1" status='NOT INSTALLED'
+    if [[ "${MF_TOOL_ENABLED[$i]}" != true ]]; then status='DISABLED'
+    elif mf_tool_available "${MF_TOOL_IDS[$i]}"; then status='READY'
     fi
-    mf_ui_gap
-    mf_ui_section 'MANAGER'
-    local offset=${#MF_TOOL_IDS[@]}
-    mf_ui_row "$((offset+1))" 'Refresh tool detection' 'Recheck installed programs' "$((SELECTED == offset))"
-    mf_ui_row "$((offset+2))" 'Keyboard help' 'Navigation shortcuts' "$((SELECTED == offset+1))"
-    mf_ui_row "$((offset+3))" 'Local dashboard' 'Dashboard self-checks and reports' "$((SELECTED == offset+2))"
-    mf_ui_row "$((offset+4))" 'Exit MForce' 'Close the current session' "$((SELECTED == offset+3))"
+    printf '%s  |  %s / %s' "$status" "${MF_TOOL_COMMANDS[$i]}" "${MF_TOOL_CATEGORIES[$i]}"
+}
+
+draw_catalog() {
+    local i action section previous='' note missing
+    mf_ui_header 'TOOL MANAGER' "$(mf_ui_platform) / EXTERNAL TOOLS"
+    mf_ui_text 'Choose a tool or a module workspace. Tools run as separate programs.' bright
+    if (("${#MF_TOOL_IDS[@]}" == 0)); then
+        mf_ui_gap
+        mf_ui_section 'AVAILABLE TOOLS'
+        mf_ui_status 'No external tools are registered.' warning
+        previous='AVAILABLE TOOLS'
+    fi
+    for i in "${!MENU_ACTIONS[@]}"; do
+        action="${MENU_ACTIONS[$i]}"
+        section="$(action_section "$action")"
+        if [[ "$section" != "$previous" ]]; then
+            mf_ui_gap
+            mf_ui_section "$section"
+            previous="$section"
+        fi
+        if [[ "$action" == tool:* ]]; then note="$(tool_row_note "${action#tool:}")"
+        else note="$(action_note "$action")"; fi
+        mf_ui_row "$((i+1))" "${MENU_ITEMS[$i]}" "$note" "$((SELECTED == i))"
+    done
+    missing="$(mf_tools_missing_count)"
+    if ((missing > 0)) && (( ! MF_UI_COMPACT )); then
+        mf_ui_gap
+        mf_ui_text "$missing registered tool(s) not installed. Use 'Install or upgrade dependencies'." warn
+    fi
     mf_ui_footer 'ARROWS / J K  Navigate  |  ENTER  Select  |  Q  Exit' 'ARROWS  ENTER  Q EXIT'
 }
 
@@ -63,6 +110,7 @@ show_nmap_missing() {
         mf_ui_text 'Debian / Ubuntu: sudo apt install nmap' bright
         mf_ui_text 'Other systems: use your distribution package manager.'
     fi
+    mf_ui_text "Or choose 'Install or upgrade dependencies' in the tool manager."
     mf_ui_text 'After installation, choose Refresh tool detection.'
     mf_ui_footer 'Q / ENTER  Back to tool manager' 'Q / ENTER  BACK'
     while :; do
@@ -71,28 +119,37 @@ show_nmap_missing() {
     done
 }
 
+target_kind_label() {
+    case "$1" in
+        ipv4) printf 'IPv4 address' ;;
+        ipv6) printf 'IPv6 address (scanned with -6)' ;;
+        *) printf 'Hostname (resolved by Nmap)' ;;
+    esac
+}
+
 run_nmap_profile() {
-    local profile="$1" target status
+    local profile="$1" target status kind
     mf_restore_terminal
     mf_ui_header 'NMAP' 'TARGET INPUT'
     mf_ui_text 'Enter one IP address or hostname that you are authorized to scan.' warn
-    mf_ui_text 'CIDR ranges, wildcards and command arguments are not accepted.'
+    mf_ui_text 'CIDR ranges, wildcards, numeric shorthands and arguments are not accepted.'
     printf '\n  Target: '
     IFS= read -r target || target=''
     if [[ -z "$target" ]]; then
         mf_tool_ui_raw
         return 0
     fi
-    if ! mf_nmap_validate_target "$target"; then
+    if ! kind="$(mf_nmap_target_kind "$target")"; then
         mf_ui_status 'Invalid target. Enter one IP address or hostname.' warning
         mf_ui_footer 'Press ENTER to return' 'ENTER  BACK'
-        IFS= read -r _
+        IFS= read -r _ || :
         mf_tool_ui_raw
         return 0
     fi
     mf_tool_ui_raw
     mf_ui_header 'NMAP' 'AUTHORIZED USE ONLY'
     mf_ui_field 'Target' "$target"
+    mf_ui_field 'Target type' "$(target_kind_label "$kind")"
     mf_ui_field 'Profile' "$profile"
     mf_ui_text 'Only continue if you own this system or have explicit permission.' warn
     mf_ui_footer 'ENTER  Start scan  |  Q  Cancel' 'ENTER START  Q CANCEL'
@@ -104,23 +161,21 @@ run_nmap_profile() {
     mf_restore_terminal
     mf_ui_header 'NMAP' 'SCAN RUNNING'
     mf_ui_field 'Target' "$target"
-    mf_ui_text 'Press Ctrl+C to stop the scan.'
+    mf_ui_text 'Press Ctrl+C to stop the scan and return to the tool manager.'
     printf '\n'
-    mf_nmap_run "$profile" "$target"
-    status=$?
+    status=0
+    mf_ui_run_child mf_nmap_run "$profile" "$target" || status=$?
+    # Metadata only: tool ID and exit status, never the target or output.
+    [[ "${MF_DB_READY:-0}" != 1 ]] || mf_db_record nmap "$status"
     printf '\n'
-    if ((status == 0)); then
-        mf_ui_status 'Nmap finished.' ready
-    else
-        mf_ui_status "Nmap exited with status $status." warning
-    fi
+    mf_ui_child_report 'Nmap scan' "$status"
     printf '  Press Enter to return to MForce...'
-    IFS= read -r _
+    IFS= read -r _ || :
     mf_tool_ui_raw
 }
 
 show_nmap_profiles() {
-    local selected=0 status
+    local selected=0 count=${#NMAP_PROFILES[@]}
     if ! mf_tool_available nmap; then
         show_nmap_missing
         return 0
@@ -136,12 +191,13 @@ show_nmap_profiles() {
         mf_ui_footer 'ARROWS / J K  Select  |  ENTER  Continue  |  Q  Back' 'ARROWS ENTER Q BACK'
         mf_read_key BACK
         case "$MF_KEY" in
-            UP) ((selected=(selected+2)%3)) ;;
-            DOWN) ((selected=(selected+1)%3)) ;;
+            UP) ((selected=(selected+count-1)%count)) ;;
+            DOWN) ((selected=(selected+1)%count)) ;;
             HOME) selected=0 ;;
-            END) selected=2 ;;
+            END) selected=$((count-1)) ;;
             HELP) mf_ui_help ;;
             BACK|EOF) return 0 ;;
+            DIGIT_*) number=${MF_KEY#DIGIT_}; if ((number>=1 && number<=count)); then selected=$((number-1)); fi ;;
             ENTER) run_nmap_profile "${NMAP_PROFILES[$selected]}"; return 0 ;;
         esac
     done
@@ -160,48 +216,130 @@ show_tool_details() {
     esac
 }
 
-main() {
-    refresh_tools || exit 1
+# Tool screens run in a subshell: Ctrl+C at any prompt or during a scan ends
+# only that flow, and the tool manager redraws its menu.
+run_tool_flow() { ( trap 'exit 130' INT; show_tool_details "$1" ); }
+
+open_workspaces() {
+    local status=0
     mf_restore_terminal
-    printf '\nChecking dependencies for all registered tools...\n'
-    if ! mf_tools_sync_dependencies; then
+    mf_ui_run_child bash "$ROOT_DIR/src/ui/cs.sh" || status=$?
+    if ((status != 0 && status != 130)); then
+        printf '\n'
+        mf_ui_status "Module workspaces closed with status $status." warning
+        mf_ui_wait_enter 'Press Enter to return to the tool manager...'
+    fi
+    mf_tool_ui_raw
+}
+
+run_dependency_plan() { ( trap 'exit 130' INT; mf_tools_run_plan ); }
+run_dependency_sync() { ( trap 'exit 130' INT; mf_tools_sync_dependencies ); }
+
+manage_dependencies() {
+    local answer status=0 line
+    mf_restore_terminal
+    mf_ui_header 'DEPENDENCIES' 'INSTALL OR UPGRADE'
+    if ! mf_tools_dependency_plan; then
+        mf_ui_gap
+        mf_ui_status 'Dependency management is not available on this system.' warning
+        mf_ui_text 'Install the registered programs with your package manager instead.'
+        mf_ui_wait_enter 'Press Enter to return to the tool manager...'
+        mf_tool_ui_raw
+        return 0
+    fi
+    if ((${#MF_DEP_PLAN[@]} == 0)); then
+        mf_ui_status "No package mappings configured for $MF_DEP_MANAGER." warning
+        mf_ui_wait_enter 'Press Enter to return to the tool manager...'
+        mf_tool_ui_raw
+        return 0
+    fi
+    mf_ui_section 'PLANNED CHANGES'
+    mf_ui_field 'Manager' "$MF_DEP_MANAGER"
+    mf_ui_field 'Packages' "${MF_DEP_PACKAGES[*]}"
+    mf_ui_field 'Missing' "${MF_DEP_MISSING[*]:-none}"
+    mf_ui_gap
+    mf_ui_section 'COMMANDS'
+    while IFS= read -r line; do printf '    %s\n' "$line"; done < <(mf_tools_dependency_plan_lines)
+    mf_ui_gap
+    mf_ui_text 'These commands change system packages and may ask for a password.' warn
+    printf '\n  Run these commands now? [y/N] '
+    IFS= read -r answer || answer=''
+    case "$answer" in
+        y|Y|yes|YES|Yes) ;;
+        *)
+            mf_ui_status 'Cancelled. No package command was run.'
+            mf_ui_wait_enter 'Press Enter to return to the tool manager...'
+            mf_tool_ui_raw
+            return 0
+            ;;
+    esac
+    printf '\n'
+    mf_ui_run_child run_dependency_plan || status=$?
+    printf '\n'
+    mf_ui_child_report 'Dependency update' "$status"
+    refresh_tools || :
+    mf_ui_wait_enter 'Press Enter to return to the tool manager...'
+    mf_tool_ui_raw
+}
+
+open_dashboard() {
+    local status=0
+    mf_restore_terminal
+    mf_ui_run_child bash "$ROOT_DIR/src/local_health/open.sh" || status=$?
+    if ((status != 0 && status != 130)); then
+        printf '\nDashboard unavailable. Press Enter to return...'
+        IFS= read -r _ || :
+    fi
+    mf_tool_ui_raw
+}
+
+startup_dependencies() {
+    mf_tools_auto_install_enabled || return 0
+    mf_restore_terminal
+    printf '\nMF_AUTO_INSTALL_DEPENDENCIES=1: checking dependencies for all registered tools...\n'
+    if ! mf_ui_run_child run_dependency_sync; then
         printf '\nSome dependency checks could not be completed. See messages above.\n'
-        printf 'Press Enter to open the tool manager anyway...'
-        IFS= read -r _
+        mf_ui_wait_enter 'Press Enter to open the tool manager anyway...'
     fi
     refresh_tools || exit 1
+}
+
+# Returns 1 when the user chose to leave the tool manager.
+activate() {
+    local action="${MENU_ACTIONS[$SELECTED]}"
+    case "$action" in
+        tool:*)
+            mf_ui_run_child run_tool_flow "${action#tool:}" || :
+            mf_tool_ui_raw
+            ;;
+        workspaces) open_workspaces ;;
+        refresh) refresh_tools || exit 1 ;;
+        dependencies) manage_dependencies ;;
+        help) mf_ui_help; mf_tool_ui_raw ;;
+        dashboard) open_dashboard ;;
+        exit) return 1 ;;
+    esac
+    return 0
+}
+
+main() {
+    local number count
+    refresh_tools || exit 1
+    startup_dependencies
     mf_tool_ui_raw
     while :; do
+        count=${#MENU_ITEMS[@]}
         draw_catalog
         mf_read_key QUIT
         case "$MF_KEY" in
             EOF|QUIT) break ;;
-            UP) ((SELECTED=(SELECTED+${#MENU_ITEMS[@]}-1)%${#MENU_ITEMS[@]})) ;;
-            DOWN) ((SELECTED=(SELECTED+1)%${#MENU_ITEMS[@]})) ;;
+            UP) ((SELECTED=(SELECTED+count-1)%count)) ;;
+            DOWN) ((SELECTED=(SELECTED+1)%count)) ;;
             HOME) SELECTED=0 ;;
-            END) SELECTED=$(("${#MENU_ITEMS[@]}"-1)) ;;
+            END) SELECTED=$((count-1)) ;;
             HELP) mf_ui_help ;;
-            DIGIT_*) number=${MF_KEY#DIGIT_}; if ((number>=1 && number<=${#MENU_ITEMS[@]})); then SELECTED=$((number-1)); fi ;;
-            ENTER)
-                if ((SELECTED < ${#MF_TOOL_IDS[@]})); then
-                    show_tool_details "$SELECTED"
-                    mf_tool_ui_raw
-                elif ((SELECTED == ${#MF_TOOL_IDS[@]})); then
-                    refresh_tools || exit 1
-                elif ((SELECTED == ${#MF_TOOL_IDS[@]}+1)); then
-                    mf_ui_help
-                    mf_tool_ui_raw
-                elif ((SELECTED == ${#MF_TOOL_IDS[@]}+2)); then
-                    mf_restore_terminal
-                    if ! bash "$ROOT_DIR/src/local_health/open.sh"; then
-                        printf '\nDashboard unavailable. Press Enter to return...'
-                        IFS= read -r _
-                    fi
-                    mf_tool_ui_raw
-                else
-                    break
-                fi
-                ;;
+            DIGIT_*) number=${MF_KEY#DIGIT_}; if ((number>=1 && number<=count)); then SELECTED=$((number-1)); fi ;;
+            ENTER) activate || break ;;
         esac
     done
     mf_restore_terminal

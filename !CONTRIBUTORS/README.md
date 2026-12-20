@@ -18,7 +18,7 @@ Automation and AI assistance are credited separately from human contributors.
 | Tool / account | Contribution | Reference |
 | --- | --- | --- |
 | **Dependabot** (`dependabot[bot]`) | Automated dependency and GitHub Actions update proposals. | [Merged PR #61](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/61) |
-| **MForce AI Security Bot** (`mforce-ai-security-bot[bot]`) | Automated framework scan report. The report covers scoped checks and is not a security certification. | [Merged PR #19](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/19) |
+| **MForce AI Security Bot** (`mforce-ai-security-bot[bot]`) | Automated framework scan report (2026-10-13). The report covers scoped checks and is not a security certification. The workflow has since been removed; the report is kept as a [historical archive](../security-reports/README.md). | [Merged PR #19](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/19) |
 | **Astra — OpenAI ChatGPT / Codex assistance** | AI-assisted code implementation under the founder's direction; contribution review, merge-conflict resolution, testing, fixes and documentation. “Astra” is the founder's name for the assistant. | [Fix PR #69](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/pull/69) |
 
 AI assistance does not imply independent maintainer authority or a guarantee of

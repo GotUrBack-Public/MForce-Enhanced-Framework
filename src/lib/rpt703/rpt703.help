@@ -1,0 +1,30 @@
+Report Builder — renders 1 to 50 saved MForce JSON outputs (max 5 MiB each, or - for stdin) as Markdown, HTML, text or a JSON bundle, offline; tables show at most --max-rows rows and every shortening is stated in the report.
+
+Usage:
+  bash src/functions/sec601.sh ./project --json > secrets.json
+  bash src/functions/rpt703.sh secrets.json
+  bash src/functions/rpt703.sh secrets.json deps.json --format html --output report.html
+  bash src/functions/rpt703.sh secrets.json --title "Weekly review" --redact --format text
+  bash src/functions/sec603.sh ./project --json | bash src/functions/rpt703.sh - --format markdown
+  bash src/functions/rpt703.sh big.json --max-rows 500 --format json --output bundle.json --force
+
+Options:
+  --format markdown|html|text|json  output format (default markdown; json = normalized bundle)
+  --json                            alias for --format json
+  --title TEXT                      report title (default "MForce Report", max 200 characters)
+  --output FILE                     write to FILE with mode 0600 instead of the screen
+  --force                           let --output replace an existing regular file
+  --redact                          mask e-mail, IPv4/IPv6 and long hex/base64 token-like values
+  --max-rows N                      rows per table, 1..5000 (default 100)
+
+Rendering: scalar values become a key/value table, lists become tables
+(at most 20 columns, cells up to 500 characters), nested objects become
+subsections down to depth 6. HTML is self-contained: inline CSS, no scripts,
+no external resources, restrictive Content-Security-Policy. SOURCE_DATE_EPOCH
+sets a reproducible generation time. Redaction is heuristic: review the
+report before sharing it.
+
+Exit codes:
+  0  report built (printed or written)
+  2  bad input: missing, unreadable, oversized or invalid JSON file, bad option,
+     or --output refused (file exists without --force, symlink, missing folder)

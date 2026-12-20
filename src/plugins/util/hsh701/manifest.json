@@ -1,0 +1,19 @@
+{
+  "id": "hsh701",
+  "name": "Hash Toolkit",
+  "category": "util",
+  "entry": "hsh701.sh",
+  "enabled": true,
+  "version": "1.0.0",
+  "interface": "legacy-shell-v1",
+  "permission": "local",
+  "description": "Hash local files and folders, write and verify GNU or BSD checksum lists and compare a file with an expected digest, offline and without following symlinks.",
+  "author": "MForce Framework",
+  "risk": "info",
+  "requires_authorization": false,
+  "tags": [
+    "utility",
+    "hashing",
+    "offline"
+  ]
+}

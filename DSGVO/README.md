@@ -1,7 +1,7 @@
 # DSGVO / GDPR — Datenschutz und verantwortlicher Einsatz
 
 **Status:** Projektbezogene Dokumentation und ausfüllbare Arbeitshilfen,
-Stand 13.10.2026. **Keine verbindliche Datenschutzerklärung, keine
+Stand 20.12.2026. **Keine verbindliche Datenschutzerklärung, keine
 Rechtsberatung und keine DSGVO-Zertifizierung.**
 
 MForce Enhanced Framework ist ein lokal ausführbares Open-Source-Werkzeug
@@ -28,10 +28,28 @@ den Zielsystemen, den Beteiligten und den verwendeten Dienstleistern ab.
 - **Netzwerk:** OSINT, TCP-Scanner und HTTP Reflection Inspector können
   IP-Adressen, Domainnamen, URLs und Anfrage-Metadaten an Zielsysteme
   übermitteln. Das RDAP-Modul kontaktiert `rdap.org`.
-- **Website:** Statische GitHub-Pages-Seite ohne im Projekt eingebautes
-  Analytics-Skript oder Formular-Backend. GitHub Pages und Browser
-  verarbeiten beim Abruf technische Verbindungsdaten; diese Verarbeitung
-  liegt nicht vollständig in der Kontrolle des Quellcodes.
+- **Website:** Statische GitHub-Pages-Seite ohne eigenes Formular-Backend
+  und ohne projekteigenes Analytics-Skript. Sie bindet aber Drittdienste
+  ein, die personenbezogene Daten verarbeiten:
+  - **Google AdSense** wird auf allen Seiten unter `web/html/` geladen
+    und kann Cookies bzw. ähnliche Kennungen setzen sowie Geräte- und
+    Nutzungsdaten an Google übermitteln.
+  - **Firebase Authentication (Google)** verarbeitet bei Registrierung
+    und Anmeldung E-Mail-Adresse und Passwort, Telefonnummer
+    (mit reCAPTCHA) oder das Google-Konto; die Bibliotheken werden auf
+    jeder Seite geladen.
+  - Schriften und Bibliotheken kommen von Google Fonts, unpkg und cdnjs.
+  - Die Konto-Seite speichert Fortschritt, Scan-Profile und Einstellungen
+    nur im LocalStorage des Browsers.
+
+  GitHub Pages und Browser verarbeiten beim Abruf zusätzlich technische
+  Verbindungsdaten. Details: [Datenflüsse](DATENFLUESSE.md) und die
+  Website-Seite `web/html/datenschutz.html`. Vor einem öffentlichen
+  Betrieb mit Werbung sind Einwilligungs- und Informationspflichten
+  (z. B. § 25 TDDDG, Art. 6 und 13 DSGVO) zu prüfen.
+- **Local dashboard:** Speichert die letzten 100 Selbsttest-Berichte
+  lokal in `~/.mforce-local/reports.sqlite3` und lauscht nur auf
+  `127.0.0.1`.
 - **Dauerhafte Dateien und lokale SQL-Datenbank:** Exporte (`--output`),
   umgeleitete Terminal-Ausgaben, Shell-History, Screenshots, Backups und
   Git-Commits können bestehen bleiben. MariaDB ist standardmäßig aus.

@@ -8,71 +8,38 @@ from __future__ import annotations
 
 import argparse
 import http.client
-import ipaddress
 import json
-import socket
+import os
 import ssl
 import sys
-import urllib.parse
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from mfscope import addresses as scope  # noqa: E402
+from mfscope import pinned, urls  # noqa: E402
 
 MAX_BODY = 4096
 PATHS = ("/.env", "/.git/config", "/backup.zip", "/config.json", "/server-status")
 ORIGINS = ("https://mforce-audit-a.invalid", "https://mforce-audit-b.invalid")
+SAMESITE_VALUES = ("lax", "strict", "none")
+MAX_COOKIES = 20
 
-
-class PinnedHTTPS(http.client.HTTPSConnection):
-    def __init__(self, address, hostname, port, timeout):
-        super().__init__(hostname, port=port, timeout=timeout, context=ssl.create_default_context())
-        self.address = address
-
-    def connect(self):
-        raw = socket.create_connection((self.address, self.port), self.timeout)
-        try:
-            self.sock = self._context.wrap_socket(raw, server_hostname=self.host)
-        except BaseException:
-            raw.close()
-            raise
+# Kept for callers of the previous module-level class name.
+PinnedHTTPS = pinned.PinnedHTTPSConnection
 
 
 def validate_target(url, allow_public):
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        raise ValueError("Provide an absolute http(s) URL")
-    if parsed.username or parsed.password or parsed.fragment:
-        raise ValueError("Credentials and URL fragments are not accepted")
-    if len(url) > 2048 or any(ord(c) < 32 for c in url):
-        raise ValueError("Invalid or excessively long URL")
-    port = parsed.port or (443 if parsed.scheme == "https" else 80)
-    hostname = parsed.hostname
-    addresses = set()
-    for row in socket.getaddrinfo(hostname, port, type=socket.SOCK_STREAM):
-        address = row[4][0].split("%")[0]
-        ip = ipaddress.ip_address(address)
-        if ip.is_multicast or ip.is_unspecified or ip.is_reserved or ip.is_link_local:
-            raise ValueError("Unsupported target address")
-        addresses.add(ip)
-    if not addresses:
-        raise ValueError("Target did not resolve")
-    if any(ip.is_global for ip in addresses) and any(not ip.is_global for ip in addresses):
-        raise ValueError("Mixed public/private DNS resolution is not allowed")
-    if any(ip.is_global for ip in addresses) and not allow_public:
-        raise ValueError("Public targets require --allow-public and authorization")
+    parsed, port = urls.split_http_url(url)
+    permitted = scope.resolve_checked(parsed.hostname, port, allow_public)
     # Pin the actual TCP destination to the IP that passed validation.
-    address = str(sorted(addresses, key=lambda ip: (ip.version, int(ip)))[0])
-    host_header = hostname if ":" not in hostname else f"[{hostname}]"
-    if parsed.port is not None:
-        host_header += f":{port}"
-    target = parsed.path or "/"
-    if parsed.query:
-        target += "?" + parsed.query
-    return parsed, address, port, host_header, target
+    address = scope.pin(permitted)
+    return parsed, address, port, urls.host_header(parsed, port), urls.request_target(parsed)
 
 
 def request(parsed, address, port, host_header, target, method, timeout, extra=None):
-    if parsed.scheme == "https":
-        connection = PinnedHTTPS(address, parsed.hostname, port, timeout)
-    else:
-        connection = http.client.HTTPConnection(address, port=port, timeout=timeout)
+    connection = pinned.open_connection(parsed.scheme, address, parsed.hostname, port, timeout)
     headers = {"Host": host_header, "User-Agent": "MForce-HTTP-Audit/1.0",
                "Accept": "*/*", "Connection": "close"}
     headers.update(extra or {})
@@ -126,22 +93,48 @@ def methods(parsed, address, port, host, target, timeout):
             "warning": "Advertised methods are not proof that a method is usable."}
 
 
+def cookie_attributes(value):
+    """Summarize one Set-Cookie header without its name or value."""
+    parts = value.split(";")[1:]
+    attributes = {part.split("=", 1)[0].strip().lower() for part in parts}
+    same_site = next((part.split("=", 1)[1].strip().lower() if "=" in part else ""
+                      for part in parts
+                      if part.split("=", 1)[0].strip().lower() == "samesite"), None)
+    normalized = same_site if same_site in SAMESITE_VALUES else None
+    secure = "secure" in attributes
+    reasons = []
+    if not secure:
+        reasons.append("missing Secure")
+    if "httponly" not in attributes:
+        reasons.append("missing HttpOnly")
+    if same_site is None:
+        reasons.append("missing SameSite")
+    elif normalized is None:
+        reasons.append("invalid SameSite value")
+    elif normalized == "none" and not secure:
+        reasons.append("SameSite=None without Secure")
+    return {"secure": secure, "httponly": "httponly" in attributes,
+            "samesite": normalized,
+            "samesite_invalid": same_site is not None and normalized is None,
+            "reasons": reasons}
+
+
 def cookies(parsed, address, port, host, target, timeout):
     status, headers = request(parsed, address, port, host, target, "GET", timeout)
     found = []
-    for value in values(headers, "Set-Cookie")[:20]:
+    set_cookies = values(headers, "Set-Cookie")
+    for value in set_cookies[:MAX_COOKIES]:
         # Do not report names or values, including potentially sensitive tokens.
-        attributes = {part.split("=", 1)[0].strip().lower()
-                      for part in value.split(";")[1:]}
-        same_site = next((part.split("=", 1)[1].strip().lower()
-                          for part in value.split(";")[1:]
-                          if part.strip().lower().startswith("samesite=")), None)
-        found.append({"secure": "secure" in attributes, "httponly": "httponly" in attributes,
-                      "samesite": same_site if same_site in ("lax", "strict", "none") else None,
-                      "review": bool(parsed.scheme == "https" and "secure" not in attributes)
-                      or "httponly" not in attributes or same_site is None})
+        item = cookie_attributes(value)
+        reasons = item.pop("reasons")
+        if parsed.scheme != "https":
+            # Secure cannot be expected on plain HTTP; still review SameSite=None.
+            reasons = [r for r in reasons if r != "missing Secure"]
+        item["review"] = bool(reasons)
+        item["review_reasons"] = reasons
+        found.append(item)
     return {"mode": "cookies", "requests": 1, "status": status, "cookies": found,
-            "truncated": len(values(headers, "Set-Cookie")) > 20,
+            "truncated": len(set_cookies) > MAX_COOKIES,
             "warning": "Not all cookies require identical flags; review by cookie purpose."}
 
 

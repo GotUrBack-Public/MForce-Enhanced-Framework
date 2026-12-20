@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Child-process helpers for menu screens. Source after src/core/runtime.sh.
+#
+# A menu that starts a tool, a module or a nested menu must survive Ctrl+C in
+# that child. The terminal sends SIGINT to the whole foreground process group,
+# so the menu replaces its INT trap with a no-op while the child runs. Traps
+# that run a command (as opposed to ignored signals) are reset to the default
+# action in children, so the child itself can still be interrupted normally.
+
+MF_CHILD_STATUS=0
+
+# mf_ui_run_child COMMAND [ARG...]
+# Runs COMMAND in the foreground, stores its exit status in MF_CHILD_STATUS and
+# returns it. The caller's previous INT trap is restored afterwards.
+mf_ui_run_child() {
+    local saved status=0
+    saved="$(trap -p INT)"
+    trap ':' INT
+    "$@" || status=$?
+    if [[ -n "$saved" ]]; then
+        eval "$saved"
+    else
+        trap - INT
+    fi
+    MF_CHILD_STATUS=$status
+    return "$status"
+}
+
+# mf_ui_child_outcome STATUS
+# Prints a stable word for an exit status: completed, interrupted or failed.
+mf_ui_child_outcome() {
+    local status="${1:-0}"
+    case "$status" in
+        0) printf 'completed' ;;
+        130) printf 'interrupted' ;;
+        *) printf 'failed' ;;
+    esac
+}
+
+# mf_ui_child_report LABEL STATUS
+# Prints one status line for a finished child process.
+mf_ui_child_report() {
+    local label="$1" status="${2:-0}"
+    case "$(mf_ui_child_outcome "$status")" in
+        completed) mf_ui_status "$label finished." ready ;;
+        interrupted) mf_ui_status "$label was interrupted (Ctrl+C)." warning ;;
+        *) mf_ui_status "$label exited with status $status." warning ;;
+    esac
+}
+
+# mf_ui_wait_enter [PROMPT]
+# Waits for Enter, but only when stdin and stdout are terminals.
+mf_ui_wait_enter() {
+    [[ -t 0 && -t 1 ]] || return 0
+    printf '  %s' "${1:-Press Enter to continue...}"
+    IFS= read -r _ || :
+    printf '\n'
+}

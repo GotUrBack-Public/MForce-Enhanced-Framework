@@ -1,0 +1,19 @@
+{
+  "id": "log604",
+  "name": "Auth Log Analyzer",
+  "category": "defensive",
+  "entry": "log604.sh",
+  "enabled": true,
+  "version": "1.0.0",
+  "interface": "legacy-shell-v1",
+  "permission": "local",
+  "description": "Summarize local SSH, sudo and su authentication logs offline as aggregated counts and flag brute-force sources.",
+  "author": "MForce Framework",
+  "risk": "info",
+  "requires_authorization": false,
+  "tags": [
+    "defensive",
+    "logs",
+    "authentication"
+  ]
+}

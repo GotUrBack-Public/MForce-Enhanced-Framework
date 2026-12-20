@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MForce user settings",
+  "description": "User preferences read by src/settings/preferences.py. Only the keywords type, enum, default and description are interpreted; x-mforce-env names the environment variable that export-env prints for a boolean key.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reduced_motion": {
+      "type": "boolean",
+      "default": false,
+      "description": "Skip short animation pauses in menus and at startup.",
+      "x-mforce-env": "MF_UI_REDUCED_MOTION"
+    },
+    "no_color": {
+      "type": "boolean",
+      "default": false,
+      "description": "Disable colors in MForce menus.",
+      "x-mforce-env": "MF_UI_NO_COLOR"
+    },
+    "ascii_ui": {
+      "type": "boolean",
+      "default": false,
+      "description": "Draw menus with plain ASCII characters instead of Unicode glyphs.",
+      "x-mforce-env": "MF_UI_ASCII"
+    },
+    "auto_install_dependencies": {
+      "type": "boolean",
+      "default": false,
+      "description": "Run package commands for registered tools at startup without asking.",
+      "x-mforce-env": "MF_AUTO_INSTALL_DEPENDENCIES"
+    },
+    "database_logging": {
+      "type": "boolean",
+      "default": false,
+      "description": "Start the optional local MariaDB audit log (module ID and exit status only).",
+      "x-mforce-env": "MF_DB_ENABLE"
+    },
+    "default_output": {
+      "type": "string",
+      "enum": ["text", "json"],
+      "default": "text",
+      "description": "Preferred output format for scripts that query it with get default_output."
+    }
+  }
+}

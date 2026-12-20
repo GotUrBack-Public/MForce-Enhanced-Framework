@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# User preferences for the MForce launcher; sourced, never executed.
+#
+# mf_settings_apply reads src/settings/preferences.py export-env and exports
+# MF_UI_REDUCED_MOTION, MF_UI_NO_COLOR, MF_UI_ASCII,
+# MF_AUTO_INSTALL_DEPENDENCIES and MF_DB_ENABLE. A variable that is already
+# set in the environment always wins over the settings file. The output is
+# treated as untrusted: only a known name with the value 0 or 1 is accepted,
+# at most MF_SETTINGS_MAX_LINES lines and MF_SETTINGS_MAX_BYTES bytes are read,
+# and nothing is evaluated.
+
+MF_SETTINGS_MAX_LINES=16
+MF_SETTINGS_MAX_BYTES=4096
+
+mf_settings_apply() {
+    command -v python3 >/dev/null 2>&1 || return 0
+    local root script output status line name value count=0
+    root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || return 0
+    script="$root/src/settings/preferences.py"
+    [[ -f "$script" ]] || return 0
+    output="$(python3 -I "$script" export-env 2>/dev/null | head -c "$MF_SETTINGS_MAX_BYTES"
+              exit "${PIPESTATUS[0]}")"
+    status=$?
+    if ((status != 0)); then
+        printf '%s\n' 'MForce: settings file is invalid or unreadable; using defaults (check: bash src/functions/cfg901.sh validate)' >&2
+        return 0
+    fi
+    while IFS= read -r line; do
+        ((++count <= MF_SETTINGS_MAX_LINES)) || break
+        [[ "$line" =~ ^(MF_[A-Z_]+)=([01])$ ]] || continue
+        name="${BASH_REMATCH[1]}"
+        value="${BASH_REMATCH[2]}"
+        case "$name" in
+            MF_UI_REDUCED_MOTION|MF_UI_NO_COLOR|MF_UI_ASCII|MF_AUTO_INSTALL_DEPENDENCIES|MF_DB_ENABLE) ;;
+            *) continue ;;
+        esac
+        # Explicit environment wins, even when it is set to an empty value.
+        [[ -n "${!name+x}" ]] && continue  # bash 4.0-compatible "is set" test
+        export "$name=$value"
+    done <<< "$output"
+    return 0
+}

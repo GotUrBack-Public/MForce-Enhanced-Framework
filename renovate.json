@@ -23,10 +23,21 @@
   ],
   "packageRules": [
     {
+      "description": "GitHub Actions updates are handled by Dependabot (.github/dependabot.yml).",
       "matchManagers": [
         "github-actions"
       ],
       "enabled": false
+    },
+    {
+      "description": "The Local dashboard hashes requirements.txt in manifest.json; one grouped PR keeps the manifest update in one place.",
+      "matchFileNames": [
+        "src/local_health/requirements.txt"
+      ],
+      "groupName": "local dashboard dependencies",
+      "prBodyNotes": [
+        "src/local_health/manifest.json contains the SHA-256 of requirements.txt. Run `python3 src/local_health/tools/update_manifest.py --write` on this branch and commit the result, otherwise the Local dashboard checks fail."
+      ]
     }
   ]
 }

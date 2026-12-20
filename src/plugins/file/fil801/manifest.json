@@ -1,0 +1,19 @@
+{
+  "id": "fil801",
+  "name": "File Permission Auditor",
+  "category": "file",
+  "entry": "fil801.sh",
+  "enabled": true,
+  "version": "1.0.0",
+  "interface": "legacy-shell-v1",
+  "permission": "local",
+  "description": "Audit a local directory tree for risky permission bits, exposed sensitive-looking files and outward symlinks without following links or reading contents.",
+  "author": "MForce Framework",
+  "risk": "info",
+  "requires_authorization": false,
+  "tags": [
+    "files",
+    "permissions",
+    "audit"
+  ]
+}

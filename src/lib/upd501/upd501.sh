@@ -11,7 +11,6 @@ show_cursor
 python3 "$ROOT_DIR/src/update/updater.py" "$@"
 status=$?
 if [[ -t 0 && -t 1 && $# -eq 0 ]]; then
-  read -r -p 'Press Enter to return to menu...' _ || :
-  exec bash "$ROOT_DIR/src/ui/fs.sh" upd "Updates"
+  read -r -p 'Press Enter to return...' _ || :
 fi
 exit "$status"

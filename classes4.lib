@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 
 mf_system_name() {
     if mf_is_termux 2>/dev/null; then

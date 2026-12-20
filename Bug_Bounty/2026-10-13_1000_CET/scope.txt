@@ -30,6 +30,11 @@ payment method require private agreement.
 Excluded: GitHub and GitHub Pages platform security, third-party
 websites or APIs, RDAP providers, other people's installations,
 unrelated repositories, cloud infrastructure and unapproved targets.
+The Firebase Authentication and Google AdSense services themselves are
+also excluded; how the website integrates them (`web/js/auth.js`,
+`web/js/konto.js`) is in scope. Do not create accounts in bulk, brute-force
+sign-ins or trigger SMS verification for numbers you do not own.
+The Local dashboard (`src/local_health/`) is in scope on your own device.
 
 ## Eligible reports
 

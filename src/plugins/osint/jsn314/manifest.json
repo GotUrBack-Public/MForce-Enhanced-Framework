@@ -7,5 +7,13 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "passive-network",
-  "description": "Review JavaScript and DOM metadata for publicly accessible pages."
+  "description": "Review JavaScript and DOM metadata for publicly accessible pages.",
+  "author": "MForce Framework",
+  "risk": "low",
+  "requires_authorization": false,
+  "tags": [
+    "osint",
+    "javascript",
+    "passive"
+  ]
 }

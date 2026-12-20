@@ -1,0 +1,10 @@
+{
+  "id": "cfg901",
+  "name": "MForce Settings",
+  "version": "1.0.0",
+  "type": "cfg",
+  "category": "cfg",
+  "entry": "cfg901.sh",
+  "enabled": true,
+  "library": "cfg901"
+}

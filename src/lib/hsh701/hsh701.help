@@ -1,0 +1,39 @@
+Hash Toolkit — offline hashing of files and folders (at most 500 files of up to 256 MiB each by default, symlinks never followed) with GNU/BSD checksum verification.
+
+Usage:
+  bash src/functions/hsh701.sh notes.txt
+  bash src/functions/hsh701.sh --algorithm sha512 ./project
+  bash src/functions/hsh701.sh --checksums ./project > SHA256SUMS
+  bash src/functions/hsh701.sh --checksums --tag ./project > SHA256SUMS.bsd
+  bash src/functions/hsh701.sh --verify SHA256SUMS
+  bash src/functions/hsh701.sh --expect <64-hex-digest> release.tar.gz
+  bash src/functions/hsh701.sh ./project --json --max-files 2000 --max-file-mib 512
+
+Options:
+  --algorithm, -a ALG  sha256 (default), sha512, sha3_256, blake2b, sha1, md5;
+                       sha1 and md5 are labelled "legacy: not collision resistant"
+  --checksums          print a GNU-format list ("<hex>  <path>") that --verify reads
+  --tag                with --checksums: BSD lines ("SHA256 (path) = <hex>")
+  --verify FILE        check a GNU ("<hex>  <path>", "<hex> *<path>") or BSD list;
+                       paths are relative to the list's folder; each entry is OK,
+                       MISMATCH, MISSING or UNREADABLE; without --algorithm the
+                       algorithm comes from the BSD tag or the digest length
+                       (64 hex = sha256, 128 = sha512: pass --algorithm for
+                       sha3_256 or blake2b lists)
+  --allow-outside      with --verify: also check entries outside the list's
+                       folder (refused by default; only for trusted lists)
+  --expect HEX         compare one file with a digest (constant-time comparison)
+  --max-files N        files to hash or entries to verify (default 500, max 100000)
+  --max-file-mib N     per-file size limit in MiB (default 256, max 4096)
+  --json, --format     JSON output with sorted keys (not with --checksums)
+
+Symlinks inside folders and in the folders of a --verify entry are never
+followed; a PATH that is a symlink is refused.
+Limits are printed in every report. Files over the size limit, unreadable files
+and a stopped walk are listed as warnings and make the run incomplete.
+Without arguments the module asks for a path and prints its SHA-256.
+
+Exit codes:
+  0  every file hashed, every entry OK, or --expect matched
+  1  mismatch, missing or unreadable entry, malformed line, or incomplete run
+  2  usage error (missing or symlinked path, invalid option or digest)

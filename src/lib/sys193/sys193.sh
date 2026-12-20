@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 source "$ROOT_DIR/src/core/runtime.sh" || exit 1
@@ -71,8 +71,9 @@ printf 'Hostname       : '
 get_value "$(hostname 2>/dev/null)"
 
 printf '\n'
-printf '\033[90mPress ENTER to return...\033[0m\n'
-
-read -r || exit 0
-
-exec bash "$ROOT_DIR/src/ui/fs.sh" "sys" "System"
+if [[ -t 0 && -t 1 ]]; then
+    printf '\033[90mPress Enter to return...\033[0m'
+    read -r _ || :
+    printf '\n'
+fi
+exit 0

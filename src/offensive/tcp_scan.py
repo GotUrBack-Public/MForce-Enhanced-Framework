@@ -2,15 +2,26 @@
 """Bounded TCP connect scanner for authorized security assessments."""
 import argparse
 import concurrent.futures
-import ipaddress
 import json
+import os
 import socket
 import sys
 import time
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from mfscope import addresses as scope  # noqa: E402
+
 DEFAULT_PORTS = "21,22,25,53,80,110,143,443,445,587,993,995,1433,3306,3389,5432,6379,8080,8443"
 MAX_PORTS = 128
 MAX_WORKERS = 8
+DEFAULT_WORKERS = 4
+DEFAULT_TIMEOUT = 0.7
+MAX_TIMEOUT = 3.0
+MIN_TIMEOUT = 0.2
+MAX_JOBS = 256
 
 
 def parse_ports(spec):
@@ -39,20 +50,16 @@ def parse_ports(spec):
 
 
 def resolve_target(target, allow_public):
-    """Restrict default scans to loopback and private network addresses."""
-    if "://" in target or "/" in target or any(c.isspace() for c in target):
+    """Apply the shared MForce scope policy (see mfscope.addresses).
+
+    Loopback and private addresses are allowed; public and shared
+    (100.64.0.0/10) addresses need --allow-public; link-local, multicast,
+    unspecified and reserved addresses are always rejected.
+    """
+    if not target or "://" in target or "/" in target or any(c.isspace() for c in target):
         raise ValueError("Provide a hostname or IP, not a URL or network range")
-    results = socket.getaddrinfo(target, None, type=socket.SOCK_STREAM)
-    addresses = sorted({row[4][0] for row in results})
-    if not addresses:
-        raise ValueError("Target could not be resolved")
-    for address in addresses:
-        ip = ipaddress.ip_address(address.split("%")[0])
-        if ip.is_multicast or ip.is_unspecified or ip.is_reserved or ip.is_link_local:
-            raise ValueError("Unsupported target address: " + address)
-        if not allow_public and not (ip.is_private or ip.is_loopback):
-            raise ValueError("Public targets require --allow-public and authorization")
-    return addresses
+    permitted = scope.resolve_checked(target.strip("[]"), None, allow_public)
+    return [str(ip) for ip in permitted]
 
 
 def probe(address, port, timeout):
@@ -71,9 +78,9 @@ def probe(address, port, timeout):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="MForce TCP Connect Scan — Educational Purpose / Professional Usage / Authorized Targets Only")
     parser.add_argument("target", nargs="?", help="Hostname or IP; interactive prompt when omitted")
-    parser.add_argument("--ports", default=DEFAULT_PORTS, help="Comma-separated ports or short ranges (max 128)")
-    parser.add_argument("--timeout", type=float, default=0.7, help="Per-port timeout, 0.2–3 seconds")
-    parser.add_argument("--workers", type=int, default=4, help="Concurrent probes, 1–8")
+    parser.add_argument("--ports", default=DEFAULT_PORTS, help=f"Comma-separated ports or short ranges (default 19 common ports, max {MAX_PORTS})")
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help=f"Per-port timeout in seconds (default {DEFAULT_TIMEOUT}, range {MIN_TIMEOUT}–{MAX_TIMEOUT})")
+    parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help=f"Concurrent probes (default {DEFAULT_WORKERS}, range 1–{MAX_WORKERS})")
     parser.add_argument("--allow-public", action="store_true", help="Allow explicitly authorized public targets")
     parser.add_argument("--authorized", action="store_true", help="Confirm permission to scan the target")
     parser.add_argument("--json", action="store_true", help="Machine-readable results")
@@ -84,7 +91,7 @@ def main(argv=None):
         args.target = input("Authorized target (IP / hostname): ").strip()
     if not args.authorized:
         parser.error("Use --authorized only if you own the target or have explicit permission")
-    if not 0.2 <= args.timeout <= 3.0 or not 1 <= args.workers <= MAX_WORKERS:
+    if not MIN_TIMEOUT <= args.timeout <= MAX_TIMEOUT or not 1 <= args.workers <= MAX_WORKERS:
         parser.error("Timeout must be 0.2–3 seconds; workers must be 1–8")
     try:
         ports = parse_ports(args.ports)
@@ -92,7 +99,7 @@ def main(argv=None):
     except (ValueError, OSError, socket.gaierror) as exc:
         parser.error(str(exc))
     jobs = [(address, port) for address in addresses for port in ports]
-    if len(jobs) > 256:
+    if len(jobs) > MAX_JOBS:
         parser.error("Maximum 256 address/port combinations")
     if not args.json:
         print("MFORCE / TCP CONNECT SCAN")

@@ -18,6 +18,21 @@ oder Weitergabe an einen ungeprüften Drittanbieter.
 - Schlüssel und Zugangsdaten bei Bedarf nach gesichertem
   Verfahren rotieren.
 
+### Website-spezifische Auslöser
+
+- **Kompromittierte Drittanbieter-Skripte** (Google AdSense, unpkg,
+  cdnjs, Google Fonts): Skripte laufen im selben Ursprung wie das
+  Anmeldefenster. Betroffene Einbindung entfernen oder auf eine geprüfte
+  Version zurücksetzen und die Seite neu ausliefern.
+- **Firebase Authentication:** Bei Verdacht auf missbräuchliche
+  Anmeldungen in der Firebase-Konsole betroffene Konten sperren,
+  Sitzungen widerrufen und die erlaubten Domains prüfen. Der
+  öffentliche Web-API-Schlüssel ist kein Geheimnis; geschützt wird
+  über Firebase-Regeln und Domain-Einschränkungen.
+- **Local dashboard:** Wurde der private Startlink geteilt, das
+  Dashboard beenden (Enter im Terminal). Beim nächsten Start entsteht
+  ein neuer Schlüssel.
+
 ## 2. Zuständigkeit klären
 
 Feststellen, wer datenschutzrechtlich Verantwortlicher,

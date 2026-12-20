@@ -1,0 +1,19 @@
+{
+  "id": "fil802",
+  "name": "Integrity Baseline",
+  "category": "file",
+  "entry": "fil802.sh",
+  "enabled": true,
+  "version": "1.0.0",
+  "interface": "legacy-shell-v1",
+  "permission": "local",
+  "description": "Record SHA-256 hashes, sizes and modes of a local directory tree in a baseline file and report added, removed, modified and mode-changed files later.",
+  "author": "MForce Framework",
+  "risk": "info",
+  "requires_authorization": false,
+  "tags": [
+    "files",
+    "integrity",
+    "baseline"
+  ]
+}

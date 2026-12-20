@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Optional, local-only audit database. Explicit opt-in: MF_DB_ENABLE=1.
 # No module output, request URL or raw scan results are stored.
+# Time basis: UTC. The server runs with --default-time-zone=+00:00 and every
+# retention query also sets time_zone='+00:00' for its own session, so
+# started_at (a TIMESTAMP) is compared with UTC_TIMESTAMP() in the same zone.
+# scripts/mariadb-retention.sh uses the same rule.
+MF_DB_UTC_INIT="SET time_zone = '+00:00'"
 mf_db_start() {
     unset MF_DB_READY
     [[ "${MF_DB_ENABLE:-0}" == 1 && "${MF_DB_DISABLE:-0}" != 1 ]] || return 0
@@ -28,7 +33,7 @@ mf_db_start() {
         printf 'MForce: MariaDB socket already exists; logging disabled for safety\n' >&2
         return 0
     fi
-    (umask 077; exec mariadbd --no-defaults --datadir="$base/data" --socket="$MF_DB_SOCKET" --pid-file="$base/run/server.pid" --skip-networking --port=0 --user="$(id -un)" >"$base/run/server.log" 2>&1) &
+    (umask 077; exec mariadbd --no-defaults --datadir="$base/data" --socket="$MF_DB_SOCKET" --pid-file="$base/run/server.pid" --skip-networking --port=0 --default-time-zone=+00:00 --user="$(id -un)" >"$base/run/server.log" 2>&1) &
     MF_DB_PID=$!
     for ((i=0;i<40;i++)); do
         if mariadb --no-defaults --socket="$MF_DB_SOCKET" -uroot -N -e 'SELECT 1' >/dev/null 2>&1; then
@@ -36,6 +41,7 @@ mf_db_start() {
                # Remove legacy captured output from earlier versions and expire
                # metadata using a bounded retention policy before enabling logs.
                mariadb --no-defaults --socket="$MF_DB_SOCKET" -uroot -e "
+                   $MF_DB_UTC_INIT;
                    UPDATE mforce_logs.module_runs SET output = NULL WHERE output IS NOT NULL;
                    DELETE FROM mforce_logs.module_runs
                    WHERE started_at < UTC_TIMESTAMP() - INTERVAL $retention DAY;
