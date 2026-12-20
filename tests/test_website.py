@@ -150,7 +150,7 @@ class WebsiteTests(unittest.TestCase):
 
     def test_reduced_motion_covers_hover_transforms(self):
         css = (WEB / "css/site.css").read_text(encoding="utf-8")
-        normal, reduced = re.split(r"@media\s*\(prefers-reduced-motion:\s*reduce\)", css, 1)
+        normal, reduced = re.split(r"@media\s*\(prefers-reduced-motion:\s*reduce\)", css, maxsplit=1)
         reduced = reduced.split("\n}", 1)[0]
         reduced = re.sub(r"/\*.*?\*/", "", reduced, flags=re.S)
         rules = re.findall(r"([^{}]+)\{([^{}]*)\}", reduced)
