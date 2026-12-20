@@ -19,7 +19,12 @@
       menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
     });
     nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || menu.getAttribute('aria-expanded') !== 'true') return;
+      const restoreFocus = nav.contains(document.activeElement);
+      close();
+      if (restoreFocus) menu.focus();
+    });
     document.addEventListener('click', (e) => {
       if (!menu.contains(e.target) && !nav.contains(e.target)) close();
     });
