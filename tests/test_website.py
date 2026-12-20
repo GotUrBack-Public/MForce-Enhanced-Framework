@@ -148,6 +148,22 @@ class WebsiteTests(unittest.TestCase):
         self.assertIn("prefers-reduced-motion:reduce", style)
         self.assertIn("max-width:760px", style)
 
+    def test_reduced_motion_covers_hover_transforms(self):
+        css = (WEB / "css/site.css").read_text(encoding="utf-8")
+        normal, reduced = re.split(r"@media\s*\(prefers-reduced-motion:\s*reduce\)", css, 1)
+        reduced = reduced.split("\n}", 1)[0]
+        reduced = re.sub(r"/\*.*?\*/", "", reduced, flags=re.S)
+        rules = re.findall(r"([^{}]+)\{([^{}]*)\}", reduced)
+        for selector in (".btn-primary:hover", ".card:hover", ".card-link:hover svg",
+                         ".contrib-card:hover"):
+            with self.subTest(selector=selector):
+                self.assertRegex(normal, re.escape(selector) + r"\s*\{[^}]*transform:\s*translate")
+                self.assertTrue(any(
+                    selector in [item.strip() for item in selectors.split(",")]
+                    and re.search(r"\btransform:\s*none\b", declarations)
+                    for selectors, declarations in rules
+                ), f"{selector} still moves with reduced motion")
+
     def test_accessibility_features_present(self):
         self.assertIn('class="skip-link"', self.markup)
         self.assertIn('aria-label="Main navigation"', self.markup)
