@@ -21,9 +21,21 @@ class SiteParser(HTMLParser):
         self.assets = []
         self.external_links = []
         self.image_alt_errors = []
+        self.heading_levels = []
+        self.main_ids = []
+        self.navigation_labels = []
+        self.card_labels = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.heading_levels.append(int(tag[1]))
+        if tag == "main":
+            self.main_ids.append(attrs.get("id"))
+        if tag == "nav":
+            self.navigation_labels.append((attrs.get("aria-label") or "").strip())
+        if tag == "a" and "card-link" in (attrs.get("class") or "").split():
+            self.card_labels.append((attrs.get("aria-label") or "").strip())
         if "id" in attrs:
             self.ids.append(attrs["id"])
         if "href" in attrs:
@@ -138,6 +150,25 @@ class WebsiteTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('<a target="_blank">Unsafe</a>', encoding="utf-8")
             self.assertEqual(set(public_html_files(root)), set(expected))
+
+    def test_homepage_headings_and_landmarks(self):
+        self.assertEqual(self.parser.main_ids, ["main"])
+        self.assertIn("#main", self.parser.hrefs)
+        levels = self.parser.heading_levels
+        self.assertEqual(levels[:1], [1])
+        self.assertEqual(levels.count(1), 1)
+        for previous, current in zip(levels, levels[1:]):
+            self.assertLessEqual(current, previous + 1, f"Skipped from h{previous} to h{current}")
+        labels = self.parser.navigation_labels
+        self.assertGreaterEqual(len(labels), 2)
+        self.assertTrue(all(labels))
+        self.assertEqual(len(set(labels)), len(labels))
+
+    def test_homepage_card_links_have_distinct_labels(self):
+        labels = self.parser.card_labels
+        self.assertTrue(labels)
+        self.assertTrue(all(labels))
+        self.assertEqual(len(set(labels)), len(labels))
 
     def test_unique_ids_and_working_internal_links(self):
         ids = Counter(self.parser.ids)

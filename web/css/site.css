@@ -366,7 +366,7 @@ table.data code { background: var(--panel-2); padding: 1px 6px; border-radius: 4
 .footer-top { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid var(--line-soft); }
 .footer-brand p { color: var(--ink-3); font-size: 13px; max-width: 300px; margin: 12px 0 0; }
 .footer-cols { display: flex; gap: 50px; flex-wrap: wrap; }
-.footer-col h4 { margin: 0 0 12px; font: 10.5px var(--mono); letter-spacing: .1em; color: var(--ink-4); text-transform: uppercase; }
+.footer-col h2, .footer-col h4 { margin: 0 0 12px; font: 10.5px var(--mono); letter-spacing: .1em; color: var(--ink-4); text-transform: uppercase; }
 .footer-col a { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; padding: 4px 0; }
 .footer-col a svg { width: 13px; height: 13px; color: var(--ink-4); }
 .footer-col a:hover { color: var(--accent); }
