@@ -28,6 +28,7 @@ class Row:
     command: str = ""           # COMMAND: the console command
     template: str = ""          # PROMPT: command template with one {} for the value
     prompt_label: str = ""      # PROMPT: what to ask the operator
+    detail: str = ""            # a one-line explanation shown in the detail panel
 
 
 @dataclasses.dataclass

@@ -16,9 +16,13 @@ navigation. Every step is safe and optional.
    force-updates: a checkout with local changes, a diverged branch or no
    network is left as-is with a note.
 2. **Dependencies.** It runs `python3 -m src.mforce deps`. If a required command
-   (`bash`, `jq`, `python3`) is missing it shows the exact install command for
-   your package manager and, after you agree (or with `--yes`), runs it. External
-   security tools (nmap, …) are reported but never installed automatically.
+   (`bash`, `jq`, `python3`) is missing it shows what is missing and offers to
+   install it (the prompt defaults to yes; `--yes` skips the prompt). The install
+   refreshes the package index first (`apt-get update` and the equivalents) and
+   uses `sudo` when you are not root, which is what makes a fresh clone's `jq`
+   install succeed. External security tools (nmap, …) are reported but never
+   installed automatically. You can also run `python3 -m src.mforce deps --install`
+   directly.
 3. **Repair.** It applies safe, idempotent fixes (`repair`): it gives shell
    entry scripts their execute bit and creates the per-operator state
    directory. Then it runs the read-only `doctor` self-check and prints any

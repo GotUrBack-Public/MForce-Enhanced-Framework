@@ -45,6 +45,9 @@ def main(argv=None):
     tui.add_argument("--operator", default="", help="operator name recorded in the audit trail")
     deps = subs.add_parser("deps", help="Report host dependencies and how to install the missing ones")
     deps.add_argument("--json", action="store_true")
+    deps.add_argument("--install", action="store_true",
+                      help="install the missing required dependencies with the detected "
+                           "package manager (refreshes the package index first)")
     repair = subs.add_parser("repair", help="Apply safe automatic fixes to a fresh checkout")
     repair.add_argument("--dry-run", action="store_true", help="report fixes without applying them")
     repair.add_argument("--json", action="store_true")
@@ -133,9 +136,11 @@ def _run_tui(root, args):
 
 def _run_deps(args):
     from .platform import dependencies
-    report = dependencies.inspect()
     manager = dependencies.detect_manager()
     missing = dependencies.missing_required()
+    if getattr(args, "install", False):
+        return _install_missing(dependencies, manager, missing)
+    report = dependencies.inspect()
     payload = {"dependencies": report, "package_manager": manager,
                "missing_required": missing}
     if args.json:
@@ -147,12 +152,53 @@ def _run_deps(args):
             print(f"  {'ok ' if present else 'MISSING'} {name}")
     print(f"package manager: {manager or 'none detected'}")
     if missing:
-        packages, command = dependencies.install_plan(missing, manager) if manager else ([], [])
-        if command:
-            print("install missing required with: " + " ".join(command))
+        commands = dependencies.install_commands(missing, manager) if manager else []
+        if commands:
+            joined = " && ".join(" ".join(command) for command in commands)
+            print("install missing required with: " + joined)
+            print("or let MForce do it: python3 -m src.mforce deps --install")
         else:
             print(f"missing required: {', '.join(missing)}")
         return 1
+    return 0
+
+
+def _install_missing(dependencies, manager, missing):
+    """Install the missing required dependencies; return a process exit code."""
+    import os
+    import shutil
+    import subprocess
+    if not missing:
+        print("all required dependencies are present")
+        return 0
+    if not manager:
+        print(f"no supported package manager found; install these manually: "
+              f"{', '.join(missing)}")
+        return 1
+    is_root = hasattr(os, "geteuid") and os.geteuid() == 0
+    use_sudo = not is_root and bool(shutil.which("sudo"))
+    commands = dependencies.install_commands(missing, manager, use_sudo=use_sudo)
+    if not commands:
+        print(f"no package mapping for: {', '.join(missing)}; install them manually")
+        return 1
+    if not is_root and not use_sudo:
+        print("warning: not running as root and 'sudo' was not found; the install "
+              "may fail without elevated privileges")
+    for command in commands:
+        print("running: " + " ".join(command))
+        try:
+            result = subprocess.run(command)
+        except OSError as exc:
+            print(f"could not run {command[0]!r}: {exc}")
+            return 1
+        if result.returncode != 0:
+            print("dependency install failed; see the output above")
+            return 1
+    still_missing = dependencies.missing_required()
+    if still_missing:
+        print(f"still missing after install: {', '.join(still_missing)}")
+        return 1
+    print("all required dependencies installed")
     return 0
 
 

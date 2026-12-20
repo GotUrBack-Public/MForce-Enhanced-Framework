@@ -94,6 +94,33 @@ class MenuTreeTests(unittest.TestCase):
         labels = " ".join(r.label for r in m.current_menu().rows)
         self.assertIn("nmap", labels)
 
+    def test_rows_carry_detail_text(self):
+        root = build_root(self.console)
+        self.assertTrue(all(r.detail for r in root.rows))
+        m = TuiModel(root)
+        m.move_to(0)  # Modules
+        m.select()
+        self.assertTrue(all(r.detail for r in m.current_menu().rows))
+
+
+class AppHelperTests(unittest.TestCase):
+    """The parts of the curses front end that do not need a terminal."""
+
+    def test_wrap_breaks_on_width(self):
+        from src.mforce.tui.app import _wrap
+        lines = _wrap("the quick brown fox jumps", 9)
+        self.assertTrue(all(len(line) <= 9 for line in lines))
+        self.assertEqual(" ".join(lines), "the quick brown fox jumps")
+        self.assertEqual(_wrap("", 10), [""])
+
+    def test_session_dispatch_captures_output(self):
+        from src.mforce.tui.app import _Session
+        with tempfile.TemporaryDirectory() as tmp:
+            session = _Session(ROOT, Path(tmp), "")
+            out = session.dispatch("search tcp")
+            self.assertIn("item(s).", out)
+            self.assertEqual(session.active_workspace(), "(none)")
+
 
 if __name__ == "__main__":
     unittest.main()

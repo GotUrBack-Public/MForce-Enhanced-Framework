@@ -141,31 +141,37 @@ fi
 # 2. Dependencies -----------------------------------------------------------
 if [[ "$do_deps" == 1 && -n "$python_bin" ]]; then
   step "Checking dependencies"
-  if "$python_bin" -m src.mforce deps >/tmp/mforce-deps.$$ 2>&1; then
+  deps_report="$(mktemp "${TMPDIR:-/tmp}/mforce-deps.XXXXXX")"
+  if "$python_bin" -m src.mforce deps >"$deps_report" 2>&1; then
     ok "all required dependencies are present"
-    grep -E 'MISSING' /tmp/mforce-deps.$$ | sed 's/^/  /' || true
   else
-    cat /tmp/mforce-deps.$$ | sed 's/^/  /'
-    install_line="$(grep -E 'install missing required with: ' /tmp/mforce-deps.$$ || true)"
-    if [[ -n "$install_line" ]]; then
-      cmd="${install_line#*install missing required with: }"
+    sed 's/^/  /' "$deps_report"
+    # Only the missing *required* commands block the runtime; offer to install them.
+    if grep -q 'install missing required with: ' "$deps_report"; then
       run_it=0
       if [[ "$assume_yes" == 1 ]]; then run_it=1
       elif [[ -t 0 ]]; then
-        printf '  Install missing dependencies now? [y/N] '
+        printf '  Install the missing dependencies now? [Y/n] '
         read -r reply || reply=""
-        [[ "$reply" == [yY]* ]] && run_it=1
+        [[ -z "$reply" || "$reply" == [yY]* ]] && run_it=1
+      else
+        warn "non-interactive shell; re-run with --yes to install automatically"
       fi
       if [[ "$run_it" == 1 ]]; then
-        if [[ "$(id -u)" != 0 ]] && command -v sudo >/dev/null 2>&1; then cmd="sudo $cmd"; fi
-        warn "running: $cmd"
-        if eval "$cmd"; then ok "dependencies installed"; else err "dependency install failed; continuing"; fi
+        # The CLI refreshes the package index and uses sudo when needed.
+        if "$python_bin" -m src.mforce deps --install; then
+          ok "dependencies installed"
+        else
+          err "dependency install did not complete; some features may not work"
+        fi
       else
         warn "skipping dependency install"
       fi
+    else
+      warn "missing dependencies have no known package mapping; install them manually"
     fi
   fi
-  rm -f /tmp/mforce-deps.$$
+  rm -f "$deps_report"
 fi
 
 # 3. Repair -----------------------------------------------------------------

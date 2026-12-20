@@ -2,7 +2,7 @@
 
 <p align="center">
 <a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/actions/workflows/audit.yml"><img src="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/actions/workflows/audit.yml/badge.svg" alt="Audit regression checks"></a>
-<img src="https://img.shields.io/badge/Version-v0.14.2-blue" alt="Version">
+<img src="https://img.shields.io/badge/Version-v0.14.3-blue" alt="Version">
 <img src="https://img.shields.io/badge/Bug%20Bounties-1-purple" alt="Bug bounties">
 </p>
 <p align="center">
@@ -433,7 +433,7 @@ See [docs/FRAMEWORK.md](docs/FRAMEWORK.md) for the map and [docs/CONSOLE.md](doc
 
 ## 🗺️ Roadmap
 
-See [docs/BIG_UPDATE_ROADMAP.md](docs/BIG_UPDATE_ROADMAP.md) for the plan and what v0.14.2 delivered. Next steps:
+See [docs/BIG_UPDATE_ROADMAP.md](docs/BIG_UPDATE_ROADMAP.md) for the plan and what the Major Update delivered; v0.14.3 follows up with navigation and first-run dependency fixes. Next steps:
 
 - Implement the reserved `frc742` and `osn521` modules and add further third-party tool adapters.
 - Add shared test fixtures, module templates and migration tests.
