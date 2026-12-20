@@ -222,6 +222,28 @@ class WebsiteTests(unittest.TestCase):
         script = (WEB / "js/site.js").read_text(encoding="utf-8")
         self.assertNotRegex(script, r"\bfetch\s*\(|XMLHttpRequest|WebSocket\s*\(")
 
+    def test_muted_text_contrast(self):
+        """WCAG 2.2 SC 1.4.3 for normal text on the site's opaque surfaces."""
+        css = (WEB / "css/site.css").read_text(encoding="utf-8")
+        colors = dict(re.findall(r"--([\w-]+):\s*#([\da-fA-F]{6})\s*;", css))
+
+        def luminance(rgb):
+            def linear(byte):
+                value = byte / 255
+                if value <= 0.04045:
+                    return value / 12.92
+                return ((value + 0.055) / 1.055) ** 2.4
+
+            red, green, blue = map(linear, bytes.fromhex(rgb))
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+        for text in ("ink-3", "ink-4"):
+            for surface in ("bg", "bg-soft", "panel", "panel-2"):
+                with self.subTest(text=text, surface=surface):
+                    pair = (luminance(colors[text]), luminance(colors[surface]))
+                    ratio = (max(pair) + 0.05) / (min(pair) + 0.05)
+                    self.assertGreaterEqual(ratio, 4.5, f"--{text} on --{surface}: {ratio:.3f}")
+
     def test_reduced_motion_and_responsive_breakpoints(self):
         style = (WEB / "css/site.css").read_text(encoding="utf-8")
         self.assertIn("prefers-reduced-motion:reduce", style)

@@ -31,6 +31,24 @@ The repository includes a static, multi-page website under `web/`. It is plain H
 - When changing shared behavior or styles, update `web/js/site.js` / `web/css/site.css` and keep the `?v=` cache-busting query in the HTML pages in sync if needed.
 - Preserve accessibility features already present (skip link, labeled navigation, visible focus styles, reduced-motion handling).
 
+## Muted text contrast
+
+The active stylesheet is `web/css/site.css`. Footer headings, field labels
+and secondary text use two muted colors. The table shows their lowest
+contrast across the four solid backgrounds (`--bg`, `--bg-soft`, `--panel`
+and `--panel-2`). The lightest panel, `#161a20`, gives the lowest ratio.
+
+| Text color | Previous minimum | Current minimum |
+| --- | --- | --- |
+| `--ink-3` | `#6d747c` at 3.69:1 | `#929ba5` at 6.20:1 |
+| `--ink-4` | `#484e56` at 2.08:1 | `#828c96` at 5.11:1 |
+
+Run `python3 -m unittest discover -s tests -p test_website.py -k muted_text`.
+The test compares unrounded ratios against the [WCAG 2.2 AA minimum for
+normal text](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+of 4.5:1. Inspect gradients, transparent overlays and third-party styles
+separately in a browser.
+
 ## Image alternatives
 
 Give informative images concise alt text that conveys their purpose in context.
