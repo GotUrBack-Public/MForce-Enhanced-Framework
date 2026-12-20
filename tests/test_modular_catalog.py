@@ -1,10 +1,12 @@
 """Plugin discovery and CLI smoke tests, with no module execution."""
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import unittest
 
+from src.mforce.catalog import loader
 from src.mforce.catalog.loader import CatalogError, load_modules, validate
 from src.mforce.catalog.query import select
 
@@ -45,6 +47,73 @@ class ModularCatalogTests(unittest.TestCase):
     def test_missing_manifest_directory_is_error(self):
         with self.assertRaises(CatalogError):
             load_modules(ROOT / "nonexistent")
+
+
+class ManifestSchemaSyncTests(unittest.TestCase):
+    """The documented schema and the loader must enforce the same contract."""
+
+    @classmethod
+    def setUpClass(cls):
+        path = ROOT / "src/mforce/contracts/manifest.schema.json"
+        cls.schema = json.loads(path.read_text(encoding="utf-8"))
+        cls.valid = {k: v for k, v in load_modules(ROOT)[0].items() if k != "manifest"}
+
+    def test_loader_constants_match_schema(self):
+        props = self.schema["properties"]
+        self.assertEqual(set(loader.REQUIRED), set(self.schema["required"]))
+        self.assertEqual(set(loader.REQUIRED), set(props))
+        self.assertIs(self.schema["additionalProperties"], False)
+        self.assertEqual(set(loader.PERMISSIONS), set(props["permission"]["enum"]))
+        self.assertEqual(loader.INTERFACE, props["interface"]["const"])
+        self.assertEqual(loader.ID_PATTERN.pattern, props["id"]["pattern"])
+        self.assertEqual(loader.ENTRY_PATTERN.pattern, props["entry"]["pattern"])
+
+    def test_every_manifest_satisfies_schema_rules(self):
+        for path in sorted((ROOT / "src/plugins").glob("*/*/manifest.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            with self.subTest(manifest=path.parent.name):
+                self.assertEqual(set(data), set(self.schema["required"]))
+                for key, rule in self.schema["properties"].items():
+                    value = data[key]
+                    if "pattern" in rule:
+                        self.assertRegex(value, rule["pattern"])
+                    if "enum" in rule:
+                        self.assertIn(value, rule["enum"])
+                    if "const" in rule:
+                        self.assertEqual(value, rule["const"])
+                    if rule.get("type") == "boolean":
+                        self.assertIsInstance(value, bool)
+                    if "minLength" in rule:
+                        self.assertGreaterEqual(len(value), rule["minLength"])
+
+    def test_loader_rejects_each_schema_violation(self):
+        """Derive invalid manifests from the schema itself."""
+        self.assertEqual(validate(self.valid), [])
+        for key in self.schema["required"]:
+            with self.subTest(missing=key):
+                broken = dict(self.valid)
+                broken.pop(key)
+                self.assertTrue(validate(broken))
+        with self.subTest(extra="unexpected"):
+            self.assertTrue(validate({**self.valid, "unexpected": "x"}))
+        for key, rule in self.schema["properties"].items():
+            bad_values = [None, 7]
+            if rule.get("type") == "string":
+                bad_values.append("")
+            if "pattern" in rule:
+                bad_values += ["../x.sh", self.valid[key] + "\n", self.valid[key].upper() + "!"]
+            if "enum" in rule:
+                bad_values.append("not-" + rule["enum"][0])
+            if "const" in rule:
+                bad_values.append(rule["const"] + "-v2")
+            if rule.get("type") == "boolean":
+                bad_values += ["true", 1]
+            for value in bad_values:
+                if "pattern" in rule and isinstance(value, str) and re.fullmatch(rule["pattern"], value):
+                    continue
+                with self.subTest(key=key, value=value):
+                    self.assertTrue(validate({**self.valid, key: value}),
+                                    f"{key}={value!r} accepted by loader")
 
 
 if __name__ == "__main__":

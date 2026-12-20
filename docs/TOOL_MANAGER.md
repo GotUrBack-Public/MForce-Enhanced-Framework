@@ -1,12 +1,52 @@
 # External Tool Manager
 
-MForce's terminal interface is a control layer for separately installed command-line programs. Tool implementations do not belong in the menu code.
+MForce's terminal interface is a control layer for separately installed command-line programs and for the bundled modules. Tool implementations do not belong in the menu code.
 
-## Startup dependency management
+## Menu
 
-When the tool manager starts, it checks every enabled tool registered in `src/tools/catalog.json`. Each entry declares its required package names for supported package managers. MForce refreshes package metadata, installs missing packages, and upgrades configured packages before showing the menu.
+The tool manager (`src/ui/tool_manager.lib`) is the main menu of an MForce session:
 
-Supported managers: Termux `pkg`, Debian-family `apt`, Fedora-family `dnf`, openSUSE `zypper`, Arch-family `pacman`, and Alpine `apk`. Linux package operations require root or `sudo`. Arch uses a full system upgrade because partial upgrades are unsupported. Termux refreshes and upgrades its package environment. If dependency management fails, MForce reports the error and still opens the manager.
+| Item | What it does |
+|---|---|
+| Registered tools (for example **Nmap**) | Opens the guided adapter for that tool. The row shows `READY`, `NOT INSTALLED` or `DISABLED`. |
+| **Module workspaces** | Opens the module catalog (`src/ui/cs.sh`) as a child process. Leaving it with Q returns to the tool manager. |
+| **Refresh tool detection** | Checks again which registered programs are on `PATH`. |
+| **Install or upgrade dependencies** | Shows the package commands for all registered tools and runs them only after confirmation. |
+| **Keyboard help** | Lists the navigation shortcuts. |
+| **Local dashboard** | Starts the local self-check dashboard; see [src/local_health/README.md](../src/local_health/README.md). |
+| **Exit MForce** | Ends the session. |
+
+Navigation supports Up/Down, J/K, Home/End, the number keys 1-9, Enter, Q and `?` for keyboard help.
+
+## Dependencies
+
+### Startup: detection only
+
+When the tool manager starts, it only detects whether the executables of the enabled tools in `src/tools/catalog.json` are on `PATH`. It does not refresh package lists, install or upgrade anything, and it never calls `sudo`. Missing tools are shown as `NOT INSTALLED`, with a hint to the dependency item.
+
+### Install or upgrade dependencies
+
+This menu item collects the packages that every enabled tool declares for the detected package manager and shows:
+
+- the package manager and the packages;
+- which packages are missing;
+- the exact commands that will run, for example `sudo apt-get update` and `sudo apt-get install -y nmap`.
+
+It then asks `Run these commands now? [y/N]`. The default is **No**: anything other than `y` or `yes` cancels without running a package command. Ctrl+C stops a running package command and returns to the menu.
+
+Supported managers: Termux `pkg`, Debian-family `apt`, Fedora-family `dnf`, openSUSE `zypper`, Arch-family `pacman`, and Alpine `apk`. Linux package operations require root or `sudo`. Arch uses `pacman -Syu` because partial upgrades are unsupported. Termux runs `pkg update` and `pkg upgrade` before installing. These commands are listed on the confirmation screen.
+
+### Automatic sync (opt-in)
+
+Export `MF_AUTO_INSTALL_DEPENDENCIES=1` to restore the earlier behaviour: the tool manager then runs the same commands at startup, without the confirmation screen. Any other value, or no value, keeps startup detection-only. If an automatic sync fails, MForce reports the error and still opens the manager.
+
+```bash
+MF_AUTO_INSTALL_DEPENDENCIES=1 bash xrm742.sh
+```
+
+Tests and containers must leave this variable unset or `0`.
+
+### Package mappings
 
 Package mappings are arrays so a tool can declare multiple dependencies:
 
@@ -21,22 +61,55 @@ Package mappings are arrays so a tool can declare multiple dependencies:
 }
 ```
 
-Package names are restricted by catalog validation and are never accepted from user input. Every new tool must include package mappings for the systems it supports.
+Package names are restricted by catalog validation and are never accepted from user input. The commands are built as argument arrays (`mf_tools_dependency_plan`) and run without `eval` (`mf_tools_run_plan`). Every new tool must include package mappings for the systems it supports.
 
-## Current state
+## Ctrl+C and child processes
 
-- External programs are described in `src/tools/catalog.json`.
-- Nmap is registered as the first external tool.
-- The manager detects whether a registered executable is available on `PATH`.
-- Navigation supports Up/Down, J/K, Home/End, Enter, Q and keyboard help.
+Every tool, module, nested menu and package command runs as a child process of the menu that started it (`mf_ui_run_child` in `src/ui/process.lib`). Ctrl+C stops only that child:
+
+- During a scan, Ctrl+C stops Nmap. The screen reports `Nmap scan was interrupted (Ctrl+C).` and returns to the tool manager after Enter.
+- At a prompt inside a tool flow (for example the Nmap target input), Ctrl+C returns to the tool manager.
+- In the module workspaces, Ctrl+C during a module returns to the module list.
+- In the tool manager menu itself, Ctrl+C ends the session, like Q.
+
+An exit status of 130 is reported as "interrupted", 0 as "finished" and anything else as "exited with status N".
+
+## Module workspaces and the module convention
+
+The workspace flow is `cs.sh` (workspaces) -> `cp.sh` (workspace info) -> `fs.sh` (module list) -> `fp.sh` (module preview). These screens replace each other with `exec`; the whole flow is one child process of the tool manager, so quitting `cs.sh` returns to the tool manager.
+
+`fp.sh` runs the module entry point (`src/functions/<entry>.sh`) as a child process and:
+
+1. captures its exit status;
+2. records the module ID and exit status with `mf_db_record` when the optional database is active (`MF_DB_READY=1`); output is never stored;
+3. shows `exited with status N` or `was interrupted`, and waits for Enter, when the status is not 0;
+4. returns to the module list (`fs.sh`), which selects the module again and shows the result of the last run.
+
+Module scripts (`src/lib/<id>/<id>.sh`) therefore follow this convention:
+
+- Start with `#!/usr/bin/env bash` and be executable.
+- With arguments, run the non-interactive command (usually with `exec`) and return its status.
+- In interactive mode, after the work is done, show `Press Enter to return...` **only** when stdin and stdout are terminals, then `exit` with the module's status:
+
+  ```bash
+  python3 "$ROOT_DIR/src/osint/inspect.py" web
+  status=$?
+  if [[ -t 0 && -t 1 ]]; then read -r -p 'Press Enter to return...' _ || :; fi
+  exit "$status"
+  ```
+
+- Never `exec` a menu script (`src/ui/*.sh`). The menu that started the module is still running and takes over again when the module exits.
 
 ## Process boundary
 
 The shared adapter `mf_tool_run ID ARG...` accepts only a registered, enabled tool. It checks the executable and invokes it as an argument array. It does not use `eval` or interpret a command string.
 
+When the optional database is active, the tool manager records the tool ID (for example `nmap`) and the exit status of each run. Targets and output are not stored.
+
 ## Add a tool
 
 1. Add a validated entry to `src/tools/catalog.json`, including package arrays for supported systems.
 2. Implement a dedicated adapter that validates user input and constructs a safe argument array.
-3. Add tests for missing executables, malformed catalog entries, dependency metadata, argument handling and cancellation.
-4. Only then expose the launch action in the UI.
+3. Run the tool through `mf_ui_run_child` so Ctrl+C returns to the menu.
+4. Add tests for missing executables, malformed catalog entries, dependency metadata, argument handling and cancellation. Use fake executables on `PATH`; tests must never start a real package manager.
+5. Only then expose the launch action in the UI.

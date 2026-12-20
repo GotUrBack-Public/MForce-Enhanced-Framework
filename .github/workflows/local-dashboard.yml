@@ -1,0 +1,44 @@
+name: Local dashboard checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    name: Dashboard (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify SHA-256 manifest of the dashboard program files
+        run: python src/local_health/tools/update_manifest.py
+
+      - name: Install the pinned dashboard dependencies into a private venv
+        run: |
+          python -m venv "$RUNNER_TEMP/dashboard"
+          "$RUNNER_TEMP/dashboard/bin/python" -m pip install \
+            --disable-pip-version-check --no-input -r src/local_health/requirements.txt
+
+      - name: Run dashboard API and launcher tests on 127.0.0.1
+        env:
+          MFORCE_DASHBOARD_TESTS: required
+        run: |
+          export PATH="$RUNNER_TEMP/dashboard/bin:$PATH"
+          python -m unittest discover -s src/local_health/tests -v

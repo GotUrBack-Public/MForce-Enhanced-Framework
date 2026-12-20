@@ -17,6 +17,5 @@ python3 "$ROOT_DIR/src/offensive/xss_lab.py" --format text
 status=$?
 if [[ -t 0 && -t 1 ]]; then
   read -r -p 'Press Enter to return...' _ || :
-  exec bash "$ROOT_DIR/src/ui/fs.sh" offensive "Offensive Security"
 fi
 exit "$status"

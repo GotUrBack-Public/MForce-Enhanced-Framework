@@ -25,8 +25,8 @@ main() {
     max_attempts="$(get_value '.max_attempts // 3')"
     delay="$(get_value '.delay_on_failure // 2')"
     code="$(generate_code)"
-    hide_cursor
-    stty -echo icanon 2>/dev/null || :
+    # The code is shown on screen; echo the typed input so corrections are visible.
+    stty echo icanon 2>/dev/null || :
     while ((attempts < max_attempts)); do
         show_header
         mf_ui_text 'Confirm the displayed code to continue.' bright
@@ -37,6 +37,7 @@ main() {
         mf_ui_field 'Remaining' "$((max_attempts-attempts)) attempt(s)"
         mf_ui_footer 'TYPE CODE + ENTER  Continue  |  CTRL+C  Cancel'
         printf '  %sCODE%s  ' "$MF_UI_ACCENT" "$MF_UI_RESET"
+        show_cursor
         IFS= read -r input || exit 0
         input="${input// /}"
         code_normalized="$code"

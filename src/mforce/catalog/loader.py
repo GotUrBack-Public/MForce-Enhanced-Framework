@@ -2,10 +2,17 @@
 import json
 import re
 from pathlib import Path
+from ..contracts import load_schema
 
-REQUIRED = {"id", "name", "category", "entry", "enabled", "version",
-            "interface", "permission", "description"}
-PERMISSIONS = {"local", "passive-network", "authorized-network", "maintenance"}
+# The manifest contract lives in contracts/manifest.schema.json; the loader
+# derives its rules from that file so documentation and enforcement agree.
+SCHEMA = load_schema("manifest")
+_PROPERTIES = SCHEMA["properties"]
+REQUIRED = frozenset(SCHEMA["required"])
+PERMISSIONS = frozenset(_PROPERTIES["permission"]["enum"])
+INTERFACE = _PROPERTIES["interface"]["const"]
+ID_PATTERN = re.compile(_PROPERTIES["id"]["pattern"])
+ENTRY_PATTERN = re.compile(_PROPERTIES["entry"]["pattern"])
 
 
 class CatalogError(ValueError):
@@ -33,16 +40,16 @@ def validate(data):
     errors = []
     if set(data) != REQUIRED:
         errors.append(f"manifest fields differ: missing={sorted(REQUIRED - set(data))}; extra={sorted(set(data) - REQUIRED)}")
-    if not isinstance(data.get("id"), str) or not re.fullmatch(r"[a-z]{3}[0-9]{3}", data["id"]):
+    if not isinstance(data.get("id"), str) or not ID_PATTERN.fullmatch(data["id"]):
         errors.append("invalid module id")
-    if not isinstance(data.get("entry"), str) or not re.fullmatch(r"[A-Za-z0-9_-]+\.sh", data["entry"]):
+    if not isinstance(data.get("entry"), str) or not ENTRY_PATTERN.fullmatch(data["entry"]):
         errors.append("entry must be a simple shell filename")
     if type(data.get("enabled")) is not bool:
         errors.append("enabled must be boolean")
     for key in ("name", "category", "version", "description"):
         if not isinstance(data.get(key), str) or not data[key].strip():
             errors.append(f"{key} must be nonempty text")
-    if data.get("interface") != "legacy-shell-v1":
+    if data.get("interface") != INTERFACE:
         errors.append("unsupported module interface")
     if not isinstance(data.get("permission"), str) or data["permission"] not in PERMISSIONS:
         errors.append("invalid permission label")

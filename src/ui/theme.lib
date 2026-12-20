@@ -199,6 +199,7 @@ mf_ui_help() {
     mf_ui_field 'HOME / END' 'First / last item'
     mf_ui_field 'Q' 'Go back or exit'
     mf_ui_field '?' 'Open keyboard guide'
+    mf_ui_field 'CTRL+C' 'Stop a running tool or module'
     mf_ui_footer 'ANY KEY  Return to menu'
     mf_ui_pause
 }

@@ -2,7 +2,10 @@
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/src/core/runtime.sh" || exit 1
 source "$ROOT_DIR/src/ui/theme.lib" || exit 1
+source "$ROOT_DIR/src/ui/process.lib" || exit 1
+# Optional: $3 preselects a module ID, $4 is that module's last exit status.
 CATEGORY_ID="${1:-}" CATEGORY_NAME="${2:-Category}"
+LAST_ID="${3:-}" LAST_STATUS="${4:-}" LAST_FOUND=0
 FUNCTIONS=() FUNCTION_IDS=() FUNCTION_ENTRIES=()
 SELECTED=0
 
@@ -12,6 +15,7 @@ load_functions() {
     local id entry name
     while IFS=$'\t' read -r id entry name; do
         [[ -n "$id" ]] || continue
+        if [[ "$id" == "$LAST_ID" ]]; then SELECTED=${#FUNCTION_IDS[@]} LAST_FOUND=1; fi
         FUNCTION_IDS+=("$id") FUNCTION_ENTRIES+=("$entry") FUNCTIONS+=("$name")
     done < <(jq -r --arg id "$CATEGORY_ID" '.functions[] | select(.category == $id and .enabled == true) | [.id,.entry,.name] | @tsv' "$ROOT_DIR/src/data/funcs.json")
 }
@@ -20,6 +24,13 @@ draw_page() {
     local i
     mf_ui_header 'FUNCTION SELECT' "$CATEGORY_NAME / MODULES"
     mf_ui_text 'Inspect an entry before running it.' bright
+    if ((LAST_FOUND)) && [[ "$LAST_STATUS" =~ ^[0-9]+$ ]]; then
+        case "$(mf_ui_child_outcome "$LAST_STATUS")" in
+            completed) mf_ui_status "Last run: $LAST_ID completed." ;;
+            interrupted) mf_ui_status "Last run: $LAST_ID was interrupted." warning ;;
+            *) mf_ui_status "Last run: $LAST_ID exited with status $LAST_STATUS." warning ;;
+        esac
+    fi
     mf_ui_gap
     mf_ui_section 'AVAILABLE TOOLS'
     if ((${#FUNCTIONS[@]} == 0)); then

@@ -1,6 +1,6 @@
 # MForce security integrations
 
-This PR adds a Renovate configuration and CI checks for ShellCheck, Bandit and Semgrep.
+The repository includes a Renovate configuration (`renovate.json`) and CI checks for ShellCheck, Bandit and Semgrep (`.github/workflows/security-audit.yml`).
 
 ## Enable separately in GitHub settings
 - Enable **CodeQL default setup** under Settings > Advanced Security.
@@ -21,3 +21,14 @@ Do not install multiple overlapping dependency update bots without deciding owne
 
 ## Security review
 Review and pin third-party GitHub Actions to full commit SHAs before treating this as production-hardened. Test workflows on this PR, triage findings, and never auto-merge security fixes without tests and review. Avoid giving untrusted pull-request code write tokens or repository secrets.
+
+## Runtime scope gates of the MForce modules
+These are enforced by the modules themselves, independent of the CI integrations above:
+
+| Modules | Gate |
+| --- | --- |
+| `tcp401`, `ref403`, `cor404`, `met405`, `coo406`, `pth407` (active) | `--authorized` always; `--allow-public` for public and shared (100.64.0.0/10) targets; link-local, multicast and reserved addresses always refused |
+| `dns211`, `ipa212`, `tls213`, `hdr214`, `web311`, `api312`, `rat313`, `jsn314`, `rob315`, `rdp316` (passive OSINT) | No flag; public addresses only, non-public targets always blocked |
+| `xss402`, `sec601` (local) | No flag; no network requests |
+
+Details: [docs/SECURITY_TOOLS_V2.md](../docs/SECURITY_TOOLS_V2.md), [docs/OSINT.md](../docs/OSINT.md), [docs/OFFENSIVE_XSS.md](../docs/OFFENSIVE_XSS.md).

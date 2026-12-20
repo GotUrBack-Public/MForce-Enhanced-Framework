@@ -8,8 +8,12 @@ Usage:
   bash src/functions/tcp401.sh 192.168.1.10 --authorized --ports 22,80,443
   bash src/functions/tcp401.sh example.org --authorized --allow-public --ports 80,443 --json
 
-Default: 19 common ports; max 128 ports, 8 workers, 3-second timeout.
-Only 256 address/port combinations per invocation.
+Defaults: 19 common ports, 4 workers, 0.7-second timeout per port.
+Limits: max 128 ports, 8 workers, 3-second timeout,
+256 address/port combinations per invocation.
+Scope: loopback and private addresses need --authorized; public and
+shared (100.64.0.0/10) addresses also need --allow-public; link-local,
+multicast, reserved and unspecified addresses are always refused.
 No stealth, exploitation, firewall evasion or rate-limit bypass.
 Results: OPEN or CLOSED_OR_FILTERED; not vulnerability findings.
 Privacy: scan only within your legal authorization, avoid collecting

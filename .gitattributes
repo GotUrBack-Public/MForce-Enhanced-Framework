@@ -1,2 +1,19 @@
 *.sql linguist-language=SQL
 *.sql linguist-detectable=true
+
+# Normalise text files; shell code and hashed dashboard files must keep LF
+# line endings on every platform (CRLF breaks Bash and the SHA-256 manifest).
+* text=auto
+*.sh text eol=lf
+*.bash text eol=lf
+*.lib text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+src/local_health/** text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary

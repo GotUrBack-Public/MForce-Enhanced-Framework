@@ -37,11 +37,24 @@ main() {
     mf_ui_text 'Entering the main workspace...' accent
     [[ -t 0 && -t 1 && "${MF_UI_REDUCED_MOTION:-0}" != 1 ]] && sleep 0.2
     stty echo icanon 2>/dev/null || :; show_cursor
-    # Keep supervisor alive across UI exec transitions to clean up on all exits.
-    bash "$ROOT_DIR/src/ui/tool_manager.lib" <&0 &
+    # Keep the supervisor alive across UI exec transitions so the session is
+    # cleaned up on every exit. Asynchronous commands start with SIGINT and
+    # SIGQUIT ignored; reset both so the UI and the tools it starts can still
+    # be stopped with Ctrl+C.
+    ( trap - INT QUIT; exec bash "$ROOT_DIR/src/ui/tool_manager.lib" ) <&0 &
     UI_PID=$!
+    # Ctrl+C belongs to the foreground menu or tool. The supervisor keeps
+    # waiting; TERM and HUP still end the session through the runtime traps.
+    trap ':' INT
     local status=0
-    wait "$UI_PID" || status=$?
+    local waited
+    while kill -0 "$UI_PID" 2>/dev/null; do
+        waited=0
+        wait "$UI_PID" 2>/dev/null || waited=$?
+        # 127: not a child of this shell (already collected); stop polling.
+        ((waited != 127)) || break
+    done
+    wait "$UI_PID" 2>/dev/null || status=$?
     UI_PID=''
     return "$status"
 }

@@ -10,7 +10,7 @@ MForce is an open-source, modular Termux/Linux toolkit for authorized security a
 | --- | --- |
 | Understand what MForce does | [Features and module catalog](README.md#-key-features) |
 | Install it on Termux or Linux | [Installation and requirements](README.md#-installation) |
-| Check whether my environment is ready | Run `python3 -m src.mforce doctor` from a cloned checkout |
+| Check whether my environment is ready | Run `python3 -m src.mforce doctor --runtime` from a cloned checkout. It checks that every enabled module's files and settings are consistent and that `bash` 4+, `jq` and `python3` are installed (missing `stty`, `tput` or `ip` is only a warning). Without `--runtime` it checks the module files only. See [what doctor verifies](docs/MODULE_AUTHORING.md#what-doctor-verifies). |
 | Explore the CLI safely | Run `python3 -m src.mforce catalog` or `python3 -m src.mforce describe dns211` |
 | Find documentation for modules | [Architecture](docs/MODULAR_ARCHITECTURE.md) and [OSINT guide](docs/OSINT.md) |
 | Contribute a small change | [Beginner-friendly issues](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) |

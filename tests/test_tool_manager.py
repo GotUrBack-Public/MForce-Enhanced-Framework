@@ -107,5 +107,122 @@ class ToolManagerTests(unittest.TestCase):
         self.assertIn("not registered", result.stderr)
 
 
+    def fake_path(self, temp):
+        """Fake package managers that only log; tests never touch real packages."""
+        bin_dir = Path(temp) / "bin"
+        bin_dir.mkdir()
+        log = Path(temp) / "calls.log"
+        logger = f'#!/bin/sh\nprintf "%s %s\\n" "${{0##*/}}" "$*" >> "{log}"\n'
+        for name in ("apt-get", "dnf", "zypper", "pacman", "apk", "pkg"):
+            (bin_dir / name).write_text(logger + 'exit "${MF_FAKE_STATUS:-0}"\n')
+        (bin_dir / "dpkg-query").write_text("#!/bin/sh\nexit 1\n")
+        (bin_dir / "sudo").write_text(logger + 'exec "$@"\n')
+        for item in bin_dir.iterdir():
+            item.chmod(0o755)
+        env = {"PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}", "PREFIX": "",
+               "MF_AUTO_INSTALL_DEPENDENCIES": "0"}
+        return env, log
+
+    def test_missing_package_json_defaults_to_empty_object(self):
+        # Regression: "${MF_TOOL_PACKAGES[$i]:-{}}" appended a stray "}".
+        with tempfile.TemporaryDirectory() as temp:
+            env, _ = self.fake_path(temp)
+            result = self.run_bash(
+                'source src/core/runtime.sh && source src/core/tool_manager.lib && mf_tools_load && '
+                'mf_tools_dependency_packages apt && printf "%s|" "${MF_DEP_PACKAGES[@]}" && '
+                'MF_TOOL_PACKAGES[0]="" && mf_tools_dependency_packages apt && '
+                'printf "%s\\n" "${#MF_DEP_PACKAGES[@]}"', env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            self.assertEqual(result.stdout, "nmap|0\n")
+
+    def test_dependency_plan_is_built_without_running_commands(self):
+        expected = {
+            "apt": ["apt-get update", "apt-get install -y nmap"],
+            "dnf": ["dnf install -y nmap"],
+            "zypper": ["zypper --non-interactive refresh", "zypper --non-interactive install nmap"],
+            "pacman": ["pacman -Syu --noconfirm --needed nmap"],
+            "apk": ["apk update", "apk add nmap"],
+            "termux": ["pkg update -y", "pkg upgrade -y", "pkg install -y nmap"],
+        }
+        for manager, lines in expected.items():
+            with self.subTest(manager=manager):
+                with tempfile.TemporaryDirectory() as temp:
+                    env, log = self.fake_path(temp)
+                    result = self.run_bash(
+                        'source src/core/runtime.sh && source src/core/tool_manager.lib && mf_tools_load && '
+                        f'mf_tool_package_manager() {{ printf {manager}; }} && '
+                        'mf_package_is_installed() { return 1; } && '
+                        'mf_tools_dependency_plan && mf_tools_dependency_plan_lines', env)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    plan = [line.removeprefix("sudo ") for line in result.stdout.splitlines()]
+                    self.assertEqual(plan, lines)
+                    self.assertFalse(log.exists(), "planning must not run package commands")
+
+    def test_installed_packages_are_upgraded_not_reinstalled(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env, _ = self.fake_path(temp)
+            result = self.run_bash(
+                'source src/core/runtime.sh && source src/core/tool_manager.lib && mf_tools_load && '
+                'mf_tool_package_manager() { printf apt; } && mf_package_is_installed() { return 0; } && '
+                'mf_tools_dependency_plan && mf_tools_dependency_plan_lines', env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("apt-get install -y --only-upgrade nmap", result.stdout)
+
+    def test_sync_runs_plan_in_order_and_stops_at_first_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env, log = self.fake_path(temp)
+            code = ('source src/core/runtime.sh && source src/core/tool_manager.lib && mf_tools_load && '
+                    'mf_tool_package_manager() { printf apt; } && mf_tools_sync_dependencies')
+            result = self.run_bash(code, env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            calls = [line.removeprefix("sudo ") for line in log.read_text().splitlines()
+                     if not line.startswith("sudo ")]
+            self.assertEqual(calls, ["apt-get update", "apt-get install -y nmap"])
+            log.unlink()
+            result = self.run_bash(code, {**env, "MF_FAKE_STATUS": "100"})
+            self.assertEqual(result.returncode, 100)
+            calls = [line for line in log.read_text().splitlines() if not line.startswith("sudo ")]
+            self.assertEqual(calls, ["apt-get update"])
+
+    def test_plan_arguments_are_never_evaluated(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env, log = self.fake_path(temp)
+            marker = Path(temp) / "marker"
+            result = self.run_bash(
+                'source src/core/runtime.sh && source src/core/tool_manager.lib && '
+                f'MF_DEP_PLAN=(apt-get "install;touch {marker}" "$MF_DEP_STEP_END") && '
+                'mf_tools_run_plan && mf_tools_dependency_plan_lines', env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(marker.exists())
+            self.assertIn(f"apt-get install\\;touch\\ {marker}", result.stdout)
+            self.assertIn(f"install;touch {marker}", log.read_text())
+
+    def test_auto_install_is_opt_in(self):
+        for value, expected in (("", 1), ("0", 1), ("yes", 1), ("1", 0)):
+            with self.subTest(value=value):
+                result = self.run_bash(
+                    'source src/core/runtime.sh && source src/core/tool_manager.lib && '
+                    'mf_tools_auto_install_enabled', {"MF_AUTO_INSTALL_DEPENDENCIES": value})
+                self.assertEqual(result.returncode, expected)
+
+    def test_missing_count_detects_absent_executables(self):
+        with tempfile.TemporaryDirectory() as temp:
+            catalog = Path(temp) / "catalog.json"
+            catalog.write_text(json.dumps({"schema_version": 1, "tools": [
+                {"id": "present", "name": "Present", "command": "bash", "category": "test",
+                 "description": "on PATH", "enabled": True},
+                {"id": "absent", "name": "Absent", "command": "mf-no-such-program", "category": "test",
+                 "description": "missing", "enabled": True},
+                {"id": "off", "name": "Off", "command": "mf-no-such-program", "category": "test",
+                 "description": "disabled", "enabled": False},
+            ]}))
+            result = self.run_bash(
+                'source src/core/runtime.sh && source src/core/tool_manager.lib && '
+                f'mf_tools_load "{catalog}" && mf_tools_missing_count')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "1")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

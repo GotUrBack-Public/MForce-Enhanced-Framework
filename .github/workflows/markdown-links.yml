@@ -22,11 +22,19 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/markdown"
           "$RUNNER_TEMP/markdown/bin/python" -m pip install markdown-it-py==4.4.0
 
-      - name: Check relative links in tracked Markdown files
+      # Checks three kinds of repository-relative references:
+      # 1. link and image targets in tracked Markdown files,
+      # 2. repository paths used as arguments in ```bash/sh/shell/console
+      #    blocks (commands readers are expected to run; inline code spans
+      #    are not checked because they also name planned paths),
+      # 3. relative href/src attributes in the tracked HTML pages.
+      - name: Check relative links in tracked Markdown and HTML files
         run: |
           "$RUNNER_TEMP/markdown/bin/python" -I - <<'PY'
           import os
+          import re
           import subprocess
+          from html.parser import HTMLParser
           from pathlib import Path
           from urllib.parse import unquote, urlsplit
 
@@ -35,31 +43,71 @@ jobs:
           tracked = subprocess.check_output(["git", "ls-files", "-z"])
           files = {Path(os.fsdecode(p)) for p in tracked.split(b"\0") if p}
           targets = files | {parent for path in files for parent in path.parents}
+          top_dirs = {path.parts[0] for path in files if len(path.parts) > 1}
           parser = MarkdownIt().enable("table")
           attributes = {"link_open": "href", "image": "src"}
+          shell_fences = {"bash", "sh", "shell", "console", "zsh"}
+          repo_path = re.compile(r"^(?:\./)?([A-Za-z0-9_.!-]+)/(?:[A-Za-z0-9_.@-]+/)*[A-Za-z0-9_.@-]*$")
 
-          def relative_links(source):
+          def relative(href):
+              url = urlsplit(href)
+              if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
+                  return None
+              return unquote(url.path)
+
+          def markdown_references(source):
               for block in parser.parse(source.read_text(encoding="utf-8")):
+                  line = block.map[0] + 1 if block.map else 0
+                  if block.type == "fence" and (block.info.split() or [""])[0] in shell_fences:
+                      for word in block.content.split():
+                          word = word.strip("'\"").rstrip(",;")
+                          match = repo_path.match(word)
+                          if match and match.group(1) in top_dirs:
+                              yield line, word, [Path(os.path.normpath(word)),
+                                                 Path(os.path.normpath(source.parent / word))]
                   for token in block.children or []:
                       if token.type not in attributes:
                           continue
                       href = token.attrGet(attributes[token.type])
-                      url = urlsplit(href)
-                      if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
-                          continue
-                      yield block.map[0] + 1, href, unquote(url.path)
+                      path = relative(href)
+                      if path is not None:
+                          yield line, href, [Path(os.path.normpath(source.parent / path))]
+
+          class References(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.found = []
+
+              def handle_starttag(self, tag, attrs):
+                  for name, value in attrs:
+                      if name in ("href", "src") and value:
+                          self.found.append((self.getpos()[0], value))
+
+          def html_references(source):
+              collector = References()
+              collector.feed(source.read_text(encoding="utf-8"))
+              for line, href in collector.found:
+                  path = relative(href)
+                  if path is not None:
+                      yield line, href, [Path(os.path.normpath(source.parent / path))]
 
           broken = checked = 0
           for source in sorted(files):
-              if source.suffix.lower() != ".md" or source.is_symlink():
+              if source.is_symlink():
                   continue
-              for line, href, path in relative_links(source):
+              suffix = source.suffix.lower()
+              if suffix == ".md":
+                  references = markdown_references(source)
+              elif suffix == ".html":
+                  references = html_references(source)
+              else:
+                  continue
+              for line, href, candidates in references:
                   checked += 1
-                  target = Path(os.path.normpath(source.parent / path))
-                  if target not in targets:
+                  if not any(target in targets for target in candidates):
                       broken += 1
-                      print(f"Broken link in {str(source)!r} (block at line {line}): {href!r}")
+                      print(f"Broken reference in {str(source)!r} (near line {line}): {href!r}")
 
-          print(f"Checked {checked} relative links, {broken} broken.")
+          print(f"Checked {checked} relative references, {broken} broken.")
           raise SystemExit(bool(broken))
           PY

@@ -39,6 +39,17 @@ nur eine zusammengefasste Reflexionsbeobachtung. Ein manuell
 gespeicherter Bericht muss gesondert gegen unberechtigten Zugriff
 geschützt und nach dem festgelegten Zeitraum gelöscht werden.
 
+### Zweites Beispiel: Projektwebsite mit Konto und Werbung
+
+| Feld | Beispielhafte Vorbefüllung aus dem Code (prüfen!) |
+| --- | --- |
+| Zweck(e) | Bereitstellung der Website, Benutzerkonto (Anmeldung), Werbefinanzierung |
+| Kategorien betroffener Personen | Website-Besucher, registrierte Nutzer |
+| Kategorien personenbezogener Daten | IP-Adresse, Browserangaben, Cookies/Kennungen (AdSense), E-Mail-Adresse, Passwort, Telefonnummer, Google-Profilangaben (Firebase) |
+| Empfängerkategorien | GitHub (Hosting), Google (AdSense, Firebase Authentication, Google Fonts), unpkg, Cloudflare (cdnjs) |
+| Drittlandübermittlungen / Garantien | **[USA: Angemessenheitsbeschluss/Standardvertragsklauseln prüfen und eintragen]** |
+| Löschfristen / Kriterien | **[Firebase-Konten, AdSense-Daten und Hosting-Logs eintragen]**; Konto-Seite: LocalStorage bis zur Löschung durch den Nutzer |
+
 Die konkrete Tätigkeit, Personenkategorien, Aufbewahrung und
 Dienstleister sind im Einzelfall einzutragen. Sie lassen sich
 nicht aus dem Quellcode allein verbindlich ableiten.

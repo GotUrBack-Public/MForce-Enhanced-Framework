@@ -1,16 +1,19 @@
 # Network Information (`frc386`)
 
-Summarize local network interfaces and connectivity context.
+Show local network interfaces and the host name without sending network requests.
 
 ## Compatibility
 
 - Category: `net`
 - Legacy entrypoint: `src/functions/lar386.sh`
-- Legacy metadata: `src/lib/frc386/frc386.json` (present and verified by doctor)
+- Library script: `src/lib/frc386/frc386.sh`
+- Legacy metadata: `src/lib/frc386/frc386.json`, `frc386.conf` and `frc386.help` (present and [verified by doctor](../../../../docs/MODULE_AUTHORING.md#what-doctor-verifies))
 - Registry state: **enabled**
-- Permission classification: `passive-network`
+- Permission classification: `local`
 
-The manifest is **declarative** and does not grant authorization or bypass existing runtime checks. Discovery never executes the module. The original Bash module remains the implementation and is unchanged by this phase.
+The manifest is **declarative** and does not grant authorization or bypass existing runtime checks. Discovery never executes the module. The Bash wrapper and library script remain the implementation.
+
+The module only reads local interface addresses (`ip -brief address`) and the host name; it sends no network traffic.
 
 ## Read-only inspection
 

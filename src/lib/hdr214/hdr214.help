@@ -7,6 +7,11 @@ Usage:
 Example:
   bash src/functions/hdr214.sh https://example.org
 
+Scope: passive module with no --authorized or --allow-public flag. Only
+public, globally routable addresses are contacted; private, loopback,
+link-local, shared (100.64.0.0/10) and reserved targets are always blocked.
+Exit codes: 0 completed, 2 refused or failed ([NOTICE]), 130 cancelled.
+
 EDUCATIONAL PURPOSE / PROFESSIONAL USAGE
 Only inspect owned or authorized targets. GDPR-conscious use requires
 appropriate legal basis, data minimization, and safeguards.

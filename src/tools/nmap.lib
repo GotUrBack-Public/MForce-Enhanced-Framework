@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Nmap adapter: fixed profiles, one validated host target, no shell command input.
 
-mf_nmap_validate_target() {
+# Prints the target kind (ipv4, ipv6 or hostname) and succeeds only for one
+# literal IP address or one DNS hostname. Names made only of numeric labels
+# (127.1, 2130706433, 10, 0x7f.1, 010.0.0.1) are rejected: resolvers expand
+# them with inet_aton() to an address that differs from what the user typed.
+mf_nmap_target_kind() {
     local target="${1:-}"
     [[ -n "$target" && ${#target} -le 253 && "$target" != -* ]] || return 1
     python3 - "$target" <<'PY'
@@ -11,12 +15,29 @@ import sys
 
 target = sys.argv[1]
 try:
-    ipaddress.ip_address(target)
+    address = ipaddress.ip_address(target)
 except ValueError:
     label = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
     if not re.fullmatch(rf"{label}(?:\.{label})*\.?", target):
         raise SystemExit(1)
+    labels = target.rstrip(".").split(".")
+    numeric = re.compile(r"(?:0[xX][0-9A-Fa-f]*|[0-9]+)")
+    if all(numeric.fullmatch(part) for part in labels):
+        raise SystemExit(1)
+    # A top-level domain is never all-numeric (RFC 3696, section 2).
+    if len(labels) > 1 and labels[-1].isdigit():
+        raise SystemExit(1)
+    print("hostname")
+else:
+    scope = getattr(address, "scope_id", None)
+    if scope is not None and not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", scope):
+        raise SystemExit(1)
+    print(f"ipv{address.version}")
 PY
+}
+
+mf_nmap_validate_target() {
+    mf_nmap_target_kind "${1:-}" >/dev/null
 }
 
 mf_nmap_profile() {
@@ -30,12 +51,19 @@ mf_nmap_profile() {
     esac
 }
 
-mf_nmap_run() {
-    local profile="${1:-}" target="${2:-}"
-    mf_nmap_validate_target "$target" || {
+# Build MF_NMAP_ARGS for a profile and target; IPv6 literals need -6.
+mf_nmap_arguments() {
+    local profile="${1:-}" target="${2:-}" kind
+    kind="$(mf_nmap_target_kind "$target")" || {
         printf 'ERROR: Enter one valid IP address or hostname (no CIDR/range).\n' >&2
         return 2
     }
     mf_nmap_profile "$profile" || return 2
-    mf_tool_run nmap "${MF_NMAP_ARGS[@]}" "$target"
+    [[ "$kind" != ipv6 ]] || MF_NMAP_ARGS=(-6 "${MF_NMAP_ARGS[@]}")
+    MF_NMAP_ARGS+=("$target")
+}
+
+mf_nmap_run() {
+    mf_nmap_arguments "${1:-}" "${2:-}" || return 2
+    mf_tool_run nmap "${MF_NMAP_ARGS[@]}"
 }

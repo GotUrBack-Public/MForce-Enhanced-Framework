@@ -12,5 +12,5 @@ stty echo icanon 2>/dev/null || :
 show_cursor
 python3 "$ROOT_DIR/src/osint/inspect.py" headers
 status=$?
-if [[ -t 0 && -t 1 ]]; then exec bash "$ROOT_DIR/src/ui/fs.sh" net "Network"; fi
+if [[ -t 0 && -t 1 ]]; then read -r -p 'Press Enter to return...' _ || :; fi
 exit "$status"

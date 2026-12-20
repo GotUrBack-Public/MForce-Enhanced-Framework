@@ -10,13 +10,26 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-EXPECTED = re.compile(r"^(?:https://github\.com/GotUrBack-Public/MForce-Enhanced-Framework(?:\.git)?|git@github\.com:GotUrBack-Public/MForce-Enhanced-Framework(?:\.git)?)$")
+OFFICIAL_REPOSITORY = "GotUrBack-Public/MForce-Enhanced-Framework"
+# GitHub owner and repository names are case-insensitive; an optional ".git"
+# suffix and a single trailing slash are accepted. Host, owner and repository
+# must still match exactly; any other origin is refused.
+EXPECTED = re.compile(
+    r"(?:https://github\.com/|ssh://git@github\.com/|git@github\.com:)"
+    r"GotUrBack-Public/MForce-Enhanced-Framework(?:\.git)?/?",
+    re.IGNORECASE,
+)
 CYAN = "\033[96m"
 RESET = "\033[0m"
 
 
 def git(*args):
     return subprocess.run(["git", "-C", str(ROOT), *args], text=True, capture_output=True, check=False)
+
+
+def is_official(url):
+    """True only for the official GitHub repository URL (see EXPECTED)."""
+    return bool(EXPECTED.fullmatch(url.strip()))
 
 
 def ensure(condition, message):
@@ -55,13 +68,13 @@ def run(check_only=False, yes=False):
     ensure(git("rev-parse", "--is-inside-work-tree").stdout.strip() == "true", "Not a Git working tree.")
     ensure(git("rev-parse", "--show-toplevel").stdout.strip() == str(ROOT.resolve()), "Run from the installed MForce repository.")
     remote = git("remote", "get-url", "origin")
-    ensure(remote.returncode == 0 and EXPECTED.fullmatch(remote.stdout.strip()), "Origin does not match the official MForce GitHub repository.")
+    ensure(remote.returncode == 0 and is_official(remote.stdout), "Origin does not match the official MForce GitHub repository.")
     branch = git("symbolic-ref", "--quiet", "--short", "HEAD")
     ensure(branch.returncode == 0 and branch.stdout.strip() == "main", "Updater supports only the main branch. Switch to main manually.")
     status = git("status", "--porcelain", "--untracked-files=normal")
     ensure(status.returncode == 0 and not status.stdout.strip(), "Local changes detected. Commit or stash them before updating.")
     print("\n  MFORCE / UPDATE CENTER")
-    print("  Official source: GotUrBack-Public/MForce-Enhanced-Framework")
+    print("  Official source: " + OFFICIAL_REPOSITORY)
     print("  Strategy: verified origin / main / fast-forward only")
     print("  Progress bar shows activity, not a download percentage.\n")
     current = git("rev-parse", "--short", "HEAD").stdout.strip()

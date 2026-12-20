@@ -278,6 +278,19 @@ class RegistryIntegrityTests(unittest.TestCase):
             self.assertEqual(check_entrypoint_permissions([link]),
                              [f"{link}: not a regular file"])
 
+    def test_shell_scripts_use_portable_shebang(self):
+        """Termux-only interpreter paths break direct execution on Linux."""
+        scripts = [ROOT / "xrm742.sh", ROOT / "src/core/runtime.sh",
+                   *sorted(ROOT.glob("classes[0-9].lib")),
+                   *sorted((ROOT / "src/functions").glob("*.sh")),
+                   *sorted((ROOT / "src/lib").glob("*/*.sh"))]
+        self.assertGreater(len(scripts), 7)
+        for path in scripts:
+            with self.subTest(script=str(path.relative_to(ROOT))):
+                with path.open("rb") as handle:
+                    first = handle.readline().rstrip(b"\n")
+                self.assertEqual(first, b"#!/usr/bin/env bash")
+
     def test_every_enabled_module_has_entry_and_category(self):
         categories = {item["id"] for item in strict_json(ROOT / "src/data/cats.json")["categories"]}
         entries = strict_json(ROOT / "src/data/funcs.json")["functions"]

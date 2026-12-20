@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """MForce OSINT. Authorized, bounded public-data inspection for Termux/Linux."""
-import argparse, ipaddress, json, os, re, shutil, socket, ssl, subprocess, sys, time
+import argparse, http.client, ipaddress, json, os, re, shutil, socket, ssl, subprocess, sys, time
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl
-from urllib.request import Request, build_opener, HTTPRedirectHandler
-from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit, parse_qsl
 
 USER_AGENT = "MForce-OSINT/1.0 (educational and authorized professional inspection)"
 MAX_BYTES = 512*1024
@@ -21,6 +19,9 @@ DOM = {
  'srcdoc':r'\.\s*srcdoc\s*(?:\+?=|\b)',
  'dangerouslySetInnerHTML':r'\bdangerouslySetInnerHTML\b',
 }
+MAX_REDIRECTS = 3
+HTTP_TIMEOUT = 8
+TLS_TIMEOUT = 7
 class Error(Exception): pass
 def safe(x, maximum=140):
     value = re.sub(r'[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]', ' ', str(x)).strip()
@@ -38,11 +39,23 @@ def banner():
     print(r' | |  | |  _|| |_| |  _ <| |___| |___')
     print(r' |_|  |_|_|   \___/|_| \_\\____|_____|')
     print('  E N H A N C E D   F R A M E W O R K')
+def ascii_hostname(name):
+    """Return the IDNA (ASCII) form of a hostname; IP literals pass unchanged."""
+    try: ipaddress.ip_address(name); return name
+    except ValueError: pass
+    try: encoded=name.rstrip('.').encode('idna').decode('ascii')
+    except UnicodeError: raise Error('Invalid hostname: a label is empty, longer than 63 characters or not IDNA-encodable.')
+    if not encoded or len(encoded)>253 or any(not 1<=len(label)<=63 for label in encoded.split('.')):
+        raise Error('Invalid hostname length.')
+    return encoded
 def host(value):
     val=value.strip()
-    val=urlsplit(val).hostname if '://' in val else val.strip('[]').split('/')[0]
+    try: val=urlsplit(val).hostname if '://' in val else val.strip('[]').split('/')[0]
+    except ValueError: raise Error('Invalid public hostname / IP.')
     if not val or len(val)>253 or not re.fullmatch(r'[A-Za-z0-9:._-]+',val): raise Error('Invalid public hostname / IP.')
-    return val.lower().rstrip('.')
+    val=val.lower().rstrip('.')
+    ascii_hostname(val)
+    return val
 def url(value):
     value=value.strip()
     if '://' not in value: value='https://'+value
@@ -51,36 +64,69 @@ def url(value):
     if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password:
         raise Error('Only HTTP(S) without embedded credentials is supported.')
     if not ('.' in parsed.hostname or ':' in parsed.hostname): raise Error('Use a fully qualified public hostname.')
+    ascii_hostname(parsed.hostname)
     if port not in (None,80,443,8080,8443): raise Error('Unsupported port.')
     if len(value)>2000 or any(k.lower() in SENSITIVE for k,v in parse_qsl(parsed.query)):
         raise Error('Remove sensitive query parameters / overly long URLs.')
     return urlunsplit((parsed.scheme,parsed.netloc,parsed.path,parsed.query,''))
 def public(hostname,port):
+    """Resolve and require only global addresses; return them for pinning."""
     try: answers=socket.getaddrinfo(hostname,port,type=socket.SOCK_STREAM)
-    except OSError as e: raise Error('Host lookup failed: '+safe(e))
-    if not answers or any(not ipaddress.ip_address(a[4][0]).is_global for a in answers):
+    except UnicodeError: raise Error('Host lookup failed: invalid hostname (IDNA encoding).')
+    except (OSError,ValueError) as e: raise Error('Host lookup failed: '+safe(e))
+    addresses=sorted({ipaddress.ip_address(a[4][0].split('%')[0]) for a in answers},key=lambda x:(x.version,int(x)))
+    if not addresses or any(not address.is_global for address in addresses):
         raise Error('Private, local or non-public targets are blocked.')
-class StopRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl): return None
-def request(target, limit=MAX_BYTES):
+    return [str(address) for address in addresses]
+class PinnedHTTP(http.client.HTTPConnection):
+    """Connect to the validated address; Host header stays the hostname."""
+    def __init__(self,address,hostname,port,timeout):
+        super().__init__(hostname,port=port,timeout=timeout);self.address=address
+    def connect(self):self.sock=socket.create_connection((self.address,self.port),self.timeout)
+class PinnedHTTPS(http.client.HTTPSConnection):
+    """Connect to the validated address; SNI and certificate check use the hostname."""
+    def __init__(self,address,hostname,port,timeout):
+        super().__init__(hostname,port=port,timeout=timeout,context=ssl.create_default_context());self.address=address
+    def connect(self):
+        raw=socket.create_connection((self.address,self.port),self.timeout)
+        try:self.sock=self._context.wrap_socket(raw,server_hostname=self.host)
+        except BaseException:raw.close();raise
+def default_port(p): return p.port or (443 if p.scheme=='https' else 80)
+def origin_of(target):
+    p=urlsplit(target);return (p.scheme,(p.hostname or '').lower(),default_port(p))
+def fetch_once(target,address,limit):
+    """One GET to the pinned address; body is read only for non-redirects."""
+    p=urlsplit(target);port=default_port(p);hostname=ascii_hostname(p.hostname)
+    path=quote((p.path or '/')+('?'+p.query if p.query else ''),safe="/%:@!$&'()*+,;=-._~?")
+    host_header=('['+hostname+']' if ':' in hostname else hostname)+(':'+str(p.port) if p.port else '')
+    conn=(PinnedHTTPS if p.scheme=='https' else PinnedHTTP)(address,hostname,port,HTTP_TIMEOUT)
+    try:
+        conn.request('GET',path,headers={'Host':host_header,'User-Agent':USER_AGENT,'Accept':'text/html,application/json,*/*','Connection':'close'})
+        r=conn.getresponse();code=r.status
+        h={k.lower():v for k,v in r.getheaders()}
+        data=b'' if 300<=code<400 and h.get('location') else r.read(limit+1)
+        return code,h,data
+    except (OSError,ValueError,http.client.HTTPException) as e: raise Error('HTTP request failed: '+safe(e))
+    finally: conn.close()
+def request(target, limit=MAX_BYTES, same_origin=False):
+    """Bounded GET with at most three validated redirects.
+
+    Every hop is resolved, checked for public addresses and connected to the
+    validated IP (DNS answers cannot change between check and connection).
+    With same_origin=True a redirect to another scheme/host/port is refused.
+    """
     target=url(target)
-    opener=build_opener(StopRedirect())
     start=time.monotonic()
-    original=urlsplit(target).scheme
-    for hop in range(4):
+    original=urlsplit(target).scheme;first=origin_of(target)
+    for hop in range(MAX_REDIRECTS+1):
         p=urlsplit(target)
-        public(p.hostname,p.port or (443 if p.scheme=='https' else 80))
-        try: r=opener.open(Request(target,headers={'User-Agent':USER_AGENT,'Accept':'text/html,application/json,*/*'}),timeout=8)
-        except HTTPError as e: r=e
-        except (URLError,OSError,ValueError) as e: raise Error('HTTP request failed: '+safe(e))
-        with r:
-            code=getattr(r,'status',getattr(r,'code',0))
-            h={k.lower():v for k,v in r.headers.items()}
-            if 300<=code<400 and h.get('location'):
-                nxt=url(urljoin(target,h['location']))
-                if original=='https' and urlsplit(nxt).scheme!='https': raise Error('HTTPS downgrade redirected; stopped.')
-                target=nxt; continue
-            data=r.read(limit+1)
+        address=public(p.hostname,default_port(p))[0]
+        code,h,data=fetch_once(target,address,limit)
+        if 300<=code<400 and h.get('location'):
+            nxt=url(urljoin(target,h['location']))
+            if original=='https' and urlsplit(nxt).scheme!='https': raise Error('HTTPS downgrade redirected; stopped.')
+            if same_origin and origin_of(nxt)!=first: raise Error('Cross-origin redirect not followed.')
+            target=nxt; continue
         if len(data)>limit: raise Error('Response exceeds read size limit.')
         return {'url':target,'code':code,'headers':h,'body':data,'elapsed':time.monotonic()-start}
     raise Error('Maximum redirect count exceeded.')
@@ -153,7 +199,7 @@ def js_check(r,p):
             if (parsed.scheme,parsed.hostname,parsed.port)!=(origin.scheme,origin.hostname,origin.port) or absolute in seen:continue
             if any(k.lower() in SENSITIVE for k,v in parse_qsl(parsed.query)):continue
             seen.add(absolute);attempts+=1
-            try: source=request(absolute,160*1024)
+            try: source=request(absolute,160*1024,same_origin=True)
             except Error:continue
             if source['code']==429: break
             if source['code']!=200:continue
@@ -199,6 +245,7 @@ def api(r):
 def dns(target):
     name=host(target);section('DNS / public resolver');line('Hostname',name)
     try:records=socket.getaddrinfo(name,None,type=socket.SOCK_STREAM)
+    except UnicodeError:raise Error('DNS error: invalid hostname (IDNA encoding).')
     except OSError as e:raise Error('DNS error: '+safe(e))
     for fam,label in ((socket.AF_INET,'A'),(socket.AF_INET6,'AAAA')):
         vals=sorted({a[4][0] for a in records if a[0]==fam})
@@ -215,7 +262,8 @@ def ip(target):
     name=host(target);section('IP / network intelligence')
     try:ips=[ipaddress.ip_address(name)]
     except ValueError:
-        try:ips=[ipaddress.ip_address(a[4][0]) for a in socket.getaddrinfo(name,None,type=socket.SOCK_STREAM)]
+        try:ips=[ipaddress.ip_address(a[4][0].split('%')[0]) for a in socket.getaddrinfo(name,None,type=socket.SOCK_STREAM)]
+        except UnicodeError:raise Error('IP resolution failed: invalid hostname (IDNA encoding).')
         except OSError as e:raise Error('IP resolution failed: '+safe(e))
     for address in sorted(set(ips),key=lambda x:(x.version,int(x)))[:10]:
         line('Address',address);line('Family / scope','IPv'+str(address.version)+' / '+('PUBLIC' if address.is_global else 'NON-PUBLIC'))
@@ -225,9 +273,9 @@ def ip(target):
     note('Use RDAP for public registration and allocation information.')
 def tls(target):
     dest=url(target);p=urlsplit(dest);hostname=p.hostname;port=p.port or 443
-    public(hostname,port);section('TLS / verified handshake')
+    address=public(hostname,port)[0];section('TLS / verified handshake')
     try:
-        with socket.create_connection((hostname,port),timeout=7) as conn:
+        with socket.create_connection((address,port),timeout=TLS_TIMEOUT) as conn:
             with ssl.create_default_context().wrap_socket(conn,server_hostname=hostname) as s:
                 c=s.getpeercert();line('Trust','Verified against system CA store');line('TLS',s.version())
                 line('Cipher',(s.cipher() or ('unknown',))[0])

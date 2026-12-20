@@ -510,3 +510,54 @@ table.data code { background: var(--panel-2); padding: 1px 6px; border-radius: 4
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   [data-aos] { opacity: 1 !important; transform: none !important; }
 }
+/* ---------- Account menu link, auth notice ---------- */
+.acct-menu a { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 12px; border-radius: 7px; color: var(--ink-2); font-size: 13px; text-decoration: none; }
+.acct-menu a:hover, .acct-menu a:focus-visible { background: var(--panel-2); color: var(--ink); }
+.auth-notice { margin: 14px 0 0; color: var(--ink-3); font-size: 11.5px; line-height: 1.5; }
+.auth-notice a { color: var(--accent); }
+
+/* ---------- Konto page ---------- */
+.konto-privacy { margin-top: 22px; }
+.konto-privacy h3 { display: flex; align-items: center; gap: 8px; }
+.konto-privacy ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13.5px; line-height: 1.68; }
+.konto-privacy li + li { margin-top: 6px; }
+.konto-status { margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink-2); font-size: 13px; }
+.konto-status[hidden] { display: none; }
+.konto-alert { background: #1c0f0f; border-color: #4a1f1f; color: var(--bad); }
+.konto-identity { display: flex; flex-direction: column; gap: 4px; }
+.konto-email { color: var(--ink-2); font-size: 13px; word-break: break-all; }
+.konto-meta { color: var(--ink-3); font: 11px var(--mono); }
+.konto-signout { margin-top: 12px; }
+.konto-section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.konto-tutorial { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.konto-tutorial.is-done { opacity: .65; }
+.konto-tutorial input { accent-color: var(--accent); width: 18px; height: 18px; }
+.konto-tutorial label { flex: 1; cursor: pointer; }
+.konto-tutorial span { color: var(--ink-3); font: 11px var(--mono); }
+.konto-progress { margin-top: 14px; }
+.konto-progress-track { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.konto-progress-track div { height: 100%; background: var(--accent); }
+.konto-progress p { margin-top: 6px; color: var(--ink-3); font: 11px var(--mono); }
+.konto-empty { padding: 26px; color: var(--ink-2); text-align: center; }
+.konto-date { color: var(--ink-3); font: 11px var(--mono); white-space: nowrap; }
+.konto-danger { color: var(--bad); }
+.konto-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.konto-form-grid + .auth-field { margin-top: 10px; }
+.konto-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.konto-footnote { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.konto-footnote p { margin: 0; }
+
+/* ---------- Privacy page ---------- */
+.privacy-shell { padding: 56px 0 72px; }
+.privacy-toc { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 28px; font: 12px var(--mono); }
+.privacy-toc a { color: var(--accent); }
+.privacy-section { padding: 26px 0; border-top: 1px solid var(--line-soft); max-width: 860px; }
+.privacy-section h2 { margin: 0 0 10px; font-size: 21px; letter-spacing: -.02em; }
+.privacy-section p, .privacy-section li { color: var(--ink-2); font-size: 14px; line-height: 1.7; }
+.privacy-section ul { padding-left: 18px; }
+.privacy-section a, .section-head p a { color: var(--accent); }
+
+@media (max-width:760px) {
+  .konto-form-grid { grid-template-columns: 1fr; }
+  .privacy-shell { padding: 36px 0 48px; }
+}

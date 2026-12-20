@@ -59,7 +59,17 @@ done
 find src -name '*.sh' -exec bash -c '
     for script do bash -n "$script" || exit 1; done
 ' _ {} +
-node --check web/js/main.js
+for script in web/js/*.js; do
+    node --check "$script" || exit 1
+done
+node tests/site_interactions.js
+```
+
+The Local dashboard has its own tests. They need the pinned packages from
+`src/local_health/requirements.txt` and a regular (non-root) user:
+
+```bash
+python3 -m unittest discover -s src/local_health/tests -v
 ```
 
 ## Project layout
@@ -99,8 +109,12 @@ header presence and suspicious JavaScript patterns are not confirmed exploits.
 Use semantic HTML, accessible labels, keyboard navigation, sufficient
 contrast, responsive layouts and `prefers-reduced-motion`. Keep the website
 static; it must not secretly execute security scans. Prefer local assets,
-avoid third-party trackers and explain any new external requests. Run the
-website tests and manually check mobile and desktop layouts.
+avoid additional third-party trackers and explain any new external requests.
+The site already loads Google AdSense and Firebase Authentication; a new
+external host must be documented in `web/html/datenschutz.html` and
+`DSGVO/DATENFLUESSE.md`, otherwise `tests/test_website.py` fails. Pin CDN
+libraries to a fixed version (no `@latest`). Run the website tests and
+manually check mobile and desktop layouts.
 
 ## Pull-request checklist
 

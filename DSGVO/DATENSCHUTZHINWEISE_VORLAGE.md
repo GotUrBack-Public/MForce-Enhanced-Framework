@@ -48,6 +48,20 @@ bereitgestellt. Daraus folgt **keine** Aussage darüber, welche
 Verträge und Transfergarantien für eine individuelle
 Organisation vorliegen.
 
+Der aktuelle Website-Code bindet folgende Empfänger ein, die in einer
+veröffentlichten Erklärung zu benennen sind, solange sie verwendet werden:
+
+- **Google AdSense** (Google Ireland Limited / Google LLC) auf allen
+  Seiten unter `web/html/`: Werbung, Cookies bzw. ähnliche Kennungen,
+  Geräte- und Nutzungsdaten. **[Rechtsgrundlage, Einwilligungslösung
+  und Drittlandtransfer eintragen.]**
+- **Firebase Authentication** (Google) für Registrierung und Anmeldung:
+  E-Mail-Adresse, Passwort, Anzeigename, Telefonnummer mit reCAPTCHA
+  oder Google-Konto, IP-Adresse und Anmeldetoken. **[Vertragsgrundlage,
+  Auftragsverarbeitung und Speicherdauer im Firebase-Projekt eintragen.]**
+- **Google Fonts, unpkg, cdnjs (Cloudflare)** für Schriften und
+  Bibliotheken: IP-Adresse und Request-Metadaten.
+
 ## 6. Speicherdauer
 
 **[Pro Datenkategorie Frist oder nachvollziehbare Kriterien
@@ -69,9 +83,23 @@ für den tatsächlichen Verantwortlichen ergänzen.]**
 
 **[Tatsächlich eingesetzte Cookies, Local Storage, Analytics,
 CDNs, eingebettete Inhalte und sonstige Dienste prüfen.]**
-Der aktuell im Repository dokumentierte statische Website-Code
-enthält kein eigenes Analytics-Skript; dies ersetzt keine
-Prüfung des Hostings und des real ausgelieferten Angebots.
+
+Stand des Repository-Codes, der eine eigene Prüfung des real
+ausgelieferten Angebots nicht ersetzt:
+
+- Es gibt kein projekteigenes Analytics-Skript. Die Firebase-Konfiguration
+  enthält eine `measurementId`, das Analytics-SDK wird aber nicht geladen.
+- **Google AdSense** wird auf allen Seiten geladen und kann Cookies bzw.
+  ähnliche Kennungen setzen und Nutzungsdaten verarbeiten. Ob und wie
+  eine Einwilligung eingeholt wird, ist **[eintragen]**.
+- **Firebase Authentication** speichert Anmeldetoken im Browser
+  (IndexedDB/LocalStorage), solange Nutzer angemeldet sind.
+- Die Konto-Seite speichert Fortschritt, Scan-Profile und Einstellungen
+  im LocalStorage (`mforce_tutorial_progress:<uid>`,
+  `mforce_scan_profiles:<uid>`, `mforce_settings:<uid>`); diese Daten
+  verlassen den Browser nicht durch den Projektcode.
+- Eine technische Übersicht für Besucher bietet `web/html/datenschutz.html`;
+  sie ist keine Datenschutzerklärung im Sinne der Art. 13/14 DSGVO.
 
 ## 10. Aktualisierung
 

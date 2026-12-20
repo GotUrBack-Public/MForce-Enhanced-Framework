@@ -15,6 +15,8 @@ category_description() {
         file) printf 'File operations (planned)' ;;
         cfg) printf 'Application options (planned)' ;;
         upd) printf 'Check and install official updates with a progress display' ;;
+        defensive) printf 'Offline checks of local files and configuration' ;;
+        offensive) printf 'Bounded audits of systems you are authorized to test' ;;
         *) printf 'Explore the available modules' ;;
     esac
 }
@@ -35,9 +37,9 @@ load_categories() {
 draw_page() {
     local i note selected_id count
     ((SELECTED < ${#CATEGORIES[@]})) && LAST_CATEGORY=$SELECTED
-    mf_ui_header 'MAIN MENU' "$(mf_ui_platform) / $MF_VERSION"
+    mf_ui_header 'MODULE WORKSPACES' "$(mf_ui_platform) / $MF_VERSION"
     if ((MF_UI_COLS >= 63 && MF_UI_LINES >= 35)); then mf_ui_logo; fi
-    mf_ui_text 'Choose a workspace. All operations run locally.' bright
+    mf_ui_text 'Choose a workspace. Modules run locally as separate processes.' bright
     mf_ui_gap
     mf_ui_section 'WORKSPACES'
     for i in "${!CATEGORIES[@]}"; do
@@ -62,7 +64,7 @@ draw_page() {
             mf_ui_text 'Version, source, platform and licensing'
         fi
     fi
-    mf_ui_footer 'UP/DOWN or J/K  Navigate  |  ENTER  Open  |  ?  Help  |  Q  Exit' 'ARROWS  ENTER  ? HELP  Q EXIT'
+    mf_ui_footer 'UP/DOWN or J/K  Navigate  |  ENTER  Open  |  ?  Help  |  Q  Tool manager' 'ARROWS  ENTER  ? HELP  Q BACK'
 }
 
 launch() {
@@ -80,6 +82,7 @@ main() {
         draw_page
         mf_read_key QUIT
         case "$MF_KEY" in
+            # Leaving the workspace menu returns to the tool manager (the parent process).
             EOF|QUIT) cleanup ;;
             UP) ((SELECTED=(SELECTED+${#MENU_ITEMS[@]}-1)%${#MENU_ITEMS[@]})) ;;
             DOWN) ((SELECTED=(SELECTED+1)%${#MENU_ITEMS[@]})) ;;

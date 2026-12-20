@@ -7,5 +7,5 @@
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
   "permission": "passive-network",
-  "description": "Reserved OSINT search module; currently disabled in the legacy registry."
+  "description": "Reserved module ID for an OSINT search; not implemented yet."
 }

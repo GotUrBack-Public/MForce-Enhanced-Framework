@@ -1,7 +1,7 @@
 # MForce modular architecture — Phase 1
 
 The existing interactive Bash runtime, entrypoints and public tool registry
-remain unchanged. This phase adds a **read-only, manifest-based discovery
+keep their public interfaces. This phase adds a **read-only, manifest-based discovery
 layer** under `src/plugins/` and a dependency-free Python developer CLI.
 
 ## Layout
@@ -11,11 +11,11 @@ layer** under `src/plugins/` and a dependency-free Python developer CLI.
 | `src/plugins/<category>/<id>/manifest.json` | Independently discoverable module descriptor |
 | `src/plugins/<category>/<id>/README.md` | Module-specific contract and safety notes |
 | `src/mforce/catalog/` | Strict JSON parsing, discovery, filtering |
-| `src/mforce/contracts/` | Versioned manifest schema |
-| `src/mforce/compat/` | Existing shell wrapper and metadata layout |
-| `src/mforce/diagnostics/` | Drift, missing files and duplicate-ID detection |
-| `src/mforce/security/` | Declarative risk/permission labels |
-| `src/mforce/platform/` | Optional runtime dependency diagnostics |
+| `src/mforce/contracts/` | Versioned manifest schema; the loader derives its rules from it |
+| `src/mforce/compat/` | Existing shell wrapper, library and metadata layout; `<id>.conf` parser matching `src/core/runtime.sh` |
+| `src/mforce/diagnostics/` | Drift, missing or invalid module files and duplicate-ID detection |
+| `src/mforce/security/` | Allowed permission labels per category |
+| `src/mforce/platform/` | Host command diagnostics for `doctor --runtime` |
 | `src/mforce/metrics/` | Reproducible file/folder milestone tracking |
 | `src/mforce/reports/` | Human-readable diagnostics |
 | `src/mforce/config/` | Repository-root resolution |
@@ -37,8 +37,16 @@ python3 -m src.mforce stats --json
 ```
 
 The CLI accepts `--root PATH` before the subcommand for isolated test
-fixtures. The `doctor` command exits nonzero for integrity errors. Missing
-host dependencies are warnings when `--runtime` is requested.
+fixtures. The `doctor` command exits nonzero for integrity errors, including
+a missing library script, an invalid `<id>.conf` or metadata that is not a
+JSON object; the full list is in
+[What doctor verifies](MODULE_AUTHORING.md#what-doctor-verifies). With
+`--runtime`, missing `bash`, `jq` or `python3` (or bash older than 4) are
+errors; missing `stty`, `tput` or `ip` are warnings.
+
+The Bash runtime applies the same configuration rules: when
+`mf_module_resources` rejects a module it prints one `ERROR: ...` line naming
+the module and the problem instead of exiting silently.
 
 ## Migration strategy
 

@@ -6,11 +6,14 @@ Inspect HTTP reflection behavior on explicitly authorized targets.
 
 - Category: `offensive`
 - Legacy entrypoint: `src/functions/ref403.sh`
-- Legacy metadata: `src/lib/ref403/ref403.json` (present and verified by doctor)
+- Library script: `src/lib/ref403/ref403.sh`
+- Legacy metadata: `src/lib/ref403/ref403.json`, `ref403.conf` and `ref403.help` (present and [verified by doctor](../../../../docs/MODULE_AUTHORING.md#what-doctor-verifies))
 - Registry state: **enabled**
 - Permission classification: `authorized-network`
 
-The manifest is **declarative** and does not grant authorization or bypass existing runtime checks. Discovery never executes the module. The original Bash module remains the implementation and is unchanged by this phase.
+The manifest is **declarative** and does not grant authorization or bypass existing runtime checks. Discovery never executes the module. The Bash wrapper and library script remain the implementation.
+
+Requests are bounded and require explicit authorization at runtime; only test targets you own or are permitted to assess.
 
 ## Read-only inspection
 

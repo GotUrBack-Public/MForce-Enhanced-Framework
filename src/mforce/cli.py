@@ -14,9 +14,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m src.mforce")
     parser.add_argument("--root", type=Path, default=default_root())
     subs = parser.add_subparsers(dest="command", required=True)
-    check = subs.add_parser("doctor", help="Check manifests and shell registry")
-    check.add_argument("--json", action="store_true")
-    check.add_argument("--runtime", action="store_true")
+    check = subs.add_parser(
+        "doctor", help="Check manifests, registry and module files (read-only)",
+        description="Verify that manifests, src/data registries and every enabled "
+                    "module's wrapper, library script, metadata, configuration and "
+                    "help agree. Nothing is executed or modified.")
+    check.add_argument("--json", action="store_true", help="print a JSON report")
+    check.add_argument("--runtime", action="store_true",
+                       help="also check host commands; missing required commands fail")
     catalog = subs.add_parser("catalog", help="List registered plugins")
     catalog.add_argument("--category")
     catalog.add_argument("--enabled-only", action="store_true")

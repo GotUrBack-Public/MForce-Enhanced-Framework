@@ -5,6 +5,7 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -13,3 +14,29 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y jq python3
       - name: Run syntax, configuration and terminal regression tests
         run: python3 -m unittest discover -s tests -v
+
+  python-compat:
+    name: Python ${{ matrix.python-version }} syntax compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile every tracked Python file
+        run: |
+          git ls-files -z -- '*.py' | python -I -c '
+          import sys
+          paths = [p for p in sys.stdin.read().split("\0") if p]
+          for path in paths:
+              with open(path, encoding="utf-8") as handle:
+                  compile(handle.read(), path, "exec")
+          print(f"Compiled {len(paths)} Python files on {sys.version.split()[0]}.")
+          '

@@ -6,6 +6,6 @@
   "enabled": true,
   "version": "1.0.0",
   "interface": "legacy-shell-v1",
-  "permission": "passive-network",
-  "description": "Summarize local network interfaces and connectivity context."
+  "permission": "local",
+  "description": "Show local network interfaces and the host name without sending network requests."
 }

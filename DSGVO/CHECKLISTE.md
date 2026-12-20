@@ -21,6 +21,12 @@
 - [ ] Empfänger, Hosting, RDAP, DNS, GitHub und Drittlandtransfers
       einschließlich Art. 44 ff. bewertet.
 - [ ] Löschfristen und Verantwortliche für die Löschung festgelegt.
+- [ ] Für den Website-Betrieb: Google AdSense (alle Seiten) und Firebase
+      Authentication (Anmeldung) in Datenschutzhinweisen benannt,
+      Einwilligungsbedarf für Cookies/Kennungen (§ 25 TDDDG) geprüft und
+      Drittlandübermittlung an Google bewertet.
+- [ ] Local dashboard: Berichtsablage `~/.mforce-local/` in Lösch- und
+      Backup-Konzept aufgenommen.
 - [ ] Lokale MariaDB ist standardmäßig aus. Falls ausdrücklich mit
       `MF_DB_ENABLE=1` aktiviert: Speicherort, Berechtigungen, Retention,
       manuelle Löschung und Backups prüfen. `MF_DB_DISABLE=1` erzwingt Opt-out.

@@ -12,7 +12,7 @@ etwaiger gesetzlicher Pflichten festlegen.
 | Terminal-Ausgabe | Wird angezeigt, nicht als zentraler MForce-Bericht gespeichert | Anwender; Terminal-Scrollback und Aufzeichnung prüfen |
 | Temporäre Sitzungsdatei | Bei regulärem Beenden entfernt; Absturz/SIGKILL kann Reste hinterlassen | Lokale Installation |
 | `--output`-Dateien | Bleiben am gewählten Speicherort | Anwender |
-| Lokale MariaDB (`mforce_logs.module_runs`) | Standardmäßig aus; bei `MF_DB_ENABLE=1` nur Modul-ID, Exit-Code, Zeitstempel; frühere Rohdaten werden beim nächsten aktivierten Start geleert und Metadaten nach 7 Tagen (1–365 konfigurierbar) bereinigt | Anwender; `MF_DB_DISABLE=1` erzwingt Opt-out, manuelle Retention und Backups prüfen |
+| Lokale MariaDB (`mforce_logs.module_runs`) | Standardmäßig aus; bei `MF_DB_ENABLE=1` nur Modul- bzw. Tool-ID (z. B. `sys193`, `nmap`), Exit-Code, Zeitstempel (UTC); frühere Rohdaten werden beim nächsten aktivierten Start geleert und Metadaten nach 7 Tagen (1–365 konfigurierbar) bereinigt | Anwender; `MF_DB_DISABLE=1` erzwingt Opt-out, manuelle Retention und Backups prüfen |
 | Umgeleitete Ausgaben (`>`, `tee`) | Bleiben bis zur manuellen Löschung | Anwender |
 | Shell-History | Abhängig von der verwendeten Shell und deren Einstellungen | Anwender |
 | Git-Commits / Pull Requests / Issues | Können langfristig erhalten bleiben, auch nach späterem Entfernen | Repository-Betreiber und Plattform |
@@ -30,6 +30,24 @@ Exit-Code und Zeitstempel. Frühere Rohdaten werden beim nächsten
 aktivierten Start geleert, Metadaten nach standardmäßig sieben Tagen
 bereinigt (`MF_DB_RETENTION_DAYS=1..365`). Ohne erneuten aktivierten
 Start werden Daten nicht automatisch gelöscht.
+
+**Wann wird geschrieben?** Ein Eintrag entsteht, wenn ein Modul über die
+Modul-Arbeitsbereiche (Tool Manager → *Module workspaces*) ausgeführt wird
+(Modul-ID, z. B. `sys193`) und wenn ein Scan über den Tool Manager läuft
+(Tool-ID `nmap`). Ziel-Hosts, URLs, Pfade und Ausgaben werden nicht
+gespeichert. Module, die direkt über `bash src/functions/<modul>.sh`
+gestartet werden, erzeugen keinen Eintrag.
+
+**Zeitbasis: UTC.** `started_at` ist eine MariaDB-`TIMESTAMP`-Spalte und
+wird intern in UTC gespeichert. Der Server startet mit
+`--default-time-zone=+00:00`; jede Bereinigung setzt zusätzlich für ihre
+eigene Sitzung `time_zone = '+00:00'` und vergleicht mit
+`UTC_TIMESTAMP() - INTERVAL n DAY`. Die automatische Bereinigung beim Start
+(`src/core/mariadb.sh`) und der manuelle Helfer
+(`scripts/mariadb-retention.sh`) verwenden dieselbe Regel. Die
+Aufbewahrungsdauer ist damit unabhängig von der Zeitzone des Geräts und von
+Sommer-/Winterzeitwechseln: „älter als n Tage“ bedeutet n × 24 Stunden vor
+dem aktuellen UTC-Zeitpunkt.
 
 **Protokollierung bei Bedarf ausdrücklich aktivieren:**
 
@@ -59,7 +77,7 @@ bash scripts/mariadb-retention.sh --days 30 --execute
 ```
 
 Der erste Aufruf ist ein Dry-Run. Der zweite entfernt ausschließlich
-Datenbankzeilen, deren `started_at` älter als die gewählte Zahl
+Datenbankzeilen, deren `started_at` (UTC) älter als die gewählte Zahl
 von Tagen ist. Der manuelle Helfer ist **nicht automatisch geplant**. Bei
 `MF_DB_ENABLE=1` findet zusätzlich die oben beschriebene Bereinigung
 beim Datenbankstart statt. Keine dieser Maßnahmen löscht Backups,

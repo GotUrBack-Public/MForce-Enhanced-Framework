@@ -62,6 +62,11 @@ checklist and **uncompleted legal templates**.
 The repository does **not** claim universal GDPR/DSGVO compliance.
 Website hosting and third-party endpoints may process connection
 metadata; local shell history and manually exported reports may persist.
+The project website loads Google AdSense on every page and uses Firebase
+Authentication (Google) for accounts, which processes the e-mail address,
+password, phone number or Google identity used to sign in. The technical
+overview is in [web/html/datenschutz.html](web/html/datenschutz.html) and
+[DSGVO/DATENFLUESSE.md](DSGVO/DATENFLUESSE.md).
 
 ## 6. Vulnerability reports
 

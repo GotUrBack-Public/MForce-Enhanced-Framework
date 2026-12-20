@@ -6,11 +6,12 @@ Inspect DNS records for a specified domain.
 
 - Category: `net`
 - Legacy entrypoint: `src/functions/dns211.sh`
-- Legacy metadata: `src/lib/dns211/dns211.json` (present and verified by doctor)
+- Library script: `src/lib/dns211/dns211.sh`
+- Legacy metadata: `src/lib/dns211/dns211.json`, `dns211.conf` and `dns211.help` (present and [verified by doctor](../../../../docs/MODULE_AUTHORING.md#what-doctor-verifies))
 - Registry state: **enabled**
 - Permission classification: `passive-network`
 
-The manifest is **declarative** and does not grant authorization or bypass existing runtime checks. Discovery never executes the module. The original Bash module remains the implementation and is unchanged by this phase.
+The manifest is **declarative** and does not grant authorization or bypass existing runtime checks. Discovery never executes the module. The Bash wrapper and library script remain the implementation.
 
 ## Read-only inspection
 

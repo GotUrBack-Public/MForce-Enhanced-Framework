@@ -1,5 +1,7 @@
 /* MForce Enhanced Framework — shared site interactions.
-   No network requests, no tracking. Progressive enhancement only. */
+   This script makes no network requests and does no tracking itself.
+   Progressive enhancement only. Third-party scripts loaded by the pages
+   (Google AdSense, Firebase in auth.js) are documented in datenschutz.html. */
 (() => {
   'use strict';
 
@@ -106,9 +108,13 @@
   // instead of silently doing nothing.
   document.querySelectorAll('[data-auth-toggle]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
       e.stopPropagation();
-      if (window.auth && window.auth.currentUser) {
-        // Signed in → go straight to the account dashboard.
+      const signedIn = Boolean(window.auth && window.auth.currentUser);
+      if (signedIn && typeof window.toggleMenu === 'function') {
+        // Signed in → account menu with "My account" and "Sign out".
+        window.toggleMenu(btn);
+      } else if (signedIn) {
         window.location.href = 'konto.html';
       } else if (typeof window.openAuthModal === 'function') {
         window.openAuthModal();

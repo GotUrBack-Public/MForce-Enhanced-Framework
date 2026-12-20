@@ -29,7 +29,7 @@ draw_page() {
     mf_ui_text 'Open-source terminal tools with a modular Bash core.'
     mf_ui_text 'Designed for Termux and Linux environments.'
     mf_ui_text 'Review source before running tools on your machine.'
-    mf_ui_footer 'ENTER / Q  Back to main menu'
+    mf_ui_footer 'ENTER / Q  Back to module workspaces'
 }
 
 main() {

@@ -16,15 +16,33 @@ docker pull ghcr.io/goturback-public/mforce-enhanced-framework:latest
 docker run --rm -it --network none ghcr.io/goturback-public/mforce-enhanced-framework:latest
 ```
 
+## What the container can do
+
+The image includes Nmap and the runtime dependencies of the bundled modules,
+so the tool manager shows Nmap as `READY`. Automatic dependency installation
+is off (`MF_AUTO_INSTALL_DEPENDENCIES=0`): the container never runs package
+commands at startup and needs neither root nor `sudo`. The menu item
+**Install or upgrade dependencies** reports that `sudo` is unavailable; extend
+the image instead if you need more packages.
+
+With `--network none` the container has only a loopback interface. Offline
+modules (for example the local secret scanner and the XSS payload library)
+work, and Nmap can scan only `127.0.0.1` or `::1` inside the container.
+
 For authorized network checks, replace `--network none` with a network
 configuration suitable for the permitted target; the container defaults to
-Docker's network settings if no network option is specified. Do not grant
-privileged mode or host network access unless explicitly required and approved.
+Docker's network settings if no network option is specified. The Nmap
+profiles are unprivileged connect scans and do not need extra capabilities.
+Do not grant privileged mode or host network access unless explicitly
+required and approved.
 
 The container uses Debian Bookworm, supports amd64 and arm64, runs as an
-unprivileged user and starts the existing CLI through Bash. No change to
-Termux-specific launch scripts is necessary. A terminal is needed for the
-interactive UI (`-it`). Local data does not persist unless you mount a volume.
+unprivileged user and starts `xrm742.sh` directly (portable
+`#!/usr/bin/env bash` shebang). A terminal is needed for the interactive UI
+(`-it`). Local data does not persist unless you mount a volume.
+
+Ctrl+C stops a running scan or module and returns to the menu; it ends the
+session only from the tool manager menu itself.
 
 The GitHub Actions workflow requires the repository's `GITHUB_TOKEN` to have
 `packages: write` access. Repository/org package policies may prevent

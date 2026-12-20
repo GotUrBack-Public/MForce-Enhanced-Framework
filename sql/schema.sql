@@ -1,3 +1,5 @@
+-- started_at is a TIMESTAMP: stored as UTC and compared in UTC by the
+-- retention queries in src/core/mariadb.sh and scripts/mariadb-retention.sh.
 CREATE DATABASE IF NOT EXISTS mforce_logs CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE mforce_logs;
 CREATE TABLE IF NOT EXISTS module_runs (

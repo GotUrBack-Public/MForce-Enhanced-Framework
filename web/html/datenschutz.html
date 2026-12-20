@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Welche Daten die MForce-Website verarbeitet: GitHub Pages, Google AdSense, Firebase Authentication, externe Bibliotheken und LocalStorage.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Datenschutz &amp; Datenflüsse — MForce Enhanced Framework">
+  <meta property="og:description" content="Technische Übersicht der Datenflüsse der MForce-Website.">
+  <meta name="google-adsense-account" content="ca-pub-7992830461968868">
+  <link rel="canonical" href="https://goturback-public.github.io/MForce-Enhanced-Framework/web/html/datenschutz.html">
+  <link rel="icon" type="image/png" href="../../assets/banners/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark.min.css">
+
+  <title>Datenschutz &amp; Datenflüsse — MForce Enhanced Framework</title>
+  <link rel="stylesheet" href="../css/site.css?v=4">
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/bash.min.js"></script>
+  <script defer src="../js/site.js?v=4"></script>
+  <script type="module" src="../js/auth.js?v=4"></script>
+
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7992830461968868" crossorigin="anonymous"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../../" aria-label="MForce home">
+      <span class="brand-mark" aria-hidden="true">MF</span>
+      <span class="brand-text"><strong>MFORCE</strong><small>ENHANCED FRAMEWORK</small></span>
+    </a>
+    <nav class="nav" id="navigation" aria-label="Main navigation">
+      <a href="../../">Home</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="tutorial.html">Tutorials</a>
+      <a href="contributors.html">Contributors</a>
+      <a class="nav-cta" href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework" target="_blank" rel="noopener noreferrer">GitHub <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    </nav>
+    <button class="account-btn" type="button" data-auth-toggle aria-label="Sign in">Sign in</button>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container privacy-shell">
+    <div class="section-head" data-aos="fade-up">
+      <span class="section-kicker">Datenschutz</span>
+      <h1>Datenschutz &amp; Datenflüsse der Website.</h1>
+      <p>Diese Seite beschreibt technisch, welche Dienste beim Besuch dieser Website eingebunden sind und welche Daten dabei anfallen. Sie ist <strong>keine verbindliche Datenschutzerklärung</strong> und keine Rechtsberatung; geprüfte Betreiberangaben fehlen derzeit (siehe <a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/tree/main/DSGVO" target="_blank" rel="noopener noreferrer">DSGVO-Dokumentation</a>).</p>
+    </div>
+
+    <nav class="privacy-toc" aria-label="Inhalt">
+      <a href="#hosting">Hosting</a>
+      <a href="#adsense">Google AdSense</a>
+      <a href="#firebase">Firebase Authentication</a>
+      <a href="#cdn">Externe Bibliotheken</a>
+      <a href="#storage">LocalStorage</a>
+      <a href="#not">Was nicht passiert</a>
+      <a href="#tool">Das Werkzeug selbst</a>
+    </nav>
+
+    <section class="privacy-section" id="hosting" data-aos="fade-up">
+      <h2>Hosting über GitHub Pages</h2>
+      <p>Die Website ist eine statische Seite auf GitHub Pages. Beim Abruf verarbeitet GitHub technisch notwendige Verbindungsdaten wie IP-Adresse, Zeitpunkt, angefragte Adresse und Browserangaben. Diese Protokolle liegen außerhalb des Repositorys und außerhalb der Kontrolle des Quellcodes.</p>
+    </section>
+
+    <section class="privacy-section" id="adsense" data-aos="fade-up">
+      <h2>Google AdSense (alle Seiten)</h2>
+      <p>Jede Seite dieser Website lädt das Werbeskript von Google AdSense (<code>pagead2.googlesyndication.com</code>, Publisher-ID <code>ca-pub-7992830461968868</code>). Das Skript wird von Google ausgeliefert und kann Cookies oder ähnliche Kennungen setzen, Geräte- und Nutzungsdaten wie IP-Adresse, besuchte Seite und Browsermerkmale verarbeiten, weitere Google-Dienste nachladen und Werbung anzeigen. Eine Übermittlung in Drittländer (insbesondere die USA) ist möglich.</p>
+      <p>Das AdSense-Skript läuft im selben Ursprung wie das Anmeldefenster. Wer das vermeiden möchte, kann Werbe- und Skriptblocker verwenden; die Inhalte der Website bleiben lesbar.</p>
+    </section>
+
+    <section class="privacy-section" id="firebase" data-aos="fade-up">
+      <h2>Firebase Authentication (Anmeldung)</h2>
+      <p>Das Anmeldefenster („Sign in“) und die Seite <a href="konto.html">Mein Konto</a> verwenden Firebase Authentication von Google. Damit der Anmeldestatus im Kopfbereich angezeigt werden kann, lädt jede Seite die Firebase-Bibliotheken von <code>www.gstatic.com</code>; Anmeldeanfragen und die Prüfung einer bestehenden Anmeldung gehen an Google-Server.</p>
+      <table class="data">
+        <thead><tr><th>Anmeldeart</th><th>Übermittelte Daten</th></tr></thead>
+        <tbody>
+          <tr><td>E-Mail und Passwort</td><td>E-Mail-Adresse, Passwort, optional Anzeigename; Bestätigungs- und Passwort-Reset-E-Mails versendet Firebase.</td></tr>
+          <tr><td>Google-Konto</td><td>Google-Profilangaben wie Name, E-Mail-Adresse und Profilbild-Adresse über ein Google-Anmeldefenster.</td></tr>
+          <tr><td>Telefonnummer</td><td>Telefonnummer, SMS-Bestätigungscode und eine reCAPTCHA-Prüfung durch Google.</td></tr>
+          <tr><td>Alle Arten</td><td>Technische Verbindungsdaten (z. B. IP-Adresse, Browserangaben) sowie Anmeldetoken, die Firebase im Browser speichert (IndexedDB/LocalStorage), damit Sie angemeldet bleiben.</td></tr>
+        </tbody>
+      </table>
+      <p>Die Konfiguration enthält zwar eine <code>measurementId</code>, das Firebase-Analytics-SDK wird aber nicht geladen. Abmelden ist über das Kontomenü oben rechts oder über „Abmelden“ auf der Konto-Seite möglich.</p>
+    </section>
+
+    <section class="privacy-section" id="cdn" data-aos="fade-up">
+      <h2>Externe Bibliotheken und Schriften</h2>
+      <p>Für Schriften, Symbole, Animationen und Syntaxhervorhebung lädt jede Seite Dateien von Drittanbietern. Diese erhalten dabei mindestens IP-Adresse, Zeitpunkt und Browserangaben.</p>
+      <table class="data">
+        <thead><tr><th>Anbieter</th><th>Adresse</th><th>Zweck</th></tr></thead>
+        <tbody>
+          <tr><td>Google Fonts</td><td><code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code></td><td>Schriftarten Inter, Space Grotesk, JetBrains Mono</td></tr>
+          <tr><td>unpkg</td><td><code>unpkg.com</code></td><td>Lucide-Symbole (feste Version) und AOS-Animationen</td></tr>
+          <tr><td>cdnjs (Cloudflare)</td><td><code>cdnjs.cloudflare.com</code></td><td>highlight.js für Codebeispiele</td></tr>
+          <tr><td>Google (Firebase)</td><td><code>www.gstatic.com</code></td><td>Firebase-Bibliotheken für die Anmeldung</td></tr>
+          <tr><td>Google AdSense</td><td><code>pagead2.googlesyndication.com</code></td><td>Werbung, siehe oben</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="privacy-section" id="storage" data-aos="fade-up">
+      <h2>LocalStorage im Browser</h2>
+      <p>Die Konto-Seite speichert Ihre Angaben ausschließlich im LocalStorage dieses Browsers. MForce überträgt diese Einträge nicht und synchronisiert sie nicht zwischen Geräten.</p>
+      <table class="data">
+        <thead><tr><th>Schlüssel</th><th>Inhalt</th></tr></thead>
+        <tbody>
+          <tr><td><code>mforce_tutorial_progress:&lt;uid&gt;</code></td><td>Abgehakte Tutorials</td></tr>
+          <tr><td><code>mforce_scan_profiles:&lt;uid&gt;</code></td><td>Gespeicherte Scan-Profile (Name, Ziel, Befehl, Datum)</td></tr>
+          <tr><td><code>mforce_settings:&lt;uid&gt;</code></td><td>Standard-Ziel</td></tr>
+        </tbody>
+      </table>
+      <p><code>&lt;uid&gt;</code> ist die Firebase-Benutzerkennung, damit mehrere Konten im selben Browser getrennte Daten haben. Abmelden löscht diese Einträge nicht; auf der Konto-Seite entfernt „Lokale Daten löschen“ sie, ebenso das Löschen der Website-Daten im Browser.</p>
+    </section>
+
+    <section class="privacy-section" id="not" data-aos="fade-up">
+      <h2>Was nicht passiert</h2>
+      <ul>
+        <li>Der projekteigene Code (<code>site.js</code>, <code>konto.js</code>) sendet keine Daten an MForce-Server; es gibt keinen MForce-Server und kein Formular-Backend.</li>
+        <li>Die Website führt keine Netzwerk-Scans aus.</li>
+        <li>Es ist kein eigenes Analytics-Skript eingebunden. Google AdSense und Firebase sind die einzigen eingebundenen Dienste, die Nutzungs- bzw. Anmeldedaten verarbeiten.</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section" id="tool" data-aos="fade-up">
+      <h2>Das Werkzeug selbst</h2>
+      <p>Das MForce-Terminalwerkzeug läuft lokal auf Ihrem Gerät und lädt weder AdSense noch Firebase. Einige Module stellen nach Ihrer Freigabe Verbindungen zu Zielsystemen her. Die vollständige Übersicht steht in <a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/blob/main/DSGVO/DATENFLUESSE.md" target="_blank" rel="noopener noreferrer">DSGVO/DATENFLUESSE.md</a>.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="../../" aria-label="MForce home">
+          <span class="brand-mark" aria-hidden="true">MF</span>
+          <span class="brand-text"><strong>MFORCE</strong><small>ENHANCED FRAMEWORK</small></span>
+        </a>
+        <p>A modular, open-source security and OSINT toolkit for Termux and Linux.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col"><h4>Docs</h4><a href="wiki.html">Wiki</a><a href="tutorial.html">Tutorials</a></div>
+        <div class="footer-col"><h4>Project</h4><a href="contributors.html">Contributors</a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework" target="_blank" rel="noopener noreferrer">GitHub <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues" target="_blank" rel="noopener noreferrer">Issues <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="datenschutz.html">Datenschutz</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© <span id="year">2026</span> MForce Enhanced Framework</span><span>TERMUX + LINUX · MIT</span></div>
+  </div>
+</footer>
+<button class="back-to-top" type="button" aria-label="Back to top" title="Back to top"><i data-lucide="arrow-up" aria-hidden="true"></i></button>
+</body>
+</html>

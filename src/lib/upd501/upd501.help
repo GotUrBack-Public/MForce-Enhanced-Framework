@@ -5,6 +5,13 @@ Requires Git, Python 3, a clean working tree and an official origin remote.
 The updater refuses detached HEAD, other branches, diverged histories,
 local changes and non-official remote URLs.
 
+Accepted origin (owner/repository case-insensitive, optional ".git" and
+one trailing "/"):
+  https://github.com/GotUrBack-Public/MForce-Enhanced-Framework
+  git@github.com:GotUrBack-Public/MForce-Enhanced-Framework.git
+  ssh://git@github.com/GotUrBack-Public/MForce-Enhanced-Framework.git
+Forks, mirrors, other hosts and plain http:// are refused.
+
 Usage:
   bash src/functions/upd501.sh --check
   bash src/functions/upd501.sh
