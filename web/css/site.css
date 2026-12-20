@@ -18,8 +18,8 @@
   /* Ink */
   --ink: #eef0f2;
   --ink-2: #a4aab2;
-  --ink-3: #6d747c;
-  --ink-4: #484e56;
+  --ink-3: #929ba5;
+  --ink-4: #828c96;
 
   /* Signal */
   --accent: #f5b638;
@@ -432,7 +432,7 @@ table.data code { background: var(--panel-2); padding: 1px 6px; border-radius: 4
   border: 1px solid var(--line); background: var(--bg); color: var(--ink);
   font-size: 14px; transition: border-color .15s;
 }
-.auth-field input::placeholder { color: var(--ink-4); }
+.auth-field input::placeholder { color: var(--ink-4); opacity: 1; }
 .auth-field input:focus { border-color: var(--accent); }
 
 .auth-submit {
