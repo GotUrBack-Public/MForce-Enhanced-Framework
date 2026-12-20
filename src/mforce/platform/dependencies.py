@@ -29,6 +29,17 @@ PACKAGES = {
     "git": {"apt": "git", "pkg": "git", "dnf": "git", "pacman": "git", "brew": "git"},
 }
 
+# How each manager refreshes its package index before an install. Running this
+# first is what makes a fresh clone's `apt-get install jq` succeed instead of
+# failing on a stale cache -- the most common first-run dependency failure.
+REFRESH = {
+    "apt": ["apt-get", "update"],
+    "pkg": ["pkg", "update"],
+    "dnf": ["dnf", "makecache"],
+    "pacman": ["pacman", "-Sy"],
+    "brew": ["brew", "update"],
+}
+
 
 def bash_major(path=None):
     """Return the major version of the bash found on PATH, or None."""
@@ -87,3 +98,29 @@ def install_plan(names, manager):
         "brew": ["brew", "install"],
     }[manager]
     return packages, base + packages
+
+
+def refresh_command(manager):
+    """Return the argv that refreshes *manager*'s package index, or []."""
+    return list(REFRESH.get(manager, []))
+
+
+def install_commands(names, manager, use_sudo=False):
+    """Return the ordered argv commands to install *names* with *manager*.
+
+    The list is ``[refresh, install]`` (refresh omitted when the manager has
+    none). ``use_sudo`` prefixes each command with ``sudo`` for a non-root
+    operator. Returns ``[]`` when nothing is installable, so callers can treat
+    an empty result as "nothing to do". Runs nothing itself.
+    """
+    _packages, install = install_plan(names, manager)
+    if not install:
+        return []
+    commands = []
+    refresh = refresh_command(manager)
+    if refresh:
+        commands.append(refresh)
+    commands.append(install)
+    if use_sudo:
+        commands = [["sudo"] + command for command in commands]
+    return commands

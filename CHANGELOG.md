@@ -1,7 +1,7 @@
 # Changelog
 
 This project is in early development. The canonical application version is
-defined in [cfg/zrk391.json](cfg/zrk391.json), currently **v0.14.2** (Major Update, 2026-12-20).
+defined in [cfg/zrk391.json](cfg/zrk391.json), currently **v0.14.3** (2026-12-20).
 Git history and merged pull requests provide the authoritative sequence of
 changes; this file is a high-level summary, not a claim that a new release
 tag has been published.
@@ -9,6 +9,17 @@ tag has been published.
 ## Unreleased
 
 - No unreleased changes yet.
+
+## v0.14.3 (2026-12-20) — Stable
+
+### Fixed
+- Arrow-key navigation now redraws the whole screen on every key, shows a detail panel that explains the highlighted row as you move, and opens multi-line command output (info, reports, the audit trail) in a scrollable pager instead of a single status line.
+- Running a module or external tool from the navigation now suspends curses, runs the tool on a clean terminal and restores the menu afterwards, so a tool's own output no longer corrupts the display.
+- Dependency install now refreshes the package index first (`apt-get update` and the equivalents), which fixes the common first-run failure where a missing `jq` was reported but could not be installed; the `./mforce` prompt now defaults to yes.
+
+### Added
+- `python3 -m src.mforce deps --install` installs the missing required dependencies with the detected package manager (index refresh first, `sudo` when needed); `./mforce` uses it.
+- `dependencies.refresh_command()` and `dependencies.install_commands()` with tests.
 
 ## v0.14.2 (2026-12-20) — Major Update
 

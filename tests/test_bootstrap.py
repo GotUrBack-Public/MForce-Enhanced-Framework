@@ -36,6 +36,24 @@ class DependencyPlanTests(unittest.TestCase):
         self.assertEqual(dependencies.install_plan(["jq"], "pacman")[1][:2], ["pacman", "-S"])
         self.assertEqual(dependencies.install_plan(["unknowncmd"], "apt"), ([], []))
 
+    def test_refresh_command_per_manager(self):
+        self.assertEqual(dependencies.refresh_command("apt"), ["apt-get", "update"])
+        self.assertEqual(dependencies.refresh_command("pacman"), ["pacman", "-Sy"])
+        self.assertEqual(dependencies.refresh_command("nonsense"), [])
+
+    def test_install_commands_refresh_then_install(self):
+        commands = dependencies.install_commands(["jq"], "apt")
+        self.assertEqual(commands, [["apt-get", "update"], ["apt-get", "install", "-y", "jq"]])
+
+    def test_install_commands_sudo_prefix(self):
+        commands = dependencies.install_commands(["jq"], "apt", use_sudo=True)
+        self.assertTrue(all(cmd[0] == "sudo" for cmd in commands))
+        self.assertEqual(commands[-1], ["sudo", "apt-get", "install", "-y", "jq"])
+
+    def test_install_commands_empty_when_nothing_installable(self):
+        self.assertEqual(dependencies.install_commands(["unknowncmd"], "apt"), [])
+        self.assertEqual(dependencies.install_commands(["jq"], None), [])
+
 
 class RepairTests(unittest.TestCase):
     def setUp(self):

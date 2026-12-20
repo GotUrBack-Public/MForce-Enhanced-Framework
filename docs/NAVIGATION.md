@@ -14,17 +14,32 @@ CI), or with `--console`, the console opens instead.
 | Key | Action |
 | --- | --- |
 | Up / Down, or `k` / `j` | move the cursor |
-| Enter | select |
+| Home / End | jump to the first / last row |
+| Enter, or Right / `l` | select |
 | Left / Backspace, or `h` | go back one menu |
 | `q` | quit |
 
+The whole screen is redrawn on every key, so moving never leaves stale rows
+behind.
+
 ## Layout
 
-- A header banner and a breadcrumb showing the current path and the active
-  workspace.
-- The menu rows, with the selected row highlighted.
+- A title bar with the version, and a breadcrumb showing the current path and
+  the active workspace.
+- The menu rows, with the selected row highlighted; a long list scrolls to keep
+  the cursor visible and shows a position indicator.
+- A detail panel that explains the highlighted row as you move.
 - A footer with the key hints and a one-line status showing the result of the
   last action.
+
+## Output and running
+
+Multi-line command output — module **Info**, **Show options**, **Findings**,
+the **Report** and the **Audit trail** — opens in a scrollable pager (Up/Down,
+PgUp/PgDn, Home/End; `q` or Enter closes it). Selecting **Run** dispatches
+through the gate, then suspends the menu and runs the module or external tool on
+a clean terminal so its own output is never mixed into the menu; press Enter to
+return. Setting an option prompts for the value on the bottom line.
 
 ## Menu tree
 
