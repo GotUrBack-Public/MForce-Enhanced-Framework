@@ -31,6 +31,19 @@ The repository includes a static, multi-page website under `web/`. It is plain H
 - When changing shared behavior or styles, update `web/js/site.js` / `web/css/site.css` and keep the `?v=` cache-busting query in the HTML pages in sync if needed.
 - Preserve accessibility features already present (skip link, labeled navigation, visible focus styles, reduced-motion handling).
 
+## Image alternatives
+
+Give informative images concise alt text that conveys their purpose in context.
+Use `alt=""` for decoration or for images that repeat adjacent text. An image
+that is the only label for a link or button should describe the action.
+
+Run `python3 -m unittest discover -s tests -p test_website.py` offline.
+The check reports the file and line of each static `<img>` with missing,
+valueless or whitespace-only alt text. It treats an explicit empty value as
+decorative. An explicit `role="img"` with empty alt text needs an accessible
+label. Review the wording, label references, decorative choices and any
+JavaScript-generated images manually.
+
 ## Preview locally
 
 Because `web/js/auth.js` is loaded as an ES module (`type="module"`), preview the site over HTTP rather than opening the HTML files directly with `file://`.

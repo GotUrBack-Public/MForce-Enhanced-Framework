@@ -20,6 +20,7 @@ class SiteParser(HTMLParser):
         self.hrefs = []
         self.assets = []
         self.external_links = []
+        self.image_alt_errors = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -31,6 +32,17 @@ class SiteParser(HTMLParser):
             self.assets.append(attrs["src"])
         if tag == "link" and attrs.get("rel") == "stylesheet":
             self.assets.append(attrs["href"])
+        if tag == "img":
+            alt = attrs.get("alt")
+            line, _ = self.getpos()
+            if alt is None:
+                self.image_alt_errors.append((line, "missing alt value"))
+            elif alt and not alt.strip():
+                self.image_alt_errors.append((line, "whitespace-only alt"))
+            elif alt == "" and (attrs.get("role") or "").strip().lower() == "img":
+                labels = ("aria-label", "aria-labelledby")
+                if not any((attrs.get(key) or "").strip() for key in labels):
+                    self.image_alt_errors.append((line, 'role="img" needs a text alternative'))
         if tag == "a" and (attrs.get("target") or "").lower() == "_blank":
             self.external_links.append({
                 "href": attrs.get("href", ""),
@@ -59,6 +71,32 @@ class WebsiteTests(unittest.TestCase):
         cls.markup = MAIN.read_text(encoding="utf-8")
         cls.parser = SiteParser()
         cls.parser.feed(cls.markup)
+
+    def test_image_alt_text(self):
+        errors = []
+        for page in public_html_files(ROOT):
+            parser = SiteParser()
+            parser.feed(page.read_text(encoding="utf-8"))
+            parser.close()
+            for line, message in parser.image_alt_errors:
+                errors.append(f"{page.relative_to(ROOT)}:{line}: <img> {message}")
+        if errors:
+            self.fail("\n".join(errors))
+
+    def test_image_alt_fixtures(self):
+        parser = SiteParser()
+        parser.feed('\n'.join([
+            '<img src="chart.png" alt="Build times fell by half">',
+            '<img src="divider.svg" alt="">',
+            '<!-- <img src="ignored.png"> -->',
+            '<IMG src="missing.png">',
+            '<img alt src="bare.png">',
+            '<img alt=" &nbsp; " src="blank.png">',
+            '<img alt="" role="img" src="chart.png">',
+            '<img alt="" role="img" aria-label="Build times fell by half" src="chart.png">',
+        ]))
+        parser.close()
+        self.assertEqual([line for line, _ in parser.image_alt_errors], [4, 5, 6, 7])
 
     def test_target_blank_links_use_safe_rel_attributes(self):
         pages = public_html_files(ROOT)
