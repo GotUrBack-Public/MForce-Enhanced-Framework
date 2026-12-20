@@ -53,6 +53,27 @@ class RepositoryStatsTests(unittest.TestCase):
                 "code_lines": 3, "files": 1, "directories": 1
             })
 
+    def test_worktree_counts_with_spaces_and_missing_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run(["git", "init", "-q", temp], check=True)
+            src = root / "sample files" / "nested"
+            src.mkdir(parents=True)
+            (src / "two words.PY").write_bytes(b"# heading\r\n \t\r\npass")
+            (src / "empty.js").write_bytes(b"")
+            (root / "notes.md").write_text("Not source", encoding="utf-8")
+            removed = root / "removed" / "old.js"
+            removed.parent.mkdir()
+            removed.write_text("old();", encoding="utf-8")
+            self.assertEqual(stats.calculate(root), {
+                "code_lines": 0, "files": 0, "directories": 0
+            })
+            subprocess.run(["git", "-C", temp, "add", "-f", "."], check=True)
+            removed.unlink()
+            expected = {"code_lines": 2, "files": 3, "directories": 2}
+            self.assertEqual(stats.calculate(root), expected)
+            self.assertEqual(stats.calculate(root), expected)
+
     def test_shields_endpoint_payloads(self):
         payloads = stats.render_badges({
             "code_lines": 4638, "files": 186, "directories": 52

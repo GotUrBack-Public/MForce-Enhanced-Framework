@@ -86,7 +86,15 @@ function testMobileNavToggle() {
   const menu = new Element();
   menu.setAttribute('aria-expanded', 'false');
   const nav = new Element();
-  nav.querySelectorAll = () => [];
+  const link = new Element();
+  nav.querySelectorAll = () => [link];
+  nav.contains = element => element === link;
+  const { document } = env;
+  menu.focus = () => { document.activeElement = menu; };
+  let keydown;
+  document.addEventListener = (name, handler) => {
+    if (name === 'keydown') keydown = handler;
+  };
   env.document.querySelector = selector => {
     if (selector === '.menu-button') return menu;
     if (selector === '#navigation') return nav;
@@ -95,9 +103,27 @@ function testMobileNavToggle() {
   runScript('site.js', env);
   menu.click();
   assert.equal(menu.getAttribute('aria-expanded'), 'true');
-  assert.equal(nav.classList.toggle.length >= 0, true);
+  assert.equal(menu.getAttribute('aria-label'), 'Close navigation');
   menu.click();
   assert.equal(menu.getAttribute('aria-expanded'), 'false');
+
+  menu.click();
+  document.activeElement = link;
+  keydown({ key: 'Tab', target: link });
+  assert.equal(menu.getAttribute('aria-expanded'), 'true');
+  assert.equal(document.activeElement, link);
+  keydown({ key: 'Escape', target: link });
+  assert.equal(menu.getAttribute('aria-expanded'), 'false');
+  assert.equal(menu.getAttribute('aria-label'), 'Open navigation');
+  assert.equal(document.activeElement, menu, 'Escape should return focus to the menu button');
+
+  // An open menu must not take focus from a control outside the navigation.
+  menu.click();
+  const outside = new Element();
+  document.activeElement = outside;
+  keydown({ key: 'Escape', target: outside });
+  assert.equal(menu.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.activeElement, outside);
 }
 
 function testCopyButton() {
