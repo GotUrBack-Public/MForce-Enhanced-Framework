@@ -70,7 +70,7 @@ def _optional_errors(data):
     errors = []
     if "author" in data and (not isinstance(data["author"], str) or not data["author"].strip()):
         errors.append("author must be nonempty text")
-    if "risk" in data and data["risk"] not in RISKS:
+    if "risk" in data and (not isinstance(data["risk"], str) or data["risk"] not in RISKS):
         errors.append(f"risk must be one of {sorted(RISKS)}")
     if "requires_authorization" in data and type(data["requires_authorization"]) is not bool:
         errors.append("requires_authorization must be boolean")

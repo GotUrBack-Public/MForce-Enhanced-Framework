@@ -27,7 +27,8 @@ class ModularCatalogTests(unittest.TestCase):
         valid.pop("manifest")
         self.assertEqual(validate(valid), [])
         for bad in ({"entry": "../escape.sh"}, {"enabled": "true"},
-                    {"permission": ["invalid"]}, {"id": "../../x"}):
+                    {"permission": ["invalid"]}, {"id": "../../x"},
+                    {"risk": ["low"]}, {"risk": {"level": "low"}}):
             data = {**valid, **bad}
             with self.subTest(bad=bad):
                 self.assertTrue(validate(data))
