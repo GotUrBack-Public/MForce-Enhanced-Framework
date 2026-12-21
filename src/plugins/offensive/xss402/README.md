@@ -15,6 +15,12 @@ The manifest is **declarative** and does not grant authorization or bypass exist
 
 The payload library is generated offline by `src/offensive/xss_lab.py`; no request is sent to any service.
 
+## Limitations
+
+The offline library never injects examples into pages or checks a live
+application. See the [lab limitations](../../../../docs/OFFENSIVE_XSS.md#limitations)
+before handling exported text.
+
 ## Read-only inspection
 
 ```bash

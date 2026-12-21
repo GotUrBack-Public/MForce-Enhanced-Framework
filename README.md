@@ -333,20 +333,13 @@ Launch the interactive session:
 
 The session opens the **Tool Manager** with three sections: **AVAILABLE TOOLS** (Nmap), **MODULES** (**Module workspaces** opens the category and module menus for all enabled modules) and **MANAGER** (Refresh tool detection, Install or upgrade dependencies, Keyboard help, Local dashboard, Exit MForce). Ctrl+C stops a running tool or module and returns to the menu; it ends the session only from the Tool Manager menu itself. See [docs/TOOL_MANAGER.md](docs/TOOL_MANAGER.md).
 
-Run individual modules directly (examples taken from each module's `--help`):
+Use these examples in an isolated local environment you control. The
+catalog commands below display metadata without contacting a target.
 
 ```bash
-# DNS records for an authorized target
-bash src/functions/dns211.sh example.org
-
-# TLS certificate inspection
-bash src/functions/tls213.sh example.org
-
-# Website inspector (passive HTML/HTTP audit)
-bash src/functions/web311.sh https://example.org
-
-# TCP port scanner (authorized, bounded)
-bash src/functions/tcp401.sh 192.168.1.10 --authorized --ports 22,80,443
+python3 -m src.mforce describe dns211
+python3 -m src.mforce describe tls213
+python3 -m src.mforce describe web311
 
 # Loopback-only practice lab (keeps running; use a second terminal for the audit)
 python3 src/offensive/lab/lab_server.py --port 8000
@@ -477,7 +470,12 @@ python3 -m unittest discover -s tests -v
 
 ## 🔐 Security & Responsible Disclosure
 
-Do **not** open public issues for security vulnerabilities. Follow [SECURITY.md](SECURITY.md). Project data handling is documented in [DSGVO/](DSGVO/README.md). All modules are intended for **authorized, educational and professional** use only.
+Obtain explicit written authorization and agree on systems, methods and
+time limits before testing. Use only isolated, locally controlled labs for
+practice. Report vulnerabilities in MForce through the
+[private disclosure process](SECURITY.md#reporting-a-vulnerability).
+Keep credentials, personal data and third-party target details out of public
+issues. See [data handling and retention](DSGVO/README.md).
 
 ## 🌐 Website & Privacy
 

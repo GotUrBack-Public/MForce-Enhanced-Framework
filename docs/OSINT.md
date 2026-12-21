@@ -20,16 +20,9 @@ sudo apt install python3 jq
 bash xrm742.sh
 # Select Network or OSINT
 
-# Direct, authorized public-data checks
-bash src/functions/web311.sh https://example.org
-bash src/functions/rat313.sh https://example.org
-bash src/functions/jsn314.sh https://example.org
-bash src/functions/api312.sh https://api.example.org/status
-bash src/functions/dns211.sh example.org
-bash src/functions/ipa212.sh 1.1.1.1
-bash src/functions/tls213.sh example.org
-bash src/functions/rob315.sh https://example.org
-bash src/functions/rdp316.sh example.org
+# Inspect module descriptions offline. These commands send no requests.
+python3 -m src.mforce describe rat313
+python3 -m src.mforce describe web311
 ```
 
 ## Scope flags
@@ -40,7 +33,22 @@ The active modules in Offensive Security are gated: `tcp401`, `ref403`, `cor404`
 
 ## How to interpret findings
 
-**Rate limits:** An HTTP 429 response means throttling was observed. RateLimit/Retry-After headers indicate advertised limits. No headers means **UNKNOWN**, never “unlimited”. The toolkit never sends bursts, bypasses rate limits, brute-forces or performs load tests.
+### Rate Limit Signals (`rat313`)
+
+Read the assessment as evidence from a single response. The first matching
+row wins, even if a 429 response also contains headers.
+
+| Response | Assessment | Interpretation |
+| --- | --- | --- |
+| HTTP 429, with or without headers | `OBSERVED / HTTP 429` | The service reported throttling. Stop requests and respect any `Retry-After` delay and the provider’s policy. |
+| Other status with recognized headers such as `RateLimit`, `X-RateLimit-Remaining` or `Retry-After` | `HEADERS PRESENT / ENFORCEMENT UNVERIFIED` | The server supplied a signal. A retry delay can also indicate temporary unavailability. |
+| Other status without those signals | `UNKNOWN / NO LIMIT INFORMATION OBSERVED` | The response says nothing about the available quota. |
+
+For example, a saved HTTP 200 response with `RateLimit-Remaining: 0`
+belongs in the second row. The module does not retry to prove a threshold.
+Do not generate extra traffic to test enforcement.
+
+### Other observations
 
 **JavaScript:** innerHTML, outerHTML, insertAdjacentHTML, document.write, eval, new Function and srcdoc are flagged for manual code review. A match is **not proof of XSS**. The tool does not execute JavaScript or inject payloads. Only inline code and at most three same-origin external scripts are reviewed.
 

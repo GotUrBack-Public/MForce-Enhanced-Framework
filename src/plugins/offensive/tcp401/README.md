@@ -19,6 +19,14 @@ The manifest is **declarative** and does not grant authorization or bypass exist
 - Defaults: 19 common ports, 4 workers, 0.7 s per-port timeout. Limits: 128 ports, 8 workers, 3 s, 256 address/port combinations.
 - Exit code 0 after a completed scan; 2 for argument, scope or DNS errors (nothing is probed).
 
+## Limitations
+
+An open port means a TCP connection succeeded from this location at that
+moment. It does not identify the application or establish a vulnerability.
+A timeout can reflect filtering, congestion or an unavailable host.
+Only the selected addresses and ports are covered. Exit code 0 means the
+check completed, without making a claim about the system's security.
+
 ## Practice locally
 
 Start the loopback-only practice target and point the module at it:

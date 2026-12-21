@@ -41,18 +41,24 @@ workspace authorize "<approved by>" <reference> [note]
 workspace delete <id>
 ```
 
-## A full session
+## Inspect a local module
 
+In an isolated practice environment, use a fictional workspace to inspect
+the Encoding Workbench. This saves local workspace state and audit entries
+without contacting a target. The prompts below assume a new workspace.
+
+```text
+mforce > workspace new "Local practice"
+mforce [local-practice] > use enc702
+mforce [local-practice] enc702 > info
+mforce [local-practice] enc702 > back
+mforce [local-practice] > audit
+mforce [local-practice] > exit
 ```
-mforce > workspace new "Acme external" Acme
-mforce [acme-external] > workspace scope add 203.0.113.0/24
-mforce [acme-external] > workspace authorize "CISO" ROE-2026-11 "annual test"
-mforce [acme-external] > use tcp401
-mforce [acme-external] tcp401 > set TARGET 203.0.113.10
-mforce [acme-external] tcp401 > run
-authorized: target in scope with signed approval
-mforce [acme-external] tcp401 > report markdown report.md
-```
+
+See [workspace storage](WORKSPACES.md) and the [authorization rules](AUTHORIZATION.md)
+before starting an engagement. Recording approval requires prior permission
+from the owner.
 
 Selecting an out-of-scope target, or running an actively-probing module before
 `workspace authorize`, is refused with a clear reason and recorded as a refusal
