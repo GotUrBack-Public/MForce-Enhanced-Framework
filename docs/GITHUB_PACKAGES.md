@@ -26,7 +26,7 @@ commands at startup and needs neither root nor `sudo`. The menu item
 the image instead if you need more packages.
 
 With `--network none` the container has only a loopback interface. Offline
-modules (for example the local secret scanner and the XSS payload library)
+modules (for example the Local Secret Scanner and the XSS Payload Lab)
 work, and Nmap can scan only `127.0.0.1` or `::1` inside the container.
 
 For authorized network checks, replace `--network none` with a network

@@ -99,13 +99,13 @@
 ## ✨ Key Features
 
 - **Modular architecture** – 32 registered modules (30 enabled) across 9 categories, plus a 32-entry plugin manifest catalog with a JSON-driven registry.
-- **Automated reconnaissance** – DNS records, IP intelligence, TLS certificates, HTTP headers, RDAP/registration data and network information in one pass.
-- **Vulnerability assessment & auditing** – CORS policy auditing, HTTP method auditing, cookie flag auditing, exposure-path review and HTTP reflection inspection.
-- **Offensive security labs** – TCP port scanner and a 100-example XSS payload lab (local only, no automatic injection).
-- **OSINT & web intelligence** – website inspector, API metadata, JavaScript DOM review, robots/sitemap parsing and rate-limit signal detection.
-- **Defensive security** – offline secret scanner, SSH configuration auditor, dependency pin auditor and authentication log analyzer; matched secret values are never printed.
-- **Offline utilities & file checks** – hash toolkit, encoding workbench (with unverified JWT inspection), report builder for saved JSON output, file permission auditor and SHA-256 integrity baselines.
-- **Local settings** – one private settings file for motion, color, ASCII menus, dependency install and database logging; explicit environment variables always win.
+- **Network** – Network Information, DNS Records, IP Intelligence, TLS Certificate and HTTP Headers.
+- **Web auditing** – CORS Policy Auditor, HTTP Method Auditor, Cookie Flag Auditor, Exposure Path Auditor and HTTP Reflection Inspector.
+- **Security labs** – TCP Port Scanner and the offline XSS Payload Lab (100 examples, no automatic injection).
+- **OSINT** – Website Inspector, API Metadata, JavaScript DOM Review, Robots & Sitemap, Rate Limit Signals and RDAP Registration.
+- **Defensive security** – Local Secret Scanner, SSH Config Auditor, Dependency Pin Auditor and Auth Log Analyzer. Matched secret values stay hidden.
+- **Offline utilities and files** – Hash Toolkit, Encoding Workbench, Report Builder, File Permission Auditor and Integrity Baseline.
+- **MForce Settings** – one private settings file for motion, color, ASCII menus, dependency installation and database logging. Explicit environment variables always win.
 - **Tool Manager TUI** – keyboard-friendly terminal UI: the Tool Manager opens external tools (Nmap) and the **Module workspaces**, with reduced-motion, no-color and ASCII display settings.
 - **Safety-first design** – bounded request counts, no rate-limit bypass, no stealth or firewall evasion, `--authorized`/`--allow-public` scope flags for active modules, and privacy/GDPR guidance in every module.
 - **Cross-platform** – runs on Termux (Android/ARM) and desktop Linux (x86_64).
@@ -344,13 +344,13 @@ python3 -m src.mforce describe web311
 # Loopback-only practice lab (keeps running; use a second terminal for the audit)
 python3 src/offensive/lab/lab_server.py --port 8000
 
-# CORS policy audit against the lab (authorized, JSON output)
+# CORS Policy Auditor against the lab (authorized, JSON output)
 bash src/functions/cor404.sh http://127.0.0.1:8000 --authorized --json
 
-# Local offline secret scan
+# Local Secret Scanner (offline)
 bash src/functions/sec601.sh ./project --json
 
-# XSS payload lab (local only)
+# XSS Payload Lab (local only)
 bash src/functions/xss402.sh --list-categories
 bash src/functions/xss402.sh --category html
 ```
@@ -372,7 +372,7 @@ bash src/functions/enc702.sh jwt --file ~/token.txt
 bash src/functions/sec601.sh ~/project --json > ~/secrets.json
 bash src/functions/rpt703.sh ~/secrets.json --format html --output ~/report.html
 
-# Permission audit and integrity baseline of a local folder
+# File Permission Auditor and Integrity Baseline for a local folder
 bash src/functions/fil801.sh ~/project
 bash src/functions/fil802.sh create ~/project --output ~/project-baseline.json
 bash src/functions/fil802.sh compare ~/project --baseline ~/project-baseline.json
@@ -382,7 +382,7 @@ bash src/functions/cfg901.sh set reduced_motion on
 bash src/functions/cfg901.sh show
 bash src/functions/cfg901.sh validate
 
-# SSH configuration, dependency pinning and authentication log reviews
+# SSH Config Auditor, Dependency Pin Auditor and Auth Log Analyzer
 bash src/functions/sec602.sh ~/sshd_config
 bash src/functions/sec603.sh . --max-files 5000
 bash src/functions/log604.sh ~/auth.log --threshold 5 --redact
