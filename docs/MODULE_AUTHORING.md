@@ -24,6 +24,37 @@ is still authoritative.
 7. Run `python3 -m src.mforce doctor --json` and
    `python3 -m unittest discover -s tests -v`.
 
+## Manifest fields
+
+Start with the [disabled local example](examples/local-plugin/README.md)
+and its [copyable JSON](examples/local-plugin/manifest.json). The
+[schema](../src/mforce/contracts/manifest.schema.json) defines the keys.
+The loader rejects duplicate keys, unknown fields and blank required text.
+
+| Required field | Type | Rule |
+| --- | --- | --- |
+| `id` | string | Three lowercase letters and three digits, unique across categories. Match the module directory. |
+| `name` | string | Display name, including the capitalization used in the registry. |
+| `category` | string | Existing category ID matching the parent directory. |
+| `entry` | string | Wrapper filename ending in `.sh`. Use letters, digits, underscores or hyphens before the suffix. Omit the path. |
+| `enabled` | boolean | Use JSON `false` for a prototype. Match the registry. |
+| `version` | string | Use `MAJOR.MINOR.PATCH` to match the metadata and configuration. |
+| `interface` | string | Exactly `legacy-shell-v1`. |
+| `permission` | string | Choose a [label allowed for the category](#permission-labels). |
+| `description` | string | Explain the purpose and any external effects. |
+
+| Optional field | Type | Rule |
+| --- | --- | --- |
+| `author` | string | Nonblank attribution. |
+| `references` | array | Nonblank strings pointing to supporting documentation. |
+| `tags` | array | Lowercase letters, digits and hyphens. Start each tag with a letter or digit. |
+| `risk` | string | One of `info`, `low`, `medium`, `high`. |
+| `requires_authorization` | boolean | Declares a sign-off requirement. Never grants permission by itself. |
+| `options` | array | Each object needs `name`, a nonblank `description` and a boolean `required`. Only `default` (string) is optional. |
+
+Option names start with an uppercase letter and may contain uppercase letters,
+digits and underscores. For example, `{"name":"FORMAT","description":"Output style","required":false,"default":"text"}`.
+
 ## Module files
 
 | File | Purpose |

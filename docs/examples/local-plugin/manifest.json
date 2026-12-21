@@ -1,0 +1,14 @@
+{
+  "id": "txt901",
+  "name": "Line Counter",
+  "category": "util",
+  "entry": "txt901.sh",
+  "enabled": false,
+  "version": "1.0.0",
+  "interface": "legacy-shell-v1",
+  "permission": "local",
+  "description": "Count lines in text supplied on standard input.",
+  "risk": "info",
+  "tags": ["offline", "text"],
+  "requires_authorization": false
+}

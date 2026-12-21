@@ -128,3 +128,45 @@ When the optional database is active, the tool manager records the tool ID (for 
 3. Run the tool through `mf_ui_run_child` so Ctrl+C returns to the menu.
 4. Add tests for missing executables, malformed catalog entries, dependency metadata, argument handling and cancellation. Use fake executables on `PATH`; tests must never start a real package manager.
 5. Only then expose the launch action in the UI.
+
+### Worked example with a local clock
+
+Suppose a proposed tool displays the local time. Start with a disabled entry
+so it cannot run or add packages to a dependency plan. Save this standalone
+fixture as `clock.json` outside the live catalog.
+
+```json
+{
+  "schema_version": 1,
+  "tools": [
+    {
+      "id": "local_clock",
+      "name": "Local Clock",
+      "command": "date",
+      "category": "utility",
+      "description": "Display the local time without saving it.",
+      "enabled": false,
+      "packages": {"apt": ["coreutils"], "termux": ["coreutils"]}
+    }
+  ]
+}
+```
+
+From the repository root, validate the fixture in a subshell. This checks
+the JSON without starting the clock or installing anything.
+
+```bash
+(
+  source src/core/runtime.sh &&
+  source src/core/tool_manager.lib &&
+  mf_tools_validate clock.json
+)
+```
+
+For integration, append just the object inside `tools` to the existing array.
+Keep the ID unique and the command a bare program name. A catalog entry
+alone displays a details screen. For a working menu item, handle `local_clock`
+in `show_tool_details` in `src/ui/tool_manager.lib`, using a fixed date format
+and no user-supplied arguments. Test with a fake `date` on `PATH` and check
+the disabled and missing cases before enabling it. The Python
+[console adapters](EXTERNAL_TOOLS.md) have a separate registry.
