@@ -27,6 +27,49 @@ class ToolManagerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, "0")
 
+    def test_malformed_catalog_is_rejected_before_replacing_loaded_tools(self):
+        tool = {"id": "local_date", "name": "Date", "command": "date", "category": "local",
+                "description": "Show local time", "enabled": True, "packages": {"apt": ["coreutils"]}}
+        cases = {
+            "wrong version": {"schema_version": 2, "tools": [tool]},
+            "object instead of list": {"tools": tool},
+            "duplicate ID": {"tools": [tool, tool]},
+            "missing command": {"tools": [{k: v for k, v in tool.items() if k != "command"}]},
+        }
+        for key, value in (("id", "A"), ("id", "ok\n"), ("command", "date\n"),
+                           ("enabled", "false"), ("name", "x" * 81),
+                           ("description", "two\nlines"), ("packages", False),
+                           ("packages", None), ("packages", {"apt": "coreutils"}),
+                           ("packages", {"apt": [42]}), ("packages", {"apt": ["coreutils\n"]})):
+            cases[f"{key}={value!r}"] = {"tools": [{**tool, key: value}]}
+        with tempfile.TemporaryDirectory() as temp:
+            catalog = Path(temp) / "catalog.json"
+            for name, broken in cases.items():
+                with self.subTest(name=name):
+                    catalog.write_text(json.dumps({"schema_version": 1, **broken}))
+                    result = self.run_bash(
+                        'source src/core/runtime.sh && source src/core/tool_manager.lib || exit 2; '
+                        'MF_TOOL_IDS=(previous); mf_tools_load "$CATALOG" && exit 3; '
+                        'printf "%s" "${MF_TOOL_IDS[*]}"', {"CATALOG": str(catalog)})
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("Invalid", result.stderr)
+                    self.assertEqual(result.stdout, "previous")
+
+    def test_empty_description_preserves_enabled_and_package_fields(self):
+        with tempfile.TemporaryDirectory() as temp:
+            catalog = Path(temp) / "catalog.json"
+            catalog.write_text(json.dumps({"schema_version": 1, "tools": [{
+                "id": "local_date", "name": "Date", "command": "date", "category": "local",
+                "description": "", "enabled": True
+            }]}))
+            result = self.run_bash(
+                'source src/core/runtime.sh && source src/core/tool_manager.lib && '
+                'mf_tools_load "$CATALOG" && printf "%s|%s|%s" '
+                '"${MF_TOOL_DESCRIPTIONS[0]}" "${MF_TOOL_ENABLED[0]}" "${MF_TOOL_PACKAGES[0]}"',
+                {"CATALOG": str(catalog)})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "|true|{}")
+
     def test_catalog_rejects_shell_syntax_in_command(self):
         with tempfile.TemporaryDirectory() as temp:
             catalog = Path(temp) / "catalog.json"
