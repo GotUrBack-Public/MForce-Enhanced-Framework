@@ -47,3 +47,21 @@ handling, consult the [DSGVO data-handling notes](DSGVO/README.md).
 - [AI usage policy](social/ai_usage.txt)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [MIT License](LICENSE)
+
+## Third-party snippets and license headers
+
+Before copying code, check the license at the revision you intend to use.
+If permission or compatibility is unclear, ask a maintainer before opening
+the pull request.
+
+- Record the source URL, revision, file and author near the snippet. Note
+  what you changed so the next contributor can compare it with the original.
+- Preserve copyright notices, attribution and any required license text.
+  Include the source and license in the pull request for review.
+- If the license applies to the whole file, use its [SPDX identifier](https://spdx.dev/learn/handling-license-info/) in a
+  comment near the top, in the language’s comment syntax. For example,
+  a Python file covered entirely by MIT can use
+  `# SPDX-License-Identifier: MIT`.
+- For a snippet with different terms, mark its boundaries and keep its
+  notices with it. The repository license alone does not establish which
+  license covers copied code.
