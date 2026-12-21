@@ -8,7 +8,23 @@ tag has been published.
 
 ## Unreleased
 
-- No unreleased changes yet.
+### Fixed
+
+- The Update Center prints the current step before Git starts. Redirected
+  output, reduced-motion sessions and dumb terminals skip the activity bar.
+- Tool catalogs reject malformed package mappings and keep the enabled flag
+  in its own field when a description is empty.
+- Invalid list or object values for plugin risk now produce a validation
+  error without a Python traceback.
+
+### Added
+
+- Regression tests cover runtime warnings, private session modes with a
+  permissive umask, catalog validation and update refusal on unofficial remotes.
+- The [terminal guide](docs/TOOL_MANAGER.md) and [quick start](docs/QUICKSTART.md)
+  cover palette changes and missing dependencies. The [module guide](docs/MODULE_AUTHORING.md)
+  includes a disabled sample manifest.
+- English Markdown spelling checks run on documentation changes.
 
 ## v0.14.3 (2026-12-20) — Stable
 
