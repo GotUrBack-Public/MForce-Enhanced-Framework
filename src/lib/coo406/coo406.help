@@ -3,3 +3,8 @@ Usage: bash src/functions/coo406.sh http://127.0.0.1:8000 --authorized --json
 Public targets also require --allow-public.
 Flags missing or invalid SameSite and SameSite=None without Secure; JSON lists the causes in review_reasons (samesite_invalid marks an invalid value).
 Shared-address targets (100.64.0.0/10) also need --allow-public; link-local (169.254.x.x), multicast and reserved targets are always refused.
+
+Privacy
+The server may log your source IP, URL path and query. The module
+reads Set-Cookie headers locally and reports attributes without cookie
+names or values. Use a URL without tokens and never share raw headers.

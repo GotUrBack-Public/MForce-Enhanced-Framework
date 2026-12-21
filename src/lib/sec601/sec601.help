@@ -19,3 +19,8 @@ Exit codes:
   1  possible matches; verify manually
   2  scan refused or failed (missing path, symlink, more than 250 files)
   3  no matches, but files were skipped or unreadable (incomplete coverage)
+
+Privacy
+The scanner sends no files or results over the network. Findings list
+relative paths, line numbers and rule names. Warnings can include filenames.
+Limit review to the intended folder and redact paths before sharing output.

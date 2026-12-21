@@ -31,6 +31,63 @@ To pick your first issue:
 4. Keep the change focused on that one issue. If anything is unclear, ask on
    the issue instead of guessing — especially for anything security-related.
 
+## First setup for contributors
+
+Use a regular account. Choose the package commands for your platform, then
+follow the shared checkout and test steps. These checks require no target,
+credentials or running services.
+
+### Termux on Android
+
+1. Open Termux and stay under `$HOME`. Android shared storage can prevent
+   scripts from running.
+2. Refresh the package list and install the prerequisites.
+
+   ```bash
+   cd "$HOME"
+   pkg update
+   pkg install git bash jq python coreutils ncurses-utils iproute2
+   ```
+
+3. Check `python3 --version` and `jq --version`. The terminal should show a
+   Python 3 version and a line starting with `jq-`, then return to the
+   prompt. Termux names the Python package `python`.
+
+### Debian or Ubuntu
+
+1. Open a terminal in a writable directory under your home folder.
+2. Install the prerequisites. Use `sudo` only for the package commands.
+
+   ```bash
+   sudo apt update
+   sudo apt install git bash jq python3 coreutils ncurses-bin iproute2
+   ```
+
+3. Run `python3 --version` and `jq --version`. If either command is missing,
+   see [dependency troubleshooting](docs/QUICKSTART.md#troubleshooting-missing-jq-or-python).
+
+### Check out your fork and run the tests
+
+Fork the project on GitHub. Replace `YOUR-USERNAME` with the owner of your
+fork. If you already have a checkout, start in its root and skip the first
+two commands.
+
+```bash
+git clone https://github.com/YOUR-USERNAME/MForce-Enhanced-Framework.git
+cd MForce-Enhanced-Framework
+git switch -c docs-first-change
+python3 -m src.mforce doctor --runtime
+python3 -m unittest discover -s tests -v
+```
+
+**What you should see on screen**
+
+- The doctor prints `MForce modular doctor: OK` and lists required commands.
+  A missing recommended command can produce a warning.
+- Test names scroll past with their results. The final lines show
+  `Ran … tests` and `OK`, possibly with a skip count. If the run ends in
+  `FAILED`, inspect the first error before making changes.
+
 ## Quick path
 
 1. Review existing issues and the project's security and conduct policies.

@@ -16,5 +16,9 @@ shared (100.64.0.0/10) addresses also need --allow-public; link-local,
 multicast, reserved and unspecified addresses are always refused.
 No stealth, exploitation, firewall evasion or rate-limit bypass.
 Results: OPEN or CLOSED_OR_FILTERED; not vulnerability findings.
-Privacy: scan only within your legal authorization, avoid collecting
-personal data without a lawful basis, and minimize stored results.
+
+Privacy
+Your resolver may receive the hostname. The destination may log your
+source IP and connection attempts. Results include the target, addresses
+and ports. Limit collection to authorized data, avoid personal data without
+a lawful basis and redact host details before sharing stored results.

@@ -2,3 +2,9 @@ Authorized bounded exposure-path review. Sends five HEAD-only requests to fixed 
 Usage: bash src/functions/pth407.sh http://127.0.0.1:8000 --authorized --json
 Public targets also require --allow-public. HTTP 200 alone is not proof of exposure.
 Shared-address targets (100.64.0.0/10) also need --allow-public; link-local (169.254.x.x), multicast and reserved targets are always refused.
+
+Privacy
+DNS lookups may reveal the hostname to your resolver. The server may log
+your source IP and the fixed paths requested. The report shows paths and
+status codes. Use only the authorized base URL, omit tokens and query
+strings, and redact identifying details before sharing output.

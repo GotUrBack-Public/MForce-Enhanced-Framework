@@ -122,6 +122,9 @@ def main(argv=None):
     parser.add_argument("path", help="Local file or folder; no network access")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    # Path("") would silently select the working directory.
+    if not args.path:
+        parser.error("path must not be empty")
     try:
         result = scan(Path(args.path).expanduser())
     except (ValueError, OSError) as exc:
