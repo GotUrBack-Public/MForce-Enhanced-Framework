@@ -55,6 +55,8 @@
 
 # MForce Enhanced Framework – Comprehensive Modular Penetration Testing & Red Teaming Framework
 
+[Deutsch – Einführung](docs/README.de.md)
+
 **MForce Enhanced Framework** is an extensive open-source **penetration testing framework**, **automated reconnaissance toolkit** and **red teaming** companion for **authorized** security assessments. It bundles **vulnerability assessment**, **network reconnaissance**, **OSINT**, **security auditing** and **exploitation-adjacent** tooling into a single modular, menu-driven interface built for **Kali Linux**, **Termux**, **Ubuntu**, **Debian** and other Linux distributions. Whether you run **automated reconnaissance**, **security auditing**, or structured **red teaming** workflows, MForce keeps every check bounded, low-impact and audit-friendly.
 
 > ⚠️ **Authorized use only.** MForce is an educational and professional security toolkit. Use it exclusively against systems you own or are explicitly authorized to test. The active modules (`tcp401`, `ref403`, `cor404`, `met405`, `coo406`, `pth407`) require `--authorized`; public and shared-address (100.64.0.0/10) targets also need `--allow-public`, and link-local, multicast and reserved targets are always refused. The ten passive Network/OSINT modules (`dns211` to `rdp316`) take no scope flag and only contact public addresses. `frc386`, `sys193`, `xss402` and all Defensive, Utilities, Files and Settings modules are local and make no network requests; `upd501` only contacts the official GitHub repository. No module bypasses rate limits, and all are designed for GDPR-conscious, data-minimizing workflows.
@@ -79,6 +81,7 @@
 - [Usage Examples](#-usage-examples)
 - [Supported Platforms](#-supported-platforms)
 - [Testing](#-testing)
+- [Keyboard shortcuts](#keyboard-shortcuts)
 - [Roadmap](#-roadmap)
 - [Contributing](#-contributing)
 - [Security & Responsible Disclosure](#-security--responsible-disclosure)
@@ -306,15 +309,19 @@ The image `ghcr.io/goturback-public/mforce-enhanced-framework:latest` (built fro
 
 ### Runtime dependencies
 
+[Missing jq or Python? Check the installation steps for your platform.](docs/QUICKSTART.md#troubleshooting-missing-jq-or-python)
+
 Required: `bash` 4 or newer, `jq` and `python3`. Recommended: `coreutils`/`stty`, `ncurses`/`tput` and `iproute2`/`ip`. Optional: `git` (for updates) and `shellcheck`. `python3 -m src.mforce doctor --runtime` checks these and fails if a required command is missing.
 
 Nmap is optional and only required for the Nmap adapter. MForce never installs it automatically: startup only detects it, and the Tool Manager item **Install or upgrade dependencies** shows the exact package commands and asks `[y/N]` (default No) before running them. On Linux these commands need root or `sudo`; Termux runs `pkg update`/`pkg upgrade` before installing, and Arch uses `pacman -Syu`. Export `MF_AUTO_INSTALL_DEPENDENCIES=1` (or enable `auto_install_dependencies` with `cfg901`) to run the same commands at startup without asking. See [docs/TOOL_MANAGER.md](docs/TOOL_MANAGER.md).
 
 ### Settings and display options
 
+[Customize the classic terminal theme](docs/TOOL_MANAGER.md#customizing-the-classic-terminal-theme) or use the built-in switches below.
+
 `cfg901` (MForce Settings) stores preferences in `${XDG_CONFIG_HOME:-$HOME/.config}/mforce/settings.json` (or `$MFORCE_SETTINGS_FILE`), private to your user. At startup `xrm742.sh` exports the boolean settings as `MF_UI_REDUCED_MOTION`, `MF_UI_NO_COLOR`, `MF_UI_ASCII`, `MF_AUTO_INSTALL_DEPENDENCIES` and `MF_DB_ENABLE`; a variable that is already set in the environment always wins.
 
-The terminal UI also reads these environment variables directly: `MF_UI_REDUCED_MOTION=1` skips the startup and session pauses and the wrong-code delay; `NO_COLOR` or `MF_UI_NO_COLOR=1` disables colors; `MF_UI_ASCII=1` uses ASCII borders and markers; `MF_UI_FORCE_COMPACT=1` forces the compact layout; `MF_UI_COLUMNS=N` fixes the layout width. Details: [ACCESSIBILITY.md](ACCESSIBILITY.md#terminal-display-settings).
+The terminal UI also reads these environment variables directly: `MF_UI_REDUCED_MOTION=1` skips startup and session pauses, the wrong-code delay and the Update Center animation; `NO_COLOR` or `MF_UI_NO_COLOR=1` disables colors; `MF_UI_ASCII=1` uses ASCII borders and markers; `MF_UI_FORCE_COMPACT=1` forces the compact layout; `MF_UI_COLUMNS=N` fixes the layout width. Details: [ACCESSIBILITY.md](ACCESSIBILITY.md#terminal-display-settings).
 
 ## 💻 Usage Examples
 
@@ -430,6 +437,24 @@ python3 -m src.mforce console     # typed console (scriptable with -x)
 ```
 
 See [docs/FRAMEWORK.md](docs/FRAMEWORK.md) for the map and [docs/CONSOLE.md](docs/CONSOLE.md), [docs/NAVIGATION.md](docs/NAVIGATION.md), [docs/WORKSPACES.md](docs/WORKSPACES.md), [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md) and [docs/EXTERNAL_TOOLS.md](docs/EXTERNAL_TOOLS.md) for each area.
+
+### Keyboard shortcuts
+
+The [arrow-key menu](docs/NAVIGATION.md) and the classic
+[Tool Manager](docs/TOOL_MANAGER.md) use different keys. These shortcuts
+apply while a menu has focus.
+
+| Action | `./mforce` (interactive TUI) | `bash xrm742.sh` (Tool Manager) |
+| --- | --- | --- |
+| Move up / down | ↑ / ↓ or `k` / `j` | ↑ / ↓ or `k` / `j` |
+| Jump to first / last | Home / End | Home / End |
+| Open the selected row | Enter, → or `l` | Enter |
+| Go back one level | ←, Backspace or `h` | `q` in a submenu |
+| Select a numbered row | Use the movement keys | `1`–`9`, then Enter to open |
+| Quit | `q` in a menu | `q` at the top level |
+
+In the TUI output viewer, PgUp and PgDn scroll a page. Enter or `q` closes
+the viewer. In the classic Tool Manager, `?` opens keyboard help.
 
 ## 🗺️ Roadmap
 

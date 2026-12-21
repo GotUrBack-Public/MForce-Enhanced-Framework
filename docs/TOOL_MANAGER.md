@@ -18,6 +18,35 @@ The tool manager (`src/ui/tool_manager.lib`) is the main menu of an MForce sessi
 
 Navigation supports Up/Down, J/K, Home/End, the number keys 1-9, Enter, Q and `?` for keyboard help.
 
+## Customizing the classic terminal theme
+
+Start with the [display settings](../ACCESSIBILITY.md#terminal-display-settings).
+Try `MF_UI_NO_COLOR=1 MF_UI_REDUCED_MOTION=1 bash xrm742.sh` for one
+session. The settings module can save these preferences. The separate
+[Python navigation](NAVIGATION.md) uses curses and has its own colors.
+
+For a custom palette, work on a branch and change only the color you need.
+
+- [clrs.json](../src/colors/clrs.json) maps names to ANSI styles for the
+  [legacy color variables](../src/colors/bse.sh). For example, changing
+  `"cyan": "\u001b[36m"` to `"cyan": "\u001b[96m"` makes `CLR_CYAN`
+  bright cyan. Keep the JSON escape, the reset style and every key.
+- The [classic menu](../src/ui/theme.lib) validates this file but assigns
+  its own colors in `mf_ui_init`. To change the menu accent, edit
+  `MF_UI_ACCENT` inside the color-enabled branch. For example, try
+  `$'\e[38;5;75m'` on 256-color terminals and `$'\e[94m'` in the
+  fallback for fewer colors. Leave the no-color initialization empty.
+
+Validate the palette from the project root before restarting the menu.
+
+```bash
+( source src/core/runtime.sh && mf_require_json src/colors/clrs.json colors )
+python3 -m unittest discover -s tests -p 'test_ui_theme.py'
+```
+
+Check the selected row and warning text on light and dark backgrounds,
+then repeat with `NO_COLOR=1`. Keep status labels readable in all three cases.
+
 ## Local dashboard
 
 **Local dashboard** starts the self-check dashboard in `src/local_health/` as a child process. It binds to a free loopback port, opens a private link in the browser when possible, and stops when you press Enter in the terminal. On first use it may create a virtual environment in `~/.mforce-local/venv`; reports are kept in `~/.mforce-local/reports.sqlite3`. It needs Python 3.11+ and refuses to run as root. Details and tests: [src/local_health/README.md](../src/local_health/README.md).
