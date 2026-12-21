@@ -159,6 +159,31 @@ class DoctorFixtureTests(unittest.TestCase):
 
 
 class DoctorRuntimeTests(unittest.TestCase):
+    def test_runtime_cli_reports_warnings_alongside_required_errors(self):
+        with tempfile.TemporaryDirectory() as temp:
+            bash = shutil.which("bash")
+            if not bash:
+                self.skipTest("bash is not installed")
+            os.symlink(bash, Path(temp) / "bash")
+            os.symlink(sys.executable, Path(temp) / "python3")
+            for jq_present in (False, True):
+                with self.subTest(jq_present=jq_present):
+                    if jq_present:
+                        # The doctor only checks that jq is executable.
+                        os.symlink(sys.executable, Path(temp) / "jq")
+                    result = subprocess.run(
+                        [sys.executable, "-m", "src.mforce", "doctor", "--runtime", "--json"],
+                        cwd=ROOT, env={**os.environ, "PATH": temp}, text=True,
+                        capture_output=True, timeout=15)
+                    self.assertEqual(result.returncode, 0 if jq_present else 1, result.stderr)
+                    report = json.loads(result.stdout)
+                    self.assertEqual(report["ok"], jq_present)
+                    expected = {("warning", name) for name in ("stty", "tput", "ip")}
+                    if not jq_present:
+                        expected.add(("error", "jq"))
+                    self.assertEqual({(i["severity"], i["path"]) for i in report["issues"]
+                                      if i["code"] == "missing-command"}, expected)
+
     def test_missing_required_commands_fail_runtime_check(self):
         with tempfile.TemporaryDirectory() as temp:
             os.symlink(sys.executable, Path(temp) / "python3")
