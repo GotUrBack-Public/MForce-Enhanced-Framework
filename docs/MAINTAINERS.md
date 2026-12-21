@@ -40,6 +40,31 @@ committee, SLA or compliance certification.
 9. Keep file and folder names portable (no `:`, `*`, `?`, `"`, `<`, `>`,
    `|` or reserved Windows names); `tests/test_documentation.py` checks this.
 
+## Troubleshooting
+
+**A check fails in CI. Did this change cause it?**
+
+Find the first failing test and rerun its file from the repository root.
+For example, use `python3 -m unittest discover -s tests -p 'test_website.py' -v`
+for the website. Run the same command on the base commit in a separate
+checkout with the same dependencies. Include both results in the review.
+
+**Why did the test report skip the JavaScript checks?**
+
+The [website tests](../tests/test_website.py) skip syntax and interaction
+checks when Node.js is unavailable. Check `node --version` in the test
+environment, install Node.js if needed and rerun the website tests.
+If the suite fails before running any tests, check that the HTML pages
+and `web/data/modules.json` contain data in the revision under review.
+
+**Why does a statistics badge still show the previous count?**
+
+Check the [statistics workflow](../.github/workflows/repository-stats.yml)
+for the latest commit on `main`. Compare the relevant JSON file on
+`repo-stats` with the displayed badge. If the JSON is current, allow
+time for the image cache to refresh. If it is stale, inspect the workflow
+log for a failed publish step or unchanged counts.
+
 ## Suggested release procedure
 
 - Review and merge tested changes to `main`.

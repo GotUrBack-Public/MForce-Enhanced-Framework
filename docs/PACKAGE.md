@@ -45,6 +45,31 @@ needed. Optional tools such as Nmap can be installed later from the tool
 manager item **Install or upgrade dependencies**, which asks before running
 any package command. Git is **not** required for this offline installation.
 
+## Troubleshooting
+
+**Why does the installer say the package is incomplete?**
+
+The [offline installer](../packaging/install-local.sh) looks for both
+`xrm742.sh` and `src/data/funcs.json` relative to the package root.
+Extract the whole archive into a fresh directory and keep the
+`packaging/` folder alongside `src/`. Moving the installer alone breaks
+that layout.
+
+**Why does the installer refuse an existing directory even with `MFORCE_FORCE=1`?**
+
+That setting only allows replacement of the launcher. To keep the old
+copy, choose a new `MFORCE_INSTALL_DIR` outside the extracted package and
+a separate `MFORCE_BIN_DIR` with no `mforce` launcher. The installer
+also treats a dangling symlink at either destination as occupied.
+
+**Why does my shell say `mforce: command not found` after installation?**
+
+Find the path printed after `Launcher` and check it with
+`ls -l "$HOME/.local/bin/mforce"` for the default location. Compare it
+with `command -v mforce`. If the shell finds nothing or selects an older
+copy, check the order of directories in `PATH` or use the full launcher
+path. A custom `MFORCE_BIN_DIR` changes where the launcher is written.
+
 ## Verify archive integrity
 
 Download `SHA256SUMS` alongside the two archives, then run:

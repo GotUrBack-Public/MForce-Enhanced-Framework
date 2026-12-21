@@ -107,6 +107,32 @@ Package mappings are arrays so a tool can declare multiple dependencies:
 
 Package names are restricted by catalog validation and are never accepted from user input. The commands are built as argument arrays (`mf_tools_dependency_plan`) and run without `eval` (`mf_tools_run_plan`). Every new tool must include package mappings for the systems it supports.
 
+## Troubleshooting
+
+**Why does an installed program still show `NOT INSTALLED`?**
+
+The manager checks for the executable on its own `PATH`. Select
+**Refresh tool detection** after installing a program. If you changed
+`PATH` in another shell, check the executable with `command -v` there
+and restart the manager from that shell. A running menu keeps the
+environment it inherited at startup.
+
+**Why does refreshing leave a row marked `DISABLED`?**
+
+The [menu](../src/ui/tool_manager.lib) checks the enabled flag before
+checking for an executable. Look up the entry in the
+[tool catalog](../src/tools/catalog.json). Reinstalling the program
+cannot change its catalog status.
+
+**Why does the manager try to update packages as soon as it opens?**
+
+Check `MF_AUTO_INSTALL_DEPENDENCIES` in the launching shell and
+`auto_install_dependencies` in [Settings](#settings-module). An explicit
+environment value takes precedence. Start one detection-only session
+with `MF_AUTO_INSTALL_DEPENDENCIES=0 bash xrm742.sh` from the repository
+root. If that stops the updates, check your shell startup files and
+saved setting before the next launch.
+
 ## Ctrl+C and child processes
 
 Every tool, module, nested menu and package command runs as a child process of the menu that started it (`mf_ui_run_child` in `src/ui/process.lib`). Ctrl+C stops only that child:
