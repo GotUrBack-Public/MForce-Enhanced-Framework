@@ -28,6 +28,7 @@ DOCS = [
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/ISSUE_TEMPLATE/bug_report.md",
     ".github/ISSUE_TEMPLATE/feature_request.md",
+    ".github/ISSUE_TEMPLATE/module_request.md",
     ".github/ISSUE_TEMPLATE/custom.md",
     "docs/WEBSITE.md",
     "security-reports/README.md",
@@ -116,7 +117,7 @@ class DocumentationTests(unittest.TestCase):
         dependabot = (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")
         self.assertIn("version: 2", dependabot)
         self.assertIn('package-ecosystem: "github-actions"', dependabot)
-        for name in ("bug_report.md", "feature_request.md", "custom.md"):
+        for name in ("bug_report.md", "feature_request.md", "module_request.md", "custom.md"):
             content = (ROOT / ".github/ISSUE_TEMPLATE" / name).read_text(encoding="utf-8")
             self.assertTrue(content.startswith("---\n"))
             self.assertIn("about:", content)
