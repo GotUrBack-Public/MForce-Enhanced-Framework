@@ -55,6 +55,8 @@
 
 # MForce Enhanced Framework – Comprehensive Modular Penetration Testing & Red Teaming Framework
 
+[Deutsch – Einführung](docs/README.de.md)
+
 **MForce Enhanced Framework** is an extensive open-source **penetration testing framework**, **automated reconnaissance toolkit** and **red teaming** companion for **authorized** security assessments. It bundles **vulnerability assessment**, **network reconnaissance**, **OSINT**, **security auditing** and **exploitation-adjacent** tooling into a single modular, menu-driven interface built for **Kali Linux**, **Termux**, **Ubuntu**, **Debian** and other Linux distributions. Whether you run **automated reconnaissance**, **security auditing**, or structured **red teaming** workflows, MForce keeps every check bounded, low-impact and audit-friendly.
 
 > ⚠️ **Authorized use only.** MForce is an educational and professional security toolkit. Use it exclusively against systems you own or are explicitly authorized to test. The active modules (`tcp401`, `ref403`, `cor404`, `met405`, `coo406`, `pth407`) require `--authorized`; public and shared-address (100.64.0.0/10) targets also need `--allow-public`, and link-local, multicast and reserved targets are always refused. The ten passive Network/OSINT modules (`dns211` to `rdp316`) take no scope flag and only contact public addresses. `frc386`, `sys193`, `xss402` and all Defensive, Utilities, Files and Settings modules are local and make no network requests; `upd501` only contacts the official GitHub repository. No module bypasses rate limits, and all are designed for GDPR-conscious, data-minimizing workflows.
@@ -79,6 +81,7 @@
 - [Usage Examples](#-usage-examples)
 - [Supported Platforms](#-supported-platforms)
 - [Testing](#-testing)
+- [Keyboard shortcuts](#keyboard-shortcuts)
 - [Roadmap](#-roadmap)
 - [Contributing](#-contributing)
 - [Security & Responsible Disclosure](#-security--responsible-disclosure)
@@ -96,13 +99,13 @@
 ## ✨ Key Features
 
 - **Modular architecture** – 32 registered modules (30 enabled) across 9 categories, plus a 32-entry plugin manifest catalog with a JSON-driven registry.
-- **Automated reconnaissance** – DNS records, IP intelligence, TLS certificates, HTTP headers, RDAP/registration data and network information in one pass.
-- **Vulnerability assessment & auditing** – CORS policy auditing, HTTP method auditing, cookie flag auditing, exposure-path review and HTTP reflection inspection.
-- **Offensive security labs** – TCP port scanner and a 100-example XSS payload lab (local only, no automatic injection).
-- **OSINT & web intelligence** – website inspector, API metadata, JavaScript DOM review, robots/sitemap parsing and rate-limit signal detection.
-- **Defensive security** – offline secret scanner, SSH configuration auditor, dependency pin auditor and authentication log analyzer; matched secret values are never printed.
-- **Offline utilities & file checks** – hash toolkit, encoding workbench (with unverified JWT inspection), report builder for saved JSON output, file permission auditor and SHA-256 integrity baselines.
-- **Local settings** – one private settings file for motion, color, ASCII menus, dependency install and database logging; explicit environment variables always win.
+- **Network** – Network Information, DNS Records, IP Intelligence, TLS Certificate and HTTP Headers.
+- **Web auditing** – CORS Policy Auditor, HTTP Method Auditor, Cookie Flag Auditor, Exposure Path Auditor and HTTP Reflection Inspector.
+- **Security labs** – TCP Port Scanner and the offline XSS Payload Lab (100 examples, no automatic injection).
+- **OSINT** – Website Inspector, API Metadata, JavaScript DOM Review, Robots & Sitemap, Rate Limit Signals and RDAP Registration.
+- **Defensive security** – Local Secret Scanner, SSH Config Auditor, Dependency Pin Auditor and Auth Log Analyzer. Matched secret values stay hidden.
+- **Offline utilities and files** – Hash Toolkit, Encoding Workbench, Report Builder, File Permission Auditor and Integrity Baseline.
+- **MForce Settings** – one private settings file for motion, color, ASCII menus, dependency installation and database logging. Explicit environment variables always win.
 - **Tool Manager TUI** – keyboard-friendly terminal UI: the Tool Manager opens external tools (Nmap) and the **Module workspaces**, with reduced-motion, no-color and ASCII display settings.
 - **Safety-first design** – bounded request counts, no rate-limit bypass, no stealth or firewall evasion, `--authorized`/`--allow-public` scope flags for active modules, and privacy/GDPR guidance in every module.
 - **Cross-platform** – runs on Termux (Android/ARM) and desktop Linux (x86_64).
@@ -306,15 +309,19 @@ The image `ghcr.io/goturback-public/mforce-enhanced-framework:latest` (built fro
 
 ### Runtime dependencies
 
+[Missing jq or Python? Check the installation steps for your platform.](docs/QUICKSTART.md#troubleshooting-missing-jq-or-python)
+
 Required: `bash` 4 or newer, `jq` and `python3`. Recommended: `coreutils`/`stty`, `ncurses`/`tput` and `iproute2`/`ip`. Optional: `git` (for updates) and `shellcheck`. `python3 -m src.mforce doctor --runtime` checks these and fails if a required command is missing.
 
 Nmap is optional and only required for the Nmap adapter. MForce never installs it automatically: startup only detects it, and the Tool Manager item **Install or upgrade dependencies** shows the exact package commands and asks `[y/N]` (default No) before running them. On Linux these commands need root or `sudo`; Termux runs `pkg update`/`pkg upgrade` before installing, and Arch uses `pacman -Syu`. Export `MF_AUTO_INSTALL_DEPENDENCIES=1` (or enable `auto_install_dependencies` with `cfg901`) to run the same commands at startup without asking. See [docs/TOOL_MANAGER.md](docs/TOOL_MANAGER.md).
 
 ### Settings and display options
 
+[Customize the classic terminal theme](docs/TOOL_MANAGER.md#customizing-the-classic-terminal-theme) or use the built-in switches below.
+
 `cfg901` (MForce Settings) stores preferences in `${XDG_CONFIG_HOME:-$HOME/.config}/mforce/settings.json` (or `$MFORCE_SETTINGS_FILE`), private to your user. At startup `xrm742.sh` exports the boolean settings as `MF_UI_REDUCED_MOTION`, `MF_UI_NO_COLOR`, `MF_UI_ASCII`, `MF_AUTO_INSTALL_DEPENDENCIES` and `MF_DB_ENABLE`; a variable that is already set in the environment always wins.
 
-The terminal UI also reads these environment variables directly: `MF_UI_REDUCED_MOTION=1` skips the startup and session pauses and the wrong-code delay; `NO_COLOR` or `MF_UI_NO_COLOR=1` disables colors; `MF_UI_ASCII=1` uses ASCII borders and markers; `MF_UI_FORCE_COMPACT=1` forces the compact layout; `MF_UI_COLUMNS=N` fixes the layout width. Details: [ACCESSIBILITY.md](ACCESSIBILITY.md#terminal-display-settings).
+The terminal UI also reads these environment variables directly: `MF_UI_REDUCED_MOTION=1` skips startup and session pauses, the wrong-code delay and the Update Center animation; `NO_COLOR` or `MF_UI_NO_COLOR=1` disables colors; `MF_UI_ASCII=1` uses ASCII borders and markers; `MF_UI_FORCE_COMPACT=1` forces the compact layout; `MF_UI_COLUMNS=N` fixes the layout width. Details: [ACCESSIBILITY.md](ACCESSIBILITY.md#terminal-display-settings).
 
 ## 💻 Usage Examples
 
@@ -326,31 +333,24 @@ Launch the interactive session:
 
 The session opens the **Tool Manager** with three sections: **AVAILABLE TOOLS** (Nmap), **MODULES** (**Module workspaces** opens the category and module menus for all enabled modules) and **MANAGER** (Refresh tool detection, Install or upgrade dependencies, Keyboard help, Local dashboard, Exit MForce). Ctrl+C stops a running tool or module and returns to the menu; it ends the session only from the Tool Manager menu itself. See [docs/TOOL_MANAGER.md](docs/TOOL_MANAGER.md).
 
-Run individual modules directly (examples taken from each module's `--help`):
+Use these examples in an isolated local environment you control. The
+catalog commands below display metadata without contacting a target.
 
 ```bash
-# DNS records for an authorized target
-bash src/functions/dns211.sh example.org
-
-# TLS certificate inspection
-bash src/functions/tls213.sh example.org
-
-# Website inspector (passive HTML/HTTP audit)
-bash src/functions/web311.sh https://example.org
-
-# TCP port scanner (authorized, bounded)
-bash src/functions/tcp401.sh 192.168.1.10 --authorized --ports 22,80,443
+python3 -m src.mforce describe dns211
+python3 -m src.mforce describe tls213
+python3 -m src.mforce describe web311
 
 # Loopback-only practice lab (keeps running; use a second terminal for the audit)
 python3 src/offensive/lab/lab_server.py --port 8000
 
-# CORS policy audit against the lab (authorized, JSON output)
+# CORS Policy Auditor against the lab (authorized, JSON output)
 bash src/functions/cor404.sh http://127.0.0.1:8000 --authorized --json
 
-# Local offline secret scan
+# Local Secret Scanner (offline)
 bash src/functions/sec601.sh ./project --json
 
-# XSS payload lab (local only)
+# XSS Payload Lab (local only)
 bash src/functions/xss402.sh --list-categories
 bash src/functions/xss402.sh --category html
 ```
@@ -372,7 +372,7 @@ bash src/functions/enc702.sh jwt --file ~/token.txt
 bash src/functions/sec601.sh ~/project --json > ~/secrets.json
 bash src/functions/rpt703.sh ~/secrets.json --format html --output ~/report.html
 
-# Permission audit and integrity baseline of a local folder
+# File Permission Auditor and Integrity Baseline for a local folder
 bash src/functions/fil801.sh ~/project
 bash src/functions/fil802.sh create ~/project --output ~/project-baseline.json
 bash src/functions/fil802.sh compare ~/project --baseline ~/project-baseline.json
@@ -382,7 +382,7 @@ bash src/functions/cfg901.sh set reduced_motion on
 bash src/functions/cfg901.sh show
 bash src/functions/cfg901.sh validate
 
-# SSH configuration, dependency pinning and authentication log reviews
+# SSH Config Auditor, Dependency Pin Auditor and Auth Log Analyzer
 bash src/functions/sec602.sh ~/sshd_config
 bash src/functions/sec603.sh . --max-files 5000
 bash src/functions/log604.sh ~/auth.log --threshold 5 --redact
@@ -431,6 +431,24 @@ python3 -m src.mforce console     # typed console (scriptable with -x)
 
 See [docs/FRAMEWORK.md](docs/FRAMEWORK.md) for the map and [docs/CONSOLE.md](docs/CONSOLE.md), [docs/NAVIGATION.md](docs/NAVIGATION.md), [docs/WORKSPACES.md](docs/WORKSPACES.md), [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md) and [docs/EXTERNAL_TOOLS.md](docs/EXTERNAL_TOOLS.md) for each area.
 
+### Keyboard shortcuts
+
+The [arrow-key menu](docs/NAVIGATION.md) and the classic
+[Tool Manager](docs/TOOL_MANAGER.md) use different keys. These shortcuts
+apply while a menu has focus.
+
+| Action | `./mforce` (interactive TUI) | `bash xrm742.sh` (Tool Manager) |
+| --- | --- | --- |
+| Move up / down | ↑ / ↓ or `k` / `j` | ↑ / ↓ or `k` / `j` |
+| Jump to first / last | Home / End | Home / End |
+| Open the selected row | Enter, → or `l` | Enter |
+| Go back one level | ←, Backspace or `h` | `q` in a submenu |
+| Select a numbered row | Use the movement keys | `1`–`9`, then Enter to open |
+| Quit | `q` in a menu | `q` at the top level |
+
+In the TUI output viewer, PgUp and PgDn scroll a page. Enter or `q` closes
+the viewer. In the classic Tool Manager, `?` opens keyboard help.
+
 ## 🗺️ Roadmap
 
 See [docs/BIG_UPDATE_ROADMAP.md](docs/BIG_UPDATE_ROADMAP.md) for the plan and what the Major Update delivered; v0.14.3 follows up with navigation and first-run dependency fixes. Next steps:
@@ -452,7 +470,12 @@ python3 -m unittest discover -s tests -v
 
 ## 🔐 Security & Responsible Disclosure
 
-Do **not** open public issues for security vulnerabilities. Follow [SECURITY.md](SECURITY.md). Project data handling is documented in [DSGVO/](DSGVO/README.md). All modules are intended for **authorized, educational and professional** use only.
+Obtain explicit written authorization and agree on systems, methods and
+time limits before testing. Use only isolated, locally controlled labs for
+practice. Report vulnerabilities in MForce through the
+[private disclosure process](SECURITY.md#reporting-a-vulnerability).
+Keep credentials, personal data and third-party target details out of public
+issues. See [data handling and retention](DSGVO/README.md).
 
 ## 🌐 Website & Privacy
 

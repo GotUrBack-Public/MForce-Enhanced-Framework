@@ -5,6 +5,21 @@ personenbezogene Daten. Die konkrete Frist muss der jeweils
 Verantwortliche anhand des Zwecks, der Rechtsgrundlage und
 etwaiger gesetzlicher Pflichten festlegen.
 
+## Kurzreferenz zur lokalen Aufbewahrung
+
+Die Tabelle beschreibt das Verhalten der Software. Lege die Fristen für
+deinen Einsatz gesondert fest. Die MariaDB-Bereinigung erfasst weder
+Arbeitsbereiche noch Exporte oder Sicherungskopien.
+
+| Daten | Standard und Löschzeitpunkt | Umgebungsvariablen |
+| --- | --- | --- |
+| Temporäre Sitzung (`session.json`) | Löschung beim regulären Beenden. Nach einem erzwungenen Abbruch können Reste bleiben. | `TMPDIR`, ersatzweise `$PREFIX/tmp` oder `/tmp` |
+| Protokoll der klassischen Oberfläche (MariaDB) | Standardmäßig aus. Beim nächsten aktivierten Start werden Einträge gelöscht, die älter als 7 Tage sind. Ohne Neustart läuft keine automatische Bereinigung. | `MF_DB_ENABLE=1` aktiviert die Protokollierung. `MF_DB_DISABLE=1` hat Vorrang. `MF_DB_RETENTION_DAYS` erlaubt 1 bis 365 Tage. |
+| Arbeitsbereiche und `audit.log.jsonl` der Python-Konsole | Bleiben lokal gespeichert, ohne automatischen Fristablauf. Standardpfad ist `~/.local/state/mforce`. | `MFORCE_HOME` hat Vorrang vor `$XDG_STATE_HOME/mforce`. |
+| Einstellungen (`cfg901`) | Bleiben bis zum Zurücksetzen oder Löschen erhalten. | `MFORCE_SETTINGS_FILE`, sonst `$XDG_CONFIG_HOME/mforce/settings.json` oder `~/.config/mforce/settings.json` |
+| Local dashboard | Beim Speichern bleiben die letzten 100 Berichte in `~/.mforce-local/reports.sqlite3` erhalten. | Feste Anzahl, keine Frist in Tagen |
+| Exporte und umgeleitete Ausgaben | Bleiben bis zur manuellen Löschung am gewählten Ort. | Keine zentrale Einstellung |
+
 ## Welche Daten bleiben möglicherweise erhalten?
 
 | Speicherort | Standardverhalten | Verantwortung |

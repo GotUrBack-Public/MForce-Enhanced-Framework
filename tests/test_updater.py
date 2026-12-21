@@ -1,4 +1,6 @@
 import importlib.util
+import io
+import os
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -42,8 +44,9 @@ class UpdaterTests(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertFalse(mod.is_official(url))
 
+    @patch.object(mod, "progress")
     @patch.object(mod, "git")
-    def test_unofficial_origin_refused_before_fetch(self, git):
+    def test_unofficial_origin_refused_before_fetch(self, git, progress):
         def fake(*args):
             key = " ".join(args)
             if "--is-inside-work-tree" in key: return response("true\n")
@@ -51,9 +54,47 @@ class UpdaterTests(unittest.TestCase):
             if "get-url" in key: return response("https://github.com/attacker/MForce-Enhanced-Framework.git\n")
             return response()
         git.side_effect = fake
-        with self.assertRaisesRegex(RuntimeError, "Origin"):
-            mod.run(check_only=True)
-        self.assertFalse(any("fetch" in call.args for call in git.call_args_list))
+        for check_only in (True, False):
+            with self.subTest(check_only=check_only):
+                with self.assertRaisesRegex(RuntimeError, "Origin"):
+                    mod.run(check_only=check_only, yes=True)
+                progress.assert_not_called()
+                self.assertFalse(any("fetch" in c.args or "merge" in c.args
+                                     for c in git.call_args_list))
+
+    @patch.object(mod.threading, "Thread")
+    @patch.object(mod, "git")
+    def test_plain_progress_announces_step_before_git_without_redraws(self, git, thread):
+        cases = ((False, {}, 0), (True, {"MF_UI_REDUCED_MOTION": "1"}, 1),
+                 (True, {"TERM": "dumb"}, 0))
+        for tty, env, rc in cases:
+            with self.subTest(tty=tty, env=env), patch.dict(os.environ, env, clear=True):
+                output = io.StringIO()
+                output.isatty = lambda: tty
+                result = response(rc=rc)
+
+                def run_git(command):
+                    self.assertEqual(command, "fetch")
+                    self.assertIn("Checking upstream", output.getvalue())
+                    return result
+
+                git.side_effect = run_git
+                with patch.object(mod.sys, "stdout", output):
+                    self.assertIs(mod.progress("Checking upstream", ["fetch"]), result)
+                thread.assert_not_called()
+                self.assertEqual(output.getvalue().count("Checking upstream"), 1)
+                self.assertNotRegex(output.getvalue(), r"[\r\x1b]")
+                self.assertTrue(output.getvalue().endswith("\n"))
+
+    @patch.object(mod, "git", return_value=response())
+    def test_interactive_progress_keeps_step_on_its_own_line(self, git):
+        output = io.StringIO()
+        output.isatty = lambda: True
+        with patch.dict(os.environ, {"TERM": "xterm"}, clear=True), patch.object(mod.sys, "stdout", output):
+            mod.progress("Applying fast-forward update", ["merge"])
+        git.assert_called_once_with("merge")
+        self.assertIn("Applying fast-forward update", output.getvalue().split("\n")[0])
+        self.assertEqual(output.getvalue().count("Applying fast-forward update"), 1)
 
     @patch.object(mod, "progress")
     @patch.object(mod, "git")

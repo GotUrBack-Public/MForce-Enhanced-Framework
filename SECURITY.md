@@ -4,6 +4,12 @@ MForce is an early-stage Termux/Linux security toolkit. This policy covers
 vulnerabilities **in the MForce source code and its official website**.
 It does not authorize assessments of third-party infrastructure.
 
+Before testing, obtain explicit written permission from the system owner.
+Agree on which systems, methods and time window are in scope, who can stop
+the work and how to handle results. Stop if the scope is unclear or changes.
+For documentation examples, use synthetic data in an isolated local lab you
+control. If a module requires a public service, review its help offline.
+
 ## Supported versions
 
 Security fixes target the current `main` branch. Older branches, clones,
@@ -17,8 +23,9 @@ is offered.
 **Do not publish unpatched exploit details, private targets, credentials,
 personal data or sensitive device logs in a public GitHub issue.**
 
-1. Check whether GitHub **Private Vulnerability Reporting** is available
-   under the repository's Security tab and use it if enabled.
+1. Open the [repository security page](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/security).
+   If **Report a vulnerability** is available under **Advisories**, use it
+   to send the maintainers a private report.
 2. If private reporting is unavailable, open a **minimal public issue**
    asking the maintainers to provide a private contact method. Do not
    include a proof of concept, exploit chain or sensitive details.
@@ -26,6 +33,17 @@ personal data or sensitive device logs in a public GitHub issue.**
    version, impact, safe reproduction steps, expected vs actual behavior
    and suggested mitigation. Use redacted or synthetic data.
 4. Allow time for investigation and coordinated disclosure.
+
+A public contact request needs only one sentence.
+
+> Could a maintainer provide a private channel for a security report?
+
+For ordinary public bug reports, reproduce the problem with fictional
+data. Replace real hosts with `example.invalid` in pasted text, remove
+tokens, cookies, query strings and personal identifiers, and inspect
+screenshots for visible tabs and account names. Omit raw logs and
+third-party target details. If redaction would reveal the vulnerability,
+keep the whole report private.
 
 ```text
 Start at the repository's Security tab

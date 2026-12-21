@@ -34,7 +34,7 @@ shell profile.
 
 | Variable | Effect | Website equivalent |
 | --- | --- | --- |
-| `MF_UI_REDUCED_MOTION=1` | Skips the short pauses between the startup, verification and session screens, and the delay after a wrong confirmation code. | `prefers-reduced-motion: reduce` |
+| `MF_UI_REDUCED_MOTION=1` | Skips the short pauses between the startup, verification and session screens, and the delay after a wrong confirmation code. The Update Center prints each step without animating the activity bar. | `prefers-reduced-motion: reduce` |
 | `NO_COLOR` (any value) or `MF_UI_NO_COLOR=1` | Disables all color escape sequences. Status stays readable from text and markers. | High-contrast / forced-colors modes |
 | `MF_UI_ASCII=1` | Uses ASCII borders and markers (`+`, `-`, `>`, `*`) instead of box-drawing characters; also used automatically when the locale is `C`. Helpful for screen readers and limited fonts. | - |
 | `MF_UI_FORCE_COMPACT=1` | Uses the compact layout (no blank lines, no row notes, short footers) regardless of terminal size. | Responsive layout |

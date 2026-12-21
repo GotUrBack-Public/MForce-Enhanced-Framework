@@ -31,6 +31,37 @@ navigation. Every step is safe and optional.
    or with `--console`, it opens the scriptable console instead; without
    Python it falls back to the classic Bash menu.
 
+## Troubleshooting missing jq or Python
+
+If startup reports a missing command, check `command -v jq` and
+`command -v python3` in the shell that launches MForce. A missing path
+can also mean that a virtual environment or a different login shell changed
+`PATH`. If Python is missing, install it with the system package manager
+first. The Python dependency checker needs an interpreter to start.
+
+| Platform | Install the runtime tools |
+| --- | --- |
+| Termux | `pkg update && pkg install bash jq python` |
+| Debian, Ubuntu or Kali | `sudo apt update && sudo apt install bash jq python3` |
+| Fedora | `sudo dnf install bash jq python3` |
+| Arch Linux | `sudo pacman -Syu --needed bash jq python` |
+| openSUSE | `sudo zypper install bash jq python3` |
+| Alpine (as root) | `apk add bash jq python3` |
+| Homebrew | `brew install bash jq python` |
+
+Review the package manager's proposed changes before confirming. Arch's
+`-Syu` also updates the system. From the repository root, verify the result.
+
+```bash
+jq --version
+python3 --version
+python3 -m src.mforce doctor --runtime
+```
+
+Missing `bash`, `jq` or `python3` is an error. A missing `stty`, `tput` or
+`ip` produces a warning. See the [runtime checks](MODULE_AUTHORING.md#what-doctor-verifies)
+for the difference.
+
 ## Flags and environment
 
 | Flag | Environment | Effect |

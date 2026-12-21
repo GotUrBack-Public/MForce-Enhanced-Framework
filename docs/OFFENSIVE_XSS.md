@@ -15,7 +15,13 @@ bash src/functions/xss402.sh --search innerHTML --format json
 bash src/functions/xss402.sh --format lines --output xss-lab.txt
 ```
 
-The payload list is a reference library, **not** a vulnerability scanner or guarantee of exploitation. A payload working in one context does not imply it will work elsewhere. Contextual encoding and a strict Content Security Policy can prevent execution.
+### Limitations
+
+The XSS Payload Lab works offline. It lists or exports examples without
+injecting them, sending requests or executing JavaScript. A match in the
+library cannot establish that an application is vulnerable. Treat exported
+text as untrusted and keep it in an isolated local lab. The HTTP Reflection
+Inspector below is a separate network module.
 
 ## HTTP Reflection Inspector — `ref403`
 
@@ -36,12 +42,9 @@ Reported contexts:
 Responses that declare an unknown or non-text charset are decoded as UTF-8 with replacement characters; the finding then carries `"charset_fallback": true`.
 
 ```bash
-# Run a local test server or your own authorized application first:
+# Use only an isolated loopback lab you control.
 bash src/functions/ref403.sh 'http://127.0.0.1:8000/?q=hello' --authorized
 bash src/functions/ref403.sh 'http://127.0.0.1:8000/' --authorized --param q --json
-
-# Explicitly authorized public site only:
-bash src/functions/ref403.sh 'https://your-authorized-site.example/?q=test' --authorized --allow-public --json
 ```
 
 Limits: maximum 8 requests per invocation (one GET per parameter, enforced by `MAX_REQUESTS`), 256 KiB response body, 0.5–10 second timeout, GET only, no redirect following, no brute force, no form submissions, no stealth, no authentication. URL parameters can contain sensitive data; the report omits existing query values. A reflected marker **does not establish XSS**.

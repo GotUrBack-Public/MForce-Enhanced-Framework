@@ -33,7 +33,26 @@ The adapter accepts one host only:
 - one IPv6 address, optionally with an interface scope (`fe80::1%eth0`);
 - one DNS hostname (`scan.example.org`, `localhost`).
 
-Rejected: CIDR ranges, wildcards, shell metacharacters, whitespace, option-like targets (`-oN...`), and names made only of numeric labels such as `127.1`, `2130706433`, `10`, `192.168.1`, `0x7f.1` or `010.0.0.1`. Resolvers expand these shorthands with `inet_aton()` to a different address than the one shown (`192.168.1` becomes `192.168.0.1`, `10` becomes `0.0.0.10`), so the confirmed target would not be the scanned target. A hostname whose last label is all digits is rejected as well, because top-level domains are never numeric.
+## What validation covers
+
+These rules apply to the classic [Tool Manager](TOOL_MANAGER.md). Its
+confirmation screen asks whether to proceed. Obtain explicit permission
+and define the scope before using it. The separate Python
+[console and navigation](AUTHORIZATION.md) check the engagement and signed
+approval. Do not assume that the two interfaces have identical checks.
+
+| Classic menu input | Reason for rejection |
+| --- | --- |
+| Blank, longer than 253 characters, or starting with a hyphen | A single host value is required. |
+| Comma-separated list, CIDR block, URL, wildcard, whitespace or extra flags | The field accepts a literal address or a single hostname. |
+| Empty interior label, label longer than 63 characters, or a leading or trailing hyphen in a label | Invalid hostname syntax. |
+| Ambiguous numeric shorthand or a numeric final hostname label | The displayed name could be interpreted as an address. |
+| Invalid IPv6 scope identifier | A scope must be 1–64 letters, digits, underscores, dots or hyphens. |
+| Unknown profile | Only the fixed profiles are supported. |
+
+Validation checks syntax. It cannot establish ownership, verify permission
+or guarantee where a hostname resolves. Cancel if the intended scope is
+uncertain. Keep terminal output and host details out of public reports.
 
 ## Authorization
 

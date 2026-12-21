@@ -33,12 +33,12 @@ def write_executable(path, content):
 
 
 class Terminal:
-    def __init__(self, root, script='xrm742.sh', args=(), env=None, direct=False):
+    def __init__(self, root, script='xrm742.sh', args=(), env=None, direct=False, umask=-1):
         self.master, self.slave = pty.openpty()
         self.original = termios.tcgetattr(self.slave)
         command = [f'./{script}', *args] if direct else ['bash', script, *args]
         self.process = subprocess.Popen(
-            command, cwd=root, env=env or base_env(root),
+            command, cwd=root, env=env or base_env(root), umask=umask,
             stdin=self.slave, stdout=self.slave, stderr=self.slave, start_new_session=True)
         self.buffer = ''
 
@@ -89,8 +89,8 @@ class AuditRegression(unittest.TestCase):
             terminal.close()
         self.temp.cleanup()
 
-    def terminal(self, script='xrm742.sh', args=(), env=None, direct=False):
-        terminal = Terminal(self.root, script, args, env=env, direct=direct)
+    def terminal(self, script='xrm742.sh', args=(), env=None, direct=False, umask=-1):
+        terminal = Terminal(self.root, script, args, env=env, direct=direct, umask=umask)
         self.terminals.append(terminal)
         return terminal
 
@@ -228,6 +228,18 @@ class AuditRegression(unittest.TestCase):
         result = self.run_bash('bash src/auth/probe.sh', 'abc-def\n')
         self.assertEqual(result.returncode, 1)
         self.assertNotIn('SESSION READY', result.stdout)
+
+    def test_session_is_private_even_with_permissive_umask(self):
+        term = self.terminal('src/auth/sns.sh', umask=0)
+        term.expect('TOOL MANAGER')
+        directory, = (self.root / 'tmp').glob('mforce-enhanced.*')
+        session = directory / 'session.json'
+        self.assertEqual(stat.S_IMODE(directory.stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE(session.stat().st_mode), 0o600)
+        self.assertEqual(json.loads(session.read_text())['session_id'], directory.name)
+        term.send('q')
+        term.finish()
+        self.assertFalse(directory.exists())
 
     def test_session_isolation_and_signal_cleanup(self):
         self.config(enabled=False)
