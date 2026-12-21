@@ -7,7 +7,6 @@ import re
 import subprocess
 import sys
 import threading
-import time
 
 ROOT = Path(__file__).resolve().parents[2]
 OFFICIAL_REPOSITORY = "GotUrBack-Public/MForce-Enhanced-Framework"
@@ -38,8 +37,13 @@ def ensure(condition, message):
 
 
 def progress(title, command):
-    """Animated indeterminate progress; never misrepresent network bytes as percent."""
-    colored = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+    """Keep the step name in the transcript, even for very fast commands."""
+    print(f"  {title} ...", flush=True)
+    if (not sys.stdout.isatty() or os.environ.get("TERM") == "dumb"
+            or os.environ.get("MF_UI_REDUCED_MOTION") == "1"):
+        return git(*command)
+
+    colored = "NO_COLOR" not in os.environ and os.environ.get("MF_UI_NO_COLOR") != "1"
     stop = threading.Event()
     frames = ("[=         ]", "[===       ]", "[=====     ]", "[=======   ]", "[========= ]", "[ ======== ]", "[   ====== ]", "[     ==== ]")
     def animate():
@@ -48,7 +52,7 @@ def progress(title, command):
             frame = frames[i % len(frames)]
             if colored:
                 frame = CYAN + frame + RESET
-            sys.stdout.write("\r  " + frame + "  " + title + " ...")
+            sys.stdout.write("\r  " + frame)
             sys.stdout.flush()
             i += 1
     thread = threading.Thread(target=animate, daemon=True)
@@ -58,7 +62,7 @@ def progress(title, command):
     finally:
         stop.set()
         thread.join()
-        sys.stdout.write("\r" + " " * 74 + "\r")
+        sys.stdout.write("\r" + " " * (len(frames[0]) + 2) + "\r")
         sys.stdout.flush()
     return result
 
@@ -76,7 +80,7 @@ def run(check_only=False, yes=False):
     print("\n  MFORCE / UPDATE CENTER")
     print("  Official source: " + OFFICIAL_REPOSITORY)
     print("  Strategy: verified origin / main / fast-forward only")
-    print("  Progress bar shows activity, not a download percentage.\n")
+    print()
     current = git("rev-parse", "--short", "HEAD").stdout.strip()
     print("  [1/3] Current revision:", current)
     fetch = progress("[2/3] Checking upstream", ["-c", "core.hooksPath=/dev/null", "fetch", "--no-tags", "origin", "main"])
