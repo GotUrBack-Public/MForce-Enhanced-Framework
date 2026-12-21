@@ -1,6 +1,8 @@
 # Website structure
 
-The repository includes a static, multi-page website under `web/`. It is plain HTML/CSS/JS with no build step, bundler, or package install.
+This guide describes the static site layout under `web/`. Check the revision
+before starting a preview. If the pages or shared assets are empty, record
+the [viewport check](#viewport-regression-check) as blocked.
 
 ## Layout
 
@@ -130,6 +132,19 @@ executing it. The formatting test reports trailing spaces or tabs and tabs
 in indentation by file and line. It runs even when Node.js is unavailable.
 The separate interaction test runs `site.js` with a simulated DOM. No npm
 install is needed.
+
+## Viewport regression check
+
+Use the [viewport checklist](../social/website-viewport-checklist.md) with
+a local preview at 100% zoom. At each size, reload every page, check for
+horizontal overflow and use only the keyboard to open and dismiss the
+menu where present. Record the commit, browser, page, size and result.
+
+| Size in CSS pixels | Check |
+| --- | --- |
+| 320 × 640 and 390 × 844 | Check wrapping, focus, contrast and the collapsed menu. |
+| 760 × 900 and 761 × 900 | Check both sides of the navigation breakpoint. |
+| 1280 × 800 | Check the full header and the order of keyboard navigation. |
 
 ## Preview locally
 
