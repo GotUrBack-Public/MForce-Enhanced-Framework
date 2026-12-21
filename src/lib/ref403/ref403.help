@@ -16,3 +16,9 @@ Usage:
   bash src/functions/ref403.sh 'http://127.0.0.1:8000/' --authorized --param q
 A reflection is NOT a vulnerability or proof of XSS.
 Use only against systems you own or have explicit authorization to assess.
+
+Privacy
+The server receives the URL path and query, including the original
+values of other parameters. Server logs can retain them even though the
+report URL omits the query. Use synthetic values and redact hostnames,
+paths and parameter names before sharing results.

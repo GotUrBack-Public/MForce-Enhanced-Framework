@@ -7,3 +7,8 @@ Usage:
   bash src/functions/xss402.sh --format lines --output xss-lab.txt
 Examples are executable only when you explicitly place them in your OWN lab.
 Do not use on third-party services without written authorization.
+
+Privacy
+Filtering runs locally. Search terms can remain in shell history and
+--output saves a local copy until you remove it. Use fictional search
+terms and keep exports out of shared or synced folders.

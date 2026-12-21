@@ -2,3 +2,8 @@ Authorized CORS header audit. Sends 2 bounded GET requests with inert test origi
 Usage: bash src/functions/cor404.sh http://127.0.0.1:8000 --authorized --json
 Public targets also require --allow-public. A header finding is not proof of exploitability.
 Shared-address targets (100.64.0.0/10) also need --allow-public; link-local (169.254.x.x), multicast and reserved targets are always refused.
+
+Privacy
+The server receives the URL path, query and test Origin headers.
+It may log these with your source IP. Omit tokens and personal identifiers
+from URLs. Share only the relevant header findings.

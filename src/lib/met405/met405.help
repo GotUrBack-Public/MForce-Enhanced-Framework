@@ -2,3 +2,8 @@ Authorized HTTP OPTIONS inspector. Sends one request; reports Allow and CORS met
 Usage: bash src/functions/met405.sh http://127.0.0.1:8000 --authorized --json
 Public targets also require --allow-public.
 Shared-address targets (100.64.0.0/10) also need --allow-public; link-local (169.254.x.x), multicast and reserved targets are always refused.
+
+Privacy
+The server receives the URL path and query and may log them with your
+source IP. Omit sensitive query values. Review advertised method names
+before sharing the report.

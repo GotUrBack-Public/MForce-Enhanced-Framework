@@ -20,3 +20,9 @@ Usage:
 Update is a Git fast-forward, never a force reset.
 Progress animation is indeterminate, not a fake percentage.
 Restart the framework after successful update.
+
+Privacy
+Even --check fetches from GitHub after local checks pass. GitHub may
+log the source IP, repository and account used by Git. The updater does
+not push your files. Remove local paths and account details from Git errors
+before sharing them.
