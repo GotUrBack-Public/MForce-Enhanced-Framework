@@ -16,7 +16,7 @@ den Zielsystemen, den Beteiligten und den verwendeten Dienstleistern ab.
 | --- | --- |
 | [DATENFLUESSE.md](DATENFLUESSE.md) | Technische Datenflüsse, externe Kontakte, Risiken |
 | [CHECKLISTE.md](CHECKLISTE.md) | Vorbereitungs-, Einsatz- und Review-Checkliste |
-| [LOESCHUNG_UND_AUFBEWAHRUNG.md](LOESCHUNG_UND_AUFBEWAHRUNG.md) | Export, Speicherung, Löschung und Fristen |
+| [LOESCHUNG_UND_AUFBEWAHRUNG.md](LOESCHUNG_UND_AUFBEWAHRUNG.md) | [Kurzreferenz zu Fristen und Umgebungsvariablen](LOESCHUNG_UND_AUFBEWAHRUNG.md#kurzreferenz-zur-lokalen-aufbewahrung), Export und Löschung |
 | [DATENSCHUTZHINWEISE_VORLAGE.md](DATENSCHUTZHINWEISE_VORLAGE.md) | Auszufüllende Vorlage für Betreiberhinweise |
 | [VERZEICHNIS_VORLAGE.md](VERZEICHNIS_VORLAGE.md) | Beispiel eines Verarbeitungsverzeichnisses (Art. 30) |
 | [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md) | Umgang mit Datenschutzvorfällen |
