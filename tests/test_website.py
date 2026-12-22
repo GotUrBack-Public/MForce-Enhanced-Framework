@@ -92,6 +92,8 @@ class SiteParser(HTMLParser):
                 self.image_alt_errors.append((line, "missing alt value"))
             elif alt and not alt.strip():
                 self.image_alt_errors.append((line, "whitespace-only alt"))
+            elif alt and attrs.get("src") and self._alt_matches_filename(alt, attrs["src"]):
+                self.image_alt_errors.append((line, "alt repeats the image filename"))
             elif alt == "" and (attrs.get("role") or "").strip().lower() == "img":
                 labels = ("aria-label", "aria-labelledby")
                 if not any((attrs.get(key) or "").strip() for key in labels):
@@ -101,6 +103,18 @@ class SiteParser(HTMLParser):
                 "href": attrs.get("href", ""),
                 "rel": attrs.get("rel"),
             })
+
+    @staticmethod
+    def _alt_matches_filename(alt, src):
+        # Flag a common placeholder, not every short or decorative alternative.
+        try:
+            parts = urlsplit(src)
+        except ValueError:
+            return False
+        if parts.scheme not in ("", "http", "https"):
+            return False
+        filename = unquote(parts.path).rsplit("/", 1)[-1]
+        return bool(Path(filename).suffix and alt.strip().casefold() == filename.casefold())
 
     def handle_data(self, data):
         if self._script is not None:
@@ -124,6 +138,11 @@ def public_html_files(root):
                    *(root / "web").rglob("*.html")})
 
 
+def image_html_files(root):
+    """Also inspect Academy lessons when that optional directory exists."""
+    return sorted({*public_html_files(root), *(root / "academy").rglob("*.html")})
+
+
 def unsafe_blank_links(markup):
     """Enforce the project's explicit noopener+noreferrer link policy."""
     parser = SiteParser()
@@ -145,21 +164,11 @@ def module_calls(source, alias):
     return set(re.findall(rf"\b{alias}\.([A-Za-z_$][\w$]*)", source))
 
 
-class WebsiteTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.markup = MAIN.read_text(encoding="utf-8")
-        cls.parser = SiteParser()
-        cls.parser.feed(cls.markup)
-        cls.pages = {path: parse(path) for path in public_html_files(ROOT)}
-        cls.auth_js = (WEB / "js/auth.js").read_text(encoding="utf-8")
-        cls.konto_js = (WEB / "js/konto.js").read_text(encoding="utf-8")
-        cls.modules_js = (WEB / "js/modules.js").read_text(encoding="utf-8")
-        cls.module_index = json.loads(MODULE_INDEX.read_text(encoding="utf-8"))
-
+class ImageAltTests(unittest.TestCase):
+    # These checks need only HTML, not the generated module index or JavaScript.
     def test_image_alt_text(self):
         errors = []
-        for page in public_html_files(ROOT):
+        for page in image_html_files(ROOT):
             parser = SiteParser()
             parser.feed(page.read_text(encoding="utf-8"))
             parser.close()
@@ -179,9 +188,40 @@ class WebsiteTests(unittest.TestCase):
             '<img alt=" &nbsp; " src="blank.png">',
             '<img alt="" role="img" src="chart.png">',
             '<img alt="" role="img" aria-label="Build times fell by half" src="chart.png">',
+            '<img src="images/course%20map.png?v=2" alt="Course Map.PNG">',
+            '<img src="/images/map.png" alt="Map of the course modules">',
+            '<img src="https://example.invalid/icons/logo.svg#icon" alt="logo.svg">',
         ]))
         parser.close()
-        self.assertEqual([line for line, _ in parser.image_alt_errors], [4, 5, 6, 7])
+        self.assertEqual([line for line, _ in parser.image_alt_errors], [4, 5, 6, 7, 9, 11])
+        self.assertEqual(parser.image_alt_errors[-1][1], "alt repeats the image filename")
+
+    def test_image_html_discovery(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            page = root / "web" / "html" / "main.html"
+            page.parent.mkdir(parents=True)
+            page.write_text('<img alt="Diagram" src="diagram.png">', encoding="utf-8")
+            self.assertEqual(image_html_files(root), [page])
+            lesson = root / "academy" / "unit" / "lesson.html"
+            lesson.parent.mkdir(parents=True)
+            lesson.write_text('<img src="diagram.png">', encoding="utf-8")
+            self.assertEqual(set(image_html_files(root)), {page, lesson})
+            self.assertEqual(public_html_files(root), [page])
+            self.assertEqual(parse(lesson).image_alt_errors, [(1, "missing alt value")])
+
+
+class WebsiteTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.markup = MAIN.read_text(encoding="utf-8")
+        cls.parser = SiteParser()
+        cls.parser.feed(cls.markup)
+        cls.pages = {path: parse(path) for path in public_html_files(ROOT)}
+        cls.auth_js = (WEB / "js/auth.js").read_text(encoding="utf-8")
+        cls.konto_js = (WEB / "js/konto.js").read_text(encoding="utf-8")
+        cls.modules_js = (WEB / "js/modules.js").read_text(encoding="utf-8")
+        cls.module_index = json.loads(MODULE_INDEX.read_text(encoding="utf-8"))
 
     def test_target_blank_links_use_safe_rel_attributes(self):
         pages = public_html_files(ROOT)
