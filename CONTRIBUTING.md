@@ -88,6 +88,9 @@ python3 -m unittest discover -s tests -v
   `Ran … tests` and `OK`, possibly with a skip count. If the run ends in
   `FAILED`, inspect the first error before making changes.
 
+For the full test matrix, including Node.js, focused checks, dashboard dependencies,
+and interpreting skips, see [Running MForce tests locally](docs/TESTING.md).
+
 ## Quick path
 
 1. Review existing issues and the project's security and conduct policies.
