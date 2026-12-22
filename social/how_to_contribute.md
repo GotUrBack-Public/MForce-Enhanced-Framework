@@ -42,12 +42,14 @@ sudo apt update
 sudo apt install git bash jq python3 coreutils ncurses-bin iproute2
 ```
 
-Run MForce and its tests:
+Run the main regression suite (no interactive MForce session is required):
 
 ```bash
-bash xrm742.sh
 python3 -m unittest discover -s tests -v
 ```
+
+See the [local testing guide](../docs/TESTING.md) for prerequisites, focused
+runs, dashboard dependencies and result reporting.
 
 Optional checks where installed:
 
