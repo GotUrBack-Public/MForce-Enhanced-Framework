@@ -9,6 +9,7 @@ tag has been published.
 ## Unreleased
 
 ### Fixed
+- rob315 / robots mode: regression tests for public-only scope refusal (private, loopback, link-local) and safe exit on failed requests (#295).
 
 - The Update Center prints the current step before Git starts. Redirected
   output, reduced-motion sessions and dumb terminals skip the activity bar.
