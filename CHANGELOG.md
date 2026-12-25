@@ -9,8 +9,13 @@ tag has been published.
 ## Unreleased
 
 ### Fixed
-- rob315 / robots mode: regression tests for public-only scope refusal (private, loopback, link-local) and safe exit on failed requests (#295).
 
+- Failed OSINT requests (refused connection, timeout, TLS error) now end with a
+  `[NOTICE]` and exit code 2 instead of a Python traceback.
+- The OSINT public-address check now refuses multicast, site-local, unassigned
+  IPv6 and NAT64-wrapped private addresses.
+- Robots & Sitemap (`rob315`) stops after an error response carrying
+  `Retry-After`, not only after HTTP 429.
 - The Update Center prints the current step before Git starts. Redirected
   output, reduced-motion sessions and dumb terminals skip the activity bar.
 - Tool catalogs reject malformed package mappings and keep the enabled flag
@@ -22,6 +27,7 @@ tag has been published.
 
 - Regression tests cover runtime warnings, private session modes with a
   permissive umask, catalog validation and update refusal on unofficial remotes.
+- Offline tests cover `rob315` flag refusals, target scope and request back-off.
 - The [terminal guide](docs/TOOL_MANAGER.md) and [quick start](docs/QUICKSTART.md)
   cover palette changes and missing dependencies. The [module guide](docs/MODULE_AUTHORING.md)
   includes a disabled sample manifest.
