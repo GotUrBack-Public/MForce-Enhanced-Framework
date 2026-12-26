@@ -5,5 +5,9 @@ Displays basic network interface information and the current hostname.
 Usage:
   lar386.sh
 
+Privacy: This module reads interface details and the hostname locally.
+It does not send them over the network. Before sharing output, remove
+IP addresses, the hostname and any unrelated interface details.
+
 Educational Purpose / Professional Usage: use only within authorized scope.
 GDPR-conformant processing depends on context and legal basis.
