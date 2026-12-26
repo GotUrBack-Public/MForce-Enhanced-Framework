@@ -12,6 +12,13 @@ public, globally routable addresses are contacted; private, loopback,
 link-local, shared (100.64.0.0/10) and reserved targets are always blocked.
 Exit codes: 0 completed, 2 refused or failed ([NOTICE]), 130 cancelled.
 
+Privacy: DNS resolvers may see the hostname. When rob315 requests
+/robots.txt or /sitemap.xml, the site and any redirect hosts may log
+your IP address and the MForce User-Agent. rob315 displays summaries
+locally without saving them automatically. Shell history may retain
+the command, so use only the site's base URL and omit personal data
+and tokens.
+
 EDUCATIONAL PURPOSE / PROFESSIONAL USAGE
 Only inspect owned or authorized targets. GDPR-conscious use requires
 appropriate legal basis, data minimization, and safeguards.
