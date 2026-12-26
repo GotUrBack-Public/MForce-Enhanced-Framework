@@ -22,6 +22,8 @@ DOM = {
 MAX_REDIRECTS = 3
 HTTP_TIMEOUT = 8
 TLS_TIMEOUT = 7
+NAT64 = ipaddress.ip_network('64:ff9b::/96')
+V6_GLOBAL_UNICAST = ipaddress.ip_network('2000::/3')
 class Error(Exception): pass
 def safe(x, maximum=140):
     value = re.sub(r'[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]', ' ', str(x)).strip()
@@ -69,13 +71,24 @@ def url(value):
     if len(value)>2000 or any(k.lower() in SENSITIVE for k,v in parse_qsl(parsed.query)):
         raise Error('Remove sensitive query parameters / overly long URLs.')
     return urlunsplit((parsed.scheme,parsed.netloc,parsed.path,parsed.query,''))
+def is_public(address):
+    """True only for globally routable unicast.
+
+    is_global alone also accepts multicast, site-local and unassigned IPv6 space.
+    """
+    if address in NAT64:
+        # IPv6-only networks reach public IPv4 hosts this way: judge the embedded address.
+        address=ipaddress.IPv4Address(int(address)&0xffffffff)
+    elif address.version==6 and address not in V6_GLOBAL_UNICAST:
+        return False
+    return address.is_global and not address.is_multicast
 def public(hostname,port):
-    """Resolve and require only global addresses; return them for pinning."""
+    """Resolve and require only public addresses; return them for pinning."""
     try: answers=socket.getaddrinfo(hostname,port,type=socket.SOCK_STREAM)
     except UnicodeError: raise Error('Host lookup failed: invalid hostname (IDNA encoding).')
     except (OSError,ValueError) as e: raise Error('Host lookup failed: '+safe(e))
     addresses=sorted({ipaddress.ip_address(a[4][0].split('%')[0]) for a in answers},key=lambda x:(x.version,int(x)))
-    if not addresses or any(not address.is_global for address in addresses):
+    if not addresses or any(not is_public(address) for address in addresses):
         raise Error('Private, local or non-public targets are blocked.')
     return [str(address) for address in addresses]
 class PinnedHTTP(http.client.HTTPConnection):
@@ -144,7 +157,7 @@ def rate(r):
     for k,v in observed.items(): line(k,v)
     note('Missing headers do NOT establish that no rate limits exist.')
     note('No repeated load tests, bypasses or probing of thresholds.')
-def http(r):
+def http_overview(r):  # not 'http': that would overwrite the http.client import
     section('Public HTTP overview')
     line('Final URL',redacted(r['url']))
     line('HTTP status',r['code'])
@@ -220,7 +233,7 @@ def js_check(r,p):
     note('innerHTML / DOM sinks are STATIC review hints, NOT proof of XSS.')
     note('No code execution, injection, form submission or crawling.')
 def web(r,include_js=True):
-    http(r);section('Public page information')
+    http_overview(r);section('Public page information')
     p=parse_html(r)
     if p is None: warning('HTML not observed; cannot inspect DOM.');return
     line('Title',p.title or 'Not observed')
@@ -231,7 +244,7 @@ def web(r,include_js=True):
     for i,(method,action) in enumerate(p.forms[:5],1):note('Form '+str(i)+' / '+method+' / '+action)
     if include_js:js_check(r,p)
 def api(r):
-    http(r);section('API response / schema')
+    http_overview(r);section('API response / schema')
     if 'json' not in r['headers'].get('content-type','') and not r['body'].lstrip().startswith((b'{',b'[')):
         warning('JSON response not observed.');return
     try:obj=json.loads(r['body'])
@@ -291,7 +304,8 @@ def robots(target):
     section('robots.txt / sitemap.xml')
     for path in ('robots.txt','sitemap.xml'):
         resp=request(urljoin(base,path),256*1024);line(path,'HTTP '+str(resp['code']))
-        if resp['code']==429:warning('Rate limit observed; stopped further requests.');break
+        if resp['code']==429 or (resp['code']!=200 and resp['headers'].get('retry-after')):
+            warning('Rate limit or Retry-After observed; stopped further requests.');break
         if resp['code']!=200:continue
         body=resp['body'].decode('utf-8','replace')
         if path=='robots.txt':
@@ -334,7 +348,7 @@ def run(mode,target):
     else:
         response=request(target,256*1024 if mode=='api' else MAX_BYTES)
         if mode=='rate':line('HTTP status',response['code']);rate(response)
-        elif mode=='headers':http(response)
+        elif mode=='headers':http_overview(response)
         elif mode=='api':api(response)
         elif mode=='web':web(response)
         elif mode=='js':

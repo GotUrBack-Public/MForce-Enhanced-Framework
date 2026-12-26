@@ -10,6 +10,13 @@ tag has been published.
 
 ### Fixed
 
+- Failed OSINT requests (refused connection, timeout, TLS error) now end with a
+  `[NOTICE]` and exit code 2 instead of a Python traceback.
+- The OSINT public-address check now refuses multicast addresses,
+  site-local and unassigned IPv6 addresses, and private IPv4 addresses
+  embedded using the well-known NAT64 prefix (`64:ff9b::/96`).
+- Robots & Sitemap (`rob315`) stops after an error response carrying
+  `Retry-After`, not only after HTTP 429.
 - The Update Center prints the current step before Git starts. Redirected
   output, reduced-motion sessions and dumb terminals skip the activity bar.
 - Tool catalogs reject malformed package mappings and keep the enabled flag
@@ -21,6 +28,8 @@ tag has been published.
 
 - Regression tests cover runtime warnings, private session modes with a
   permissive umask, catalog validation and update refusal on unofficial remotes.
+- Offline tests cover `rob315` flag refusals, public-address checks and
+  request back-off.
 - The [terminal guide](docs/TOOL_MANAGER.md) and [quick start](docs/QUICKSTART.md)
   cover palette changes and missing dependencies. The [module guide](docs/MODULE_AUTHORING.md)
   includes a disabled sample manifest.
