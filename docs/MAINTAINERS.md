@@ -13,8 +13,12 @@ committee, SLA or compliance certification.
   and the [checklist](../DSGVO/CHECKLISTE.md). MariaDB audit logging is
   disabled by default and, when enabled, stores only module ID, exit
   code and timestamp — never raw module output. Use `MF_DB_DISABLE=1`
-  when persistence is not required, and review the manual
-  [retention tool](../scripts/mariadb-retention.sh).
+  when persistence is not required.
+  `MF_DB_RETENTION_DAYS` defaults to 7 days and accepts integers from
+  1 to 365. Invalid values disable logging for that session. MForce
+  automatically deletes older records only at startup with logging enabled.
+  See the [retention policy](../DSGVO/LOESCHUNG_UND_AUFBEWAHRUNG.md)
+  and the manual [retention tool](../scripts/mariadb-retention.sh).
 - Conduct: avoid exposing personal information in public discussions.
 
 ## Review requirements
